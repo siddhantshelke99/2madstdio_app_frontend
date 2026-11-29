@@ -41,7 +41,7 @@ import { RouterModule, Router } from '@angular/router';
             </a>
             <a (click)="scrollTo('#clay-service')" style="cursor: pointer;">Clay Service (Home)</a>
             <a (click)="scrollTo('#prototype-service')" style="cursor: pointer;">Prototype Service (Home)</a>
-            <a routerLink="/studio" [fragment]="'equipment'" (click)="openDropdown.set(null)" style="color: var(--accent); font-weight: 600; border-top: 1px solid rgba(0,0,0,0.08); margin-top: 4px; padding-top: 6px;">
+            <a routerLink="/studio" [fragment]="'equipment'" (click)="openDropdown.set(null)" style="color: var(--accent); font-weight: 600; border-top: 1px solid rgba(255,255,255,0.08); margin-top: 4px; padding-top: 6px;">
               Studio Equipments Directory →
             </a>
             <a routerLink="/studio" [fragment]="'inquiry'" (click)="openDropdown.set(null)" style="color: var(--accent); font-weight: 600;">
@@ -385,6 +385,9 @@ export class HeaderComponent implements AfterViewInit, OnDestroy {
 
     const el = document.getElementById(cleanId);
     if (el) {
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('atelier:discipline', { detail: cleanId }));
+      }
       el.scrollIntoView({ behavior: 'smooth' });
     }
   }

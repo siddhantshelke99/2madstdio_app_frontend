@@ -35,112 +35,13 @@ export interface JobPosition {
     <app-header></app-header>
 
     <main class="careers-container">
-      <!-- HERO SECTION -->
-      <div class="careers-hero">
-        <div class="hero-bg-glow"></div>
-        <div class="careers-wrap">
-          <div class="hero-kicker-row">
-            <span class="live-dot"></span>
-            <span class="hero-kicker">CAREERS &amp; APPRENTICESHIPS // PUNE STUDIO</span>
-          </div>
-
-          <h1 class="careers-heading">
-            Design the machines that move.<br>
-            <span class="heading-accent">Build them with your hands.</span>
-          </h1>
-
-          <p class="careers-lead">
-            2NOMADS is a transportation design studio and academy based in Pune, founded by
-            automobile designer and clay modeller <strong>R Donshong Koren</strong>.
-            We work with automotive OEMs on live clay models, Class-A surfaces, and running prototypes,
-            while training the next generation of designers. Join our studio team.
-          </p>
-
-          <div class="hero-actions">
-            <a href="#open-positions" class="btn-primary" (click)="scrollToPositions($event)">
-              <span>Explore Open Positions ({{ positions.length }})</span>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
-            </a>
-            <button type="button" class="btn-ghost" (click)="openApplyModal(null)">
-              <span>Submit Open Portfolio</span>
-            </button>
-          </div>
-
-          <!-- Studio Fast Stats -->
-          <div class="studio-stats-grid">
-            <div class="stat-card">
-              <span class="stat-num">01</span>
-              <h4>Live OEM Builds</h4>
-              <p>Work on production concepts, auto show prototypes, and running one-offs.</p>
-            </div>
-            <div class="stat-card">
-              <span class="stat-num">02</span>
-              <h4>Scale &amp; 1:1 Clay</h4>
-              <p>Coordinate bridge tables, styling clay armatures, and laser measurement.</p>
-            </div>
-            <div class="stat-card">
-              <span class="stat-num">03</span>
-              <h4>Master Mentorship</h4>
-              <p>Learn directly under former Head of Transportation Design in Canada.</p>
-            </div>
-            <div class="stat-card">
-              <span class="stat-num">04</span>
-              <h4>Pune Studio Hub</h4>
-              <p>Complete design studio &amp; live metal/FRP workshop in Bhosari, Pune.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- CULTURE / WHAT WE BELIEVE -->
-      <div class="careers-culture-section">
-        <div class="careers-wrap">
-          <div class="section-badge">STUDIO CULTURE &amp; CRAFT</div>
-          <h2 class="section-title">Why build at 2NOMADS?</h2>
-
-          <div class="culture-grid">
-            <div class="culture-card">
-              <div class="card-icon">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
-              </div>
-              <h3>Real Physical Craft</h3>
-              <p>We don't just produce 2D sketches. We shape styling clay, mill Class-A CAD models, hand-beat aluminum panels, and weld prototype frames that run.</p>
-            </div>
-
-            <div class="culture-card">
-              <div class="card-icon">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polygon points="10 8 16 12 10 16 10 8"></polygon></svg>
-              </div>
-              <h3>In-House Innovation (Oneaxi)</h3>
-              <p>Beyond OEM client programs, our studio builds proprietary electric mobility vehicles, including the in-house Oneaxi Electric Scooter platform.</p>
-            </div>
-
-            <div class="culture-card">
-              <div class="card-icon">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-              </div>
-              <h3>Shared Academy &amp; Studio Synergy</h3>
-              <p>Our Academy students train in the same studio on the same real projects. Senior staff guide students while honing their own leadership skills.</p>
-            </div>
-
-            <div class="culture-card">
-              <div class="card-icon">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>
-              </div>
-              <h3>High Impact &amp; Recognition</h3>
-              <p>Every member of our team gets their name credited on motor show builds, production models, and press unveilings with major Indian &amp; global OEMs.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
       <!-- OPEN POSITIONS LISTINGS -->
       <div id="open-positions" class="careers-positions-section">
         <div class="careers-wrap">
           <div class="positions-header">
             <div>
               <div class="section-badge">CURRENT OPPORTUNITIES</div>
-              <h2 class="section-title">Open Studio Positions</h2>
+              <h1 class="section-title">Open Studio Positions</h1>
               <p class="section-sub">Join us on-site in Bhosari, Pune. We hire for craft, curiosity, and high work ethic.</p>
             </div>
 
@@ -309,7 +210,7 @@ export interface JobPosition {
               <form class="modal-form" (ngSubmit)="submitApplication($event)">
                 <div class="form-row two-col">
                   <div class="form-group">
-                    <label for="cName">Full Name *</label>
+                    <label for="cName">Full Name</label>
                     <input
                       id="cName"
                       type="text"
@@ -320,7 +221,7 @@ export interface JobPosition {
                       class="form-input">
                   </div>
                   <div class="form-group">
-                    <label for="cEmail">Email Address *</label>
+                    <label for="cEmail">Email Address</label>
                     <input
                       id="cEmail"
                       type="email"
@@ -334,7 +235,7 @@ export interface JobPosition {
 
                 <div class="form-row two-col">
                   <div class="form-group">
-                    <label for="cPhone">Phone / WhatsApp *</label>
+                    <label for="cPhone">Phone / WhatsApp</label>
                     <input
                       id="cPhone"
                       type="tel"
@@ -345,7 +246,7 @@ export interface JobPosition {
                       class="form-input">
                   </div>
                   <div class="form-group">
-                    <label for="cPortfolio">Portfolio Link (Behance / Drive / Web) *</label>
+                    <label for="cPortfolio">Portfolio Link (Behance / Drive / Web)</label>
                     <input
                       id="cPortfolio"
                       type="url"
@@ -398,7 +299,7 @@ export interface JobPosition {
                 </div>
 
                 <div class="form-group">
-                  <label for="cNote">Brief Cover Note / Why 2NOMADS? *</label>
+                  <label for="cNote">Brief Cover Note / Why 2NOMADS?</label>
                   <textarea
                     id="cNote"
                     name="note"
@@ -434,275 +335,77 @@ export interface JobPosition {
   styles: [`
     :host {
       display: block;
-      background-color: #070708;
-      color: #f5f5f7;
+      background-color: #0A0B0D;
+      color: #F3F2EE;
       min-height: 100vh;
-      font-family: var(--font-body, 'Plus Jakarta Sans', sans-serif);
+      font-family: var(--display, 'Neurial Grotesk', system-ui, sans-serif);
     }
 
     .careers-container {
-      padding-top: 86px;
+      padding-top: 84px;
       min-height: 100vh;
     }
 
     .careers-wrap {
       width: 100%;
-      max-width: 1280px;
+      max-width: 1320px;
       margin: 0 auto;
-      padding: 0 4vw;
+      padding: 0 5vw;
       box-sizing: border-box;
-    }
-
-    /* HERO */
-    .careers-hero {
-      position: relative;
-      padding: 60px 0 80px;
-      overflow: hidden;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .hero-bg-glow {
-      position: absolute;
-      top: -100px;
-      left: 30%;
-      width: 600px;
-      height: 400px;
-      background: radial-gradient(circle, rgba(255, 77, 28, 0.15) 0%, transparent 70%);
-      pointer-events: none;
-      filter: blur(80px);
-    }
-
-    .hero-kicker-row {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-
-    .live-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--color-nomads-orange, #ff4d1c);
-      box-shadow: 0 0 10px var(--color-nomads-orange, #ff4d1c);
-    }
-
-    .hero-kicker {
-      font-family: var(--font-mono, 'JetBrains Mono', monospace);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.18em;
-      color: var(--color-nomads-orange, #ff4d1c);
-    }
-
-    .careers-heading {
-      font-family: var(--font-display, 'Space Grotesk', sans-serif);
-      font-size: clamp(36px, 5.2vw, 68px);
-      font-weight: 700;
-      line-height: 1.05;
-      letter-spacing: -0.03em;
-      color: #fff;
-      margin: 0 0 24px;
-    }
-
-    .heading-accent {
-      color: var(--color-nomads-orange, #ff4d1c);
-    }
-
-    .careers-lead {
-      font-size: clamp(16px, 1.4vw, 19px);
-      line-height: 1.6;
-      color: rgba(255, 255, 255, 0.75);
-      max-width: 820px;
-      margin: 0 0 36px;
-    }
-
-    .careers-lead strong {
-      color: #fff;
-    }
-
-    .hero-actions {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      flex-wrap: wrap;
-      margin-bottom: 50px;
     }
 
     .btn-primary {
       display: inline-flex;
       align-items: center;
-      gap: 9px;
-      background: var(--color-nomads-orange, #ff4d1c);
-      color: #fff;
-      font-family: var(--font-display, 'Space Grotesk', sans-serif);
-      font-size: 13.5px;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      padding: 13px 26px;
-      border-radius: 100px;
+      gap: 10px;
+      background: #ff4d1c;
+      color: #FFFFFF;
+      font-family: var(--font-mono, 'JetBrains Mono', monospace);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 14px 24px;
+      border-radius: 2px;
       text-decoration: none;
-      border: none;
+      border: 1px solid #ff4d1c;
       cursor: pointer;
-      box-shadow: 0 6px 20px rgba(255, 77, 28, 0.4);
-      transition: all 0.25s ease;
+      transition: background 0.2s ease, transform 0.2s ease;
     }
 
     .btn-primary:hover {
-      background: #ff6538;
-      transform: translateY(-2px);
-      box-shadow: 0 10px 28px rgba(255, 77, 28, 0.55);
-    }
-
-    .btn-ghost {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(255, 255, 255, 0.06);
-      color: #fff;
-      font-size: 13.5px;
-      font-weight: 600;
-      padding: 12px 22px;
-      border-radius: 100px;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      cursor: pointer;
-      transition: all 0.25s ease;
-    }
-
-    .btn-ghost:hover {
-      background: rgba(255, 255, 255, 0.12);
-      border-color: rgba(255, 255, 255, 0.3);
-    }
-
-    /* Fast Stats */
-    .studio-stats-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 20px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      padding-top: 36px;
-    }
-
-    .stat-card {
-      background: rgba(255, 255, 255, 0.02);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 14px;
-      padding: 20px;
-      transition: all 0.25s ease;
-    }
-
-    .stat-card:hover {
-      border-color: rgba(255, 77, 28, 0.4);
-      transform: translateY(-2px);
-    }
-
-    .stat-num {
-      font-family: var(--font-mono, 'JetBrains Mono', monospace);
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--color-nomads-orange, #ff4d1c);
-      display: block;
-      margin-bottom: 8px;
-    }
-
-    .stat-card h4 {
-      font-family: var(--font-display, 'Space Grotesk', sans-serif);
-      font-size: 16px;
-      font-weight: 700;
-      color: #fff;
-      margin: 0 0 6px;
-    }
-
-    .stat-card p {
-      font-size: 12.5px;
-      line-height: 1.45;
-      color: rgba(255, 255, 255, 0.6);
-      margin: 0;
-    }
-
-    /* CULTURE */
-    .careers-culture-section {
-      padding: 80px 0;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      background: #090a0d;
+      background: #e23e10;
+      transform: translateY(-1px);
     }
 
     .section-badge {
       font-family: var(--font-mono, 'JetBrains Mono', monospace);
       font-size: 10.5px;
-      font-weight: 700;
+      font-weight: 600;
       letter-spacing: 0.18em;
       text-transform: uppercase;
-      color: var(--color-nomads-orange, #ff4d1c);
+      color: #ff4d1c;
       margin-bottom: 10px;
     }
 
     .section-title {
-      font-family: var(--font-display, 'Space Grotesk', sans-serif);
-      font-size: clamp(28px, 3.5vw, 44px);
+      font-family: var(--display, 'Neurial Grotesk', sans-serif);
+      font-size: clamp(28px, 3.5vw, 42px);
       font-weight: 700;
-      letter-spacing: -0.02em;
-      color: #fff;
-      margin: 0 0 40px;
+      letter-spacing: -0.025em;
+      color: #F3F2EE;
+      margin: 0 0 28px;
     }
 
     .section-sub {
       font-size: 14.5px;
-      color: rgba(255, 255, 255, 0.65);
-      margin: -24px 0 36px;
+      color: #8E929B;
+      margin: -14px 0 0;
     }
 
-    .culture-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 24px;
-    }
-
-    .culture-card {
-      background: rgba(20, 21, 25, 0.7);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 16px;
-      padding: 28px 24px;
-      transition: all 0.25s ease;
-    }
-
-    .culture-card:hover {
-      border-color: rgba(255, 77, 28, 0.4);
-      transform: translateY(-4px);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
-    }
-
-    .card-icon {
-      width: 48px;
-      height: 48px;
-      border-radius: 12px;
-      background: rgba(255, 77, 28, 0.12);
-      border: 1px solid rgba(255, 77, 28, 0.3);
-      color: var(--color-nomads-orange, #ff4d1c);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 20px;
-    }
-
-    .culture-card h3 {
-      font-family: var(--font-display, 'Space Grotesk', sans-serif);
-      font-size: 18px;
-      font-weight: 700;
-      color: #fff;
-      margin: 0 0 12px;
-    }
-
-    .culture-card p {
-      font-size: 13.5px;
-      line-height: 1.55;
-      color: rgba(255, 255, 255, 0.65);
-      margin: 0;
-    }
-
-    /* POSITIONS */
     .careers-positions-section {
-      padding: 80px 0 100px;
+      padding: 48px 0 96px;
+      background: #0A0B0D;
     }
 
     .positions-header {
@@ -711,13 +414,13 @@ export interface JobPosition {
       justify-content: space-between;
       gap: 24px;
       flex-wrap: wrap;
-      margin-bottom: 40px;
+      margin-bottom: 36px;
     }
 
     .dept-filter-tabs {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       overflow-x: auto;
       scrollbar-width: none;
       padding: 4px 0;
@@ -728,112 +431,103 @@ export interface JobPosition {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      font-size: 12.5px;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      color: rgba(255, 255, 255, 0.65);
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      padding: 7px 14px;
-      border-radius: 100px;
+      font-family: var(--font-mono, 'JetBrains Mono', monospace);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #8E929B;
+      background: #121418;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 8px 14px;
+      border-radius: 2px;
       cursor: pointer;
-      transition: all 0.25s ease;
       white-space: nowrap;
+      transition: border-color 0.2s ease, color 0.2s ease;
     }
 
     .dept-tab-btn:hover {
-      color: #fff;
-      background: rgba(255, 255, 255, 0.1);
-      border-color: rgba(255, 255, 255, 0.25);
+      color: #F3F2EE;
+      border-color: rgba(255, 255, 255, 0.22);
     }
 
     .dept-tab-btn.active {
-      color: #fff;
-      background: rgba(255, 77, 28, 0.18);
-      border-color: rgba(255, 77, 28, 0.6);
-      box-shadow: 0 0 15px rgba(255, 77, 28, 0.25);
+      color: #0A0B0D;
+      background: #F3F2EE;
+      border-color: #F3F2EE;
     }
 
     .dept-count {
-      font-size: 10.5px;
-      font-weight: 700;
-      background: rgba(255, 255, 255, 0.1);
-      padding: 1px 6px;
-      border-radius: 10px;
-    }
-
-    .dept-tab-btn.active .dept-count {
-      background: rgba(255, 77, 28, 0.4);
-      color: #fff;
+      font-size: 10px;
+      opacity: 0.7;
     }
 
     .positions-list {
       display: flex;
       flex-direction: column;
-      gap: 28px;
-      margin-bottom: 50px;
+      gap: 16px;
+      margin-bottom: 48px;
     }
 
     .position-card {
-      background: rgba(20, 21, 25, 0.7);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 18px;
-      padding: 32px 36px;
-      transition: all 0.3s ease;
+      background: #121418;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 2px;
+      padding: 32px;
+      transition: border-color 0.2s ease;
     }
 
     .position-card:hover {
-      border-color: rgba(255, 77, 28, 0.5);
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+      border-color: rgba(255, 77, 28, 0.45);
     }
 
     .pos-meta-row {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
       flex-wrap: wrap;
       margin-bottom: 12px;
     }
 
     .pos-badge {
-      font-family: var(--font-display, 'Space Grotesk', sans-serif);
+      font-family: var(--font-mono, 'JetBrains Mono', monospace);
       font-size: 10px;
-      font-weight: 700;
+      font-weight: 600;
       letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: var(--color-nomads-orange, #ff4d1c);
-      background: rgba(255, 77, 28, 0.12);
-      border: 1px solid rgba(255, 77, 28, 0.35);
-      padding: 3px 10px;
-      border-radius: 100px;
+      color: #ff4d1c;
+      background: #0A0B0D;
+      border: 1px solid rgba(255, 77, 28, 0.3);
+      padding: 4px 10px;
+      border-radius: 2px;
     }
 
     .pos-location, .pos-type, .pos-exp {
-      font-size: 12px;
-      font-weight: 600;
-      color: rgba(255, 255, 255, 0.55);
+      font-family: var(--font-mono, 'JetBrains Mono', monospace);
+      font-size: 11px;
+      color: #8E929B;
     }
 
     .pos-title {
-      font-family: var(--font-display, 'Space Grotesk', sans-serif);
-      font-size: clamp(22px, 2.2vw, 28px);
+      font-size: clamp(20px, 2.2vw, 26px);
       font-weight: 700;
-      color: #fff;
+      color: #F3F2EE;
       margin: 0 0 8px;
     }
 
     .pos-tagline {
       font-size: 14.5px;
-      color: rgba(255, 255, 255, 0.85);
-      margin: 0 0 20px;
+      color: #F3F2EE;
+      opacity: 0.88;
+      margin: 0 0 18px;
       line-height: 1.5;
     }
 
     .pos-desc-block p {
       font-size: 14px;
-      line-height: 1.6;
-      color: rgba(255, 255, 255, 0.65);
-      margin: 0 0 24px;
+      line-height: 1.65;
+      color: #8E929B;
+      margin: 0 0 22px;
     }
 
     .pos-details-grid {
@@ -847,12 +541,13 @@ export interface JobPosition {
     }
 
     .pos-detail-col h4 {
-      font-family: var(--font-display, 'Space Grotesk', sans-serif);
-      font-size: 14px;
-      font-weight: 700;
-      color: #fff;
+      font-family: var(--font-mono, 'JetBrains Mono', monospace);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: #F3F2EE;
       margin: 0 0 12px;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.14em;
     }
 
     .pos-detail-col ul {
@@ -867,15 +562,14 @@ export interface JobPosition {
     .pos-detail-col li {
       font-size: 13px;
       line-height: 1.5;
-      color: rgba(255, 255, 255, 0.7);
+      color: #8E929B;
       display: flex;
       align-items: baseline;
       gap: 8px;
     }
 
     .pos-detail-col li span {
-      color: var(--color-nomads-orange, #ff4d1c);
-      font-weight: 700;
+      color: #ff4d1c;
     }
 
     .pos-tools-row {
@@ -883,31 +577,32 @@ export interface JobPosition {
       align-items: center;
       gap: 12px;
       flex-wrap: wrap;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
     }
 
     .tools-label {
       font-family: var(--font-mono, 'JetBrains Mono', monospace);
-      font-size: 11px;
-      font-weight: 700;
-      color: rgba(255, 255, 255, 0.5);
+      font-size: 10.5px;
+      color: #8E929B;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
     }
 
     .tools-tags {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
     .tool-pill {
-      font-size: 11.5px;
-      font-weight: 600;
-      color: rgba(255, 255, 255, 0.85);
-      background: rgba(255, 255, 255, 0.05);
+      font-family: var(--font-mono, 'JetBrains Mono', monospace);
+      font-size: 10.5px;
+      color: #F3F2EE;
+      background: #0A0B0D;
       border: 1px solid rgba(255, 255, 255, 0.1);
-      padding: 3px 10px;
-      border-radius: 6px;
+      padding: 4px 10px;
+      border-radius: 2px;
     }
 
     .pos-card-footer {
@@ -916,50 +611,46 @@ export interface JobPosition {
       justify-content: space-between;
       gap: 16px;
       flex-wrap: wrap;
-      padding-top: 10px;
+      padding-top: 8px;
     }
 
     .pos-apply-btn {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: var(--color-nomads-orange, #ff4d1c);
-      color: #fff;
-      font-family: var(--font-display, 'Space Grotesk', sans-serif);
-      font-size: 13.5px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      padding: 11px 24px;
-      border-radius: 100px;
-      border: none;
+      background: #ff4d1c;
+      color: #FFFFFF;
+      font-family: var(--font-mono, 'JetBrains Mono', monospace);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 12px 22px;
+      border-radius: 2px;
+      border: 1px solid #ff4d1c;
       cursor: pointer;
-      box-shadow: 0 4px 18px rgba(255, 77, 28, 0.4);
-      transition: all 0.25s ease;
     }
 
     .pos-apply-btn:hover {
-      background: #ff6538;
-      transform: translateY(-2px);
-      box-shadow: 0 6px 24px rgba(255, 77, 28, 0.6);
+      background: #e23e10;
     }
 
     .pos-review-time {
-      font-size: 12px;
-      color: rgba(255, 255, 255, 0.5);
+      font-family: var(--font-mono, 'JetBrains Mono', monospace);
+      font-size: 11px;
+      color: #8E929B;
     }
 
-    /* APPRENTICESHIP SPOTLIGHT */
     .apprenticeship-spotlight {
-      background: linear-gradient(135deg, rgba(255, 77, 28, 0.12) 0%, rgba(20, 21, 25, 0.9) 60%);
+      background: #121418;
       border: 1px solid rgba(255, 77, 28, 0.35);
-      border-radius: 20px;
-      padding: 40px;
+      border-radius: 2px;
+      padding: 36px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 40px;
-      margin-bottom: 40px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+      gap: 36px;
+      margin-bottom: 32px;
     }
 
     .spotlight-content {
@@ -969,25 +660,24 @@ export interface JobPosition {
     .spotlight-badge {
       font-family: var(--font-mono, 'JetBrains Mono', monospace);
       font-size: 10.5px;
-      font-weight: 700;
+      font-weight: 600;
       letter-spacing: 0.16em;
-      color: var(--color-nomads-orange, #ff4d1c);
+      color: #ff4d1c;
       display: block;
       margin-bottom: 8px;
     }
 
     .spotlight-content h3 {
-      font-family: var(--font-display, 'Space Grotesk', sans-serif);
-      font-size: 26px;
+      font-size: 24px;
       font-weight: 700;
-      color: #fff;
+      color: #F3F2EE;
       margin: 0 0 12px;
     }
 
     .spotlight-content p {
-      font-size: 14.5px;
-      line-height: 1.6;
-      color: rgba(255, 255, 255, 0.75);
+      font-size: 14px;
+      line-height: 1.65;
+      color: #8E929B;
       margin: 0 0 24px;
     }
 
@@ -995,7 +685,7 @@ export interface JobPosition {
       display: flex;
       flex-direction: column;
       gap: 20px;
-      border-left: 1px solid rgba(255, 255, 255, 0.12);
+      border-left: 1px solid rgba(255, 255, 255, 0.1);
       padding-left: 36px;
     }
 
@@ -1005,46 +695,44 @@ export interface JobPosition {
     }
 
     .stat-highlight {
-      font-family: var(--font-display, 'Space Grotesk', sans-serif);
-      font-size: 36px;
+      font-family: var(--font-mono, 'JetBrains Mono', monospace);
+      font-size: 32px;
       font-weight: 700;
-      color: var(--color-nomads-orange, #ff4d1c);
+      color: #ff4d1c;
       line-height: 1;
       margin-bottom: 4px;
     }
 
     .stat-desc {
-      font-size: 12px;
-      font-weight: 600;
-      color: rgba(255, 255, 255, 0.6);
+      font-family: var(--font-mono, 'JetBrains Mono', monospace);
+      font-size: 11px;
+      color: #8E929B;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.1em;
     }
 
-    /* OPEN APPLICATION BOX */
     .open-inquiry-box {
-      background: rgba(14, 15, 18, 0.8);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 16px;
-      padding: 32px 36px;
+      background: #121418;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 2px;
+      padding: 32px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 30px;
+      gap: 28px;
       flex-wrap: wrap;
     }
 
     .inquiry-content h3 {
-      font-family: var(--font-display, 'Space Grotesk', sans-serif);
       font-size: 20px;
       font-weight: 700;
-      color: #fff;
+      color: #F3F2EE;
       margin: 0 0 6px;
     }
 
     .inquiry-content p {
       font-size: 13.5px;
-      color: rgba(255, 255, 255, 0.65);
+      color: #8E929B;
       margin: 0;
       max-width: 600px;
     }
@@ -1052,7 +740,7 @@ export interface JobPosition {
     .inquiry-actions {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
       flex-wrap: wrap;
     }
 
@@ -1060,20 +748,18 @@ export interface JobPosition {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      color: rgba(255, 255, 255, 0.75);
+      font-family: var(--font-mono, 'JetBrains Mono', monospace);
+      font-size: 11.5px;
+      color: #F3F2EE;
       text-decoration: none;
-      padding: 11px 18px;
-      border-radius: 100px;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      transition: all 0.2s ease;
+      padding: 13px 18px;
+      border-radius: 2px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
     }
 
     .direct-email-link:hover {
-      color: #fff;
-      background: rgba(255, 255, 255, 0.1);
-      border-color: rgba(255, 77, 28, 0.5);
+      border-color: #ff4d1c;
+      color: #ff4d1c;
     }
 
     /* MODAL */
@@ -1091,23 +777,20 @@ export interface JobPosition {
     .modal-backdrop {
       position: absolute;
       inset: 0;
-      background: rgba(0, 0, 0, 0.85);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      background: rgba(10, 11, 13, 0.9);
     }
 
     .modal-shell {
       position: relative;
       z-index: 10;
-      background: #111216;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 20px;
+      background: #121418;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 2px;
       width: 100%;
       max-width: 680px;
       max-height: 90vh;
       overflow-y: auto;
-      padding: 32px 36px;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9);
+      padding: 32px;
     }
 
     .modal-header {
@@ -1116,40 +799,39 @@ export interface JobPosition {
       justify-content: space-between;
       gap: 16px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      padding-bottom: 20px;
+      padding-bottom: 18px;
       margin-bottom: 24px;
     }
 
     .modal-kicker {
       font-family: var(--font-mono, 'JetBrains Mono', monospace);
       font-size: 10px;
-      font-weight: 700;
+      font-weight: 600;
       letter-spacing: 0.18em;
-      color: var(--color-nomads-orange, #ff4d1c);
+      color: #ff4d1c;
     }
 
     .modal-heading {
-      font-family: var(--font-display, 'Space Grotesk', sans-serif);
       font-size: 22px;
       font-weight: 700;
-      color: #fff;
+      color: #F3F2EE;
       margin: 4px 0 0;
     }
 
     .modal-close-btn {
-      background: transparent;
-      border: none;
-      color: rgba(255, 255, 255, 0.5);
+      background: #0A0B0D;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #8E929B;
       cursor: pointer;
-      padding: 4px;
-      transition: color 0.2s ease;
+      padding: 6px;
+      border-radius: 2px;
     }
 
     .modal-close-btn:hover {
-      color: #fff;
+      color: #F3F2EE;
+      border-color: #ff4d1c;
     }
 
-    /* Form */
     .modal-form {
       display: flex;
       flex-direction: column;
@@ -1165,39 +847,38 @@ export interface JobPosition {
     .form-group {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 7px;
     }
 
     .form-group label {
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      color: rgba(255, 255, 255, 0.7);
+      font-family: var(--font-mono, 'JetBrains Mono', monospace);
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #8E929B;
     }
 
     .form-input, .form-select, .form-textarea {
       width: 100%;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 8px;
-      padding: 10px 14px;
-      color: #fff;
+      background: #0A0B0D;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 2px;
+      padding: 11px 14px;
+      color: #F3F2EE;
       font-size: 13.5px;
       font-family: inherit;
       box-sizing: border-box;
       outline: none;
-      transition: all 0.2s ease;
     }
 
     .form-input:focus, .form-select:focus, .form-textarea:focus {
-      border-color: var(--color-nomads-orange, #ff4d1c);
-      background: rgba(255, 77, 28, 0.05);
-      box-shadow: 0 0 12px rgba(255, 77, 28, 0.2);
+      border-color: #ff4d1c;
     }
 
     .form-select option {
-      background: #111216;
-      color: #fff;
+      background: #121418;
+      color: #F3F2EE;
     }
 
     .form-textarea {
@@ -1208,7 +889,7 @@ export interface JobPosition {
       display: flex;
       flex-direction: column;
       gap: 12px;
-      margin-top: 10px;
+      margin-top: 8px;
     }
 
     .btn-submit {
@@ -1216,38 +897,31 @@ export interface JobPosition {
       align-items: center;
       justify-content: center;
       gap: 8px;
-      background: var(--color-nomads-orange, #ff4d1c);
-      color: #fff;
-      font-family: var(--font-display, 'Space Grotesk', sans-serif);
-      font-size: 14px;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      padding: 13px 26px;
-      border-radius: 100px;
-      border: none;
+      background: #ff4d1c;
+      color: #FFFFFF;
+      font-family: var(--font-mono, 'JetBrains Mono', monospace);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 14px 24px;
+      border-radius: 2px;
+      border: 1px solid #ff4d1c;
       cursor: pointer;
-      box-shadow: 0 4px 20px rgba(255, 77, 28, 0.4);
-      transition: all 0.2s ease;
-    }
-
-    .btn-submit:hover:not(:disabled) {
-      background: #ff6538;
-      transform: translateY(-2px);
-      box-shadow: 0 6px 26px rgba(255, 77, 28, 0.6);
     }
 
     .btn-submit:disabled {
-      opacity: 0.4;
+      opacity: 0.45;
       cursor: not-allowed;
     }
 
     .privacy-note {
-      font-size: 11.5px;
-      color: rgba(255, 255, 255, 0.45);
+      font-family: var(--font-mono, 'JetBrains Mono', monospace);
+      font-size: 11px;
+      color: #8E929B;
       text-align: center;
     }
 
-    /* Modal Success */
     .modal-success-state {
       display: flex;
       flex-direction: column;
@@ -1257,41 +931,38 @@ export interface JobPosition {
     }
 
     .success-icon-wrap {
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      background: rgba(34, 197, 94, 0.15);
-      border: 1px solid rgba(34, 197, 94, 0.4);
+      width: 56px;
+      height: 56px;
+      border-radius: 2px;
+      background: rgba(34, 197, 94, 0.08);
+      border: 1px solid rgba(34, 197, 94, 0.35);
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .modal-success-state h3 {
-      font-family: var(--font-display, 'Space Grotesk', sans-serif);
       font-size: 24px;
       font-weight: 700;
-      color: #fff;
+      color: #F3F2EE;
       margin: 0 0 10px;
     }
 
     .ref-badge {
       font-family: var(--font-mono, 'JetBrains Mono', monospace);
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--color-nomads-orange, #ff4d1c);
-      background: rgba(255, 77, 28, 0.12);
+      font-size: 11px;
+      color: #ff4d1c;
       border: 1px solid rgba(255, 77, 28, 0.35);
       padding: 4px 12px;
-      border-radius: 100px;
+      border-radius: 2px;
       margin-bottom: 16px;
     }
 
     .modal-success-state p {
       font-size: 14px;
       line-height: 1.6;
-      color: rgba(255, 255, 255, 0.7);
+      color: #8E929B;
       max-width: 460px;
       margin: 0 0 28px;
     }
@@ -1306,7 +977,7 @@ export interface JobPosition {
       }
       .spotlight-side {
         border-left: none;
-        border-top: 1px solid rgba(255, 255, 255, 0.12);
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
         padding-left: 0;
         padding-top: 24px;
         flex-direction: row;
@@ -1316,7 +987,7 @@ export interface JobPosition {
     }
 
     @media (max-width: 640px) {
-      .studio-stats-grid, .culture-grid, .pos-details-grid, .form-row.two-col {
+      .pos-details-grid, .form-row.two-col {
         grid-template-columns: 1fr;
       }
       .position-card {
@@ -1527,14 +1198,6 @@ export class CareersComponent implements OnInit {
   ngOnInit(): void {
     if (this.isBrowser) {
       window.scrollTo(0, 0);
-    }
-  }
-
-  scrollToPositions(e: Event): void {
-    e.preventDefault();
-    const el = document.getElementById('open-positions');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
     }
   }
 

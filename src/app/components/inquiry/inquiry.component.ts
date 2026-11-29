@@ -9,22 +9,50 @@ import { ApiService } from '../../services/api.service';
   imports: [CommonModule, ReactiveFormsModule],
   template: `
     <div class="inquiry-wrapper">
-      <form class="e-form inq-form-card" [formGroup]="inquiryForm" (ngSubmit)="onSubmit()">
+      <form class="inq-form-card" [formGroup]="inquiryForm" (ngSubmit)="onSubmit()">
         <div class="form-header">
-          <div class="form-kicker">Studio &amp; OEM Inquiries</div>
+          <div class="form-header-top">
+            <div class="form-kicker">
+              <span class="kicker-rule"></span>
+              <span>PROJECT &amp; ADMISSIONS DESK</span>
+            </div>
+            <div class="inq-type-selector" role="group" aria-label="Inquiry Classification">
+              <button
+                type="button"
+                class="inq-seg-btn"
+                [class.active]="inquiryForm.get('type')?.value === 'studio_project'"
+                (click)="setInquiryType('studio_project')">
+                <span class="seg-dot"></span>
+                <span>OEM / Studio Project</span>
+              </button>
+              <button
+                type="button"
+                class="inq-seg-btn"
+                [class.active]="inquiryForm.get('type')?.value === 'academy_general'"
+                (click)="setInquiryType('academy_general')">
+                <span class="seg-dot"></span>
+                <span>Academy &amp; Masterclass</span>
+              </button>
+            </div>
+          </div>
+
           <h3 class="form-title">Send a Project Brief</h3>
           <p class="form-subtitle">
-            Connect directly with R Donshong Koren and the 2NOMADS engineering team regarding scale clay models, prototype fabrication, or academy consultations.
+            Connect directly with founder R Donshong Koren and the 2NOMADS engineering team regarding scale clay models, prototype builds, or academy cohorts.
           </p>
         </div>
 
         @if (success()) {
           <div class="alert-box alert-success">
-            <div class="alert-icon">✓</div>
+            <div class="alert-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </div>
             <div>
-              <strong class="alert-heading">Inquiry Dispatched Successfully!</strong>
+              <strong class="alert-heading">Inquiry Dispatched</strong>
               <p class="alert-text">
-                Thank you for reaching out. Your project inquiry has been received by our studio director. We will review your requirements and respond via email or phone within 24 business hours.
+                Thank you for reaching out. Your project brief has been received by our studio director and will be reviewed within 24 business hours.
               </p>
               <button type="button" class="btn-reset" (click)="resetForm()">Send Another Inquiry</button>
             </div>
@@ -33,7 +61,12 @@ import { ApiService } from '../../services/api.service';
 
         @if (error()) {
           <div class="alert-box alert-danger">
-            <div class="alert-icon">!</div>
+            <div class="alert-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square">
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+            </div>
             <div>
               <strong class="alert-heading">Submission Error</strong>
               <p class="alert-text">{{ error() }}</p>
@@ -43,52 +76,62 @@ import { ApiService } from '../../services/api.service';
 
         @if (!success()) {
           <div class="grid-2">
-            <label>Your Name / Organization <span class="req">*</span>
-              <input formControlName="name" placeholder="e.g. Anand Mahindra / Studio X" autocomplete="name">
+            <label class="field-group">
+              <span class="field-label">Your Name / Organization</span>
+              <input formControlName="name" placeholder="e.g. Rakesh Sharma / Atelier Mobility" autocomplete="name">
               @if (f['name'].touched && f['name'].invalid) {
-                <span class="field-error">Please enter your name or company</span>
+                <span class="field-error">Required — enter your name or company</span>
               }
             </label>
 
-            <label>Email Address <span class="req">*</span>
-              <input formControlName="email" type="email" placeholder="contact@company.com" autocomplete="email">
+            <label class="field-group">
+              <span class="field-label">Email Address</span>
+              <input formControlName="email" type="email" placeholder="contact&#64;company.com" autocomplete="email">
               @if (f['email'].touched && f['email'].invalid) {
-                <span class="field-error">Valid email address is required</span>
+                <span class="field-error">Required — enter a valid email address</span>
               }
             </label>
           </div>
 
           <div class="grid-2">
-            <label>Phone / WhatsApp Number <span class="req">*</span>
+            <label class="field-group">
+              <span class="field-label">Phone / WhatsApp Number</span>
               <input formControlName="phone" type="tel" placeholder="+91 98765 43210" autocomplete="tel">
               @if (f['phone'].touched && f['phone'].invalid) {
-                <span class="field-error">Valid phone number is required</span>
+                <span class="field-error">Required — enter a valid contact number</span>
               }
             </label>
 
-            <label>Inquiry Classification <span class="req">*</span>
-              <select formControlName="type">
-                <option value="studio_project">Studio Project — Clay Model &amp; Prototype</option>
-                <option value="academy_general">Academy &amp; Masterclass Inquiry</option>
-              </select>
+            <label class="field-group">
+              <span class="field-label">Selected Track</span>
+              <input
+                type="text"
+                readonly
+                [value]="inquiryForm.get('type')?.value === 'studio_project' ? 'Studio — Clay & Prototype' : 'Academy — Masterclass & Courses'"
+                class="readonly-track">
             </label>
           </div>
 
-          <label>Project Scope or Requirements <span class="req">*</span>
+          <label class="field-group">
+            <span class="field-label">Project Scope or Inquiry Details</span>
             <textarea
               formControlName="message"
-              rows="5"
-              placeholder="Tell us about your vehicle program, scale (1:4, 1:1), target timeline, or specific styling questions..."></textarea>
+              rows="4"
+              placeholder="Outline your vehicle programme, scale (1:4, 1:1), target timeline, or academy questions..."></textarea>
             @if (f['message'].touched && f['message'].invalid) {
-              <span class="field-error">Please provide a brief description (at least 5 characters)</span>
+              <span class="field-error">Required — provide at least 5 characters</span>
             }
           </label>
 
-          <button type="submit" class="btn btn-submit" [disabled]="loading()">
+          <button type="submit" class="btn-submit" [disabled]="loading()">
             @if (loading()) {
               <span>Transmitting Brief...</span>
             } @else {
-              <span>Send Studio Inquiry →</span>
+              <span>Send Studio Inquiry</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="13 6 19 12 13 18"></polyline>
+              </svg>
             }
           </button>
         }
@@ -100,157 +143,229 @@ import { ApiService } from '../../services/api.service';
       width: 100%;
     }
     .inq-form-card {
-      background: rgba(14, 15, 18, 0.88);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 12px;
-      padding: 36px 32px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-      color: #f5f5f7;
+      background: #0A0B0D;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 2px;
+      padding: 32px 32px;
+      color: #F3F2EE;
     }
     @media (max-width: 600px) {
       .inq-form-card {
-        padding: 24px 18px;
+        padding: 22px 18px;
       }
     }
     .form-header {
       margin-bottom: 24px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      padding-bottom: 18px;
+      padding-bottom: 20px;
+    }
+    .form-header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
     }
     .form-kicker {
-      font-size: 11px;
-      font-family: var(--body);
-      font-weight: 600;
-      letter-spacing: 0.24em;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.18em;
       text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 8px;
+      color: #8E929B;
+    }
+    .kicker-rule {
+      width: 22px;
+      height: 1px;
+      background: #ff4d1c;
+    }
+    .inq-type-selector {
+      display: inline-flex;
+      background: #121418;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .inq-seg-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 13px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: transparent;
+      color: #8E929B;
+      border: none;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+    .seg-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 1px;
+      background: rgba(255, 255, 255, 0.22);
+      transition: background 0.18s ease;
+    }
+    .inq-seg-btn + .inq-seg-btn {
+      border-left: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .inq-seg-btn:hover {
+      color: #F3F2EE;
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .inq-seg-btn.active {
+      background: #F3F2EE;
+      color: #0A0B0D;
+    }
+    .inq-seg-btn.active .seg-dot {
+      background: #ff4d1c;
     }
     .form-title {
-      font-family: var(--display);
-      font-size: 24px;
+      font-family: var(--display, 'Neurial Grotesk', sans-serif);
+      font-size: 22px;
       font-weight: 700;
-      letter-spacing: -0.02em;
-      color: #fff;
-      margin: 0 0 8px;
+      letter-spacing: -0.025em;
+      color: #F3F2EE;
+      margin: 0 0 6px;
     }
     .form-subtitle {
-      font-size: 13.5px;
-      color: rgba(245, 245, 247, 0.65);
+      font-size: 13px;
+      color: #8E929B;
       line-height: 1.55;
       margin: 0;
     }
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 16px;
-      margin-bottom: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 18px;
+      margin-bottom: 18px;
     }
-    label {
+    .field-group {
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      font-size: 12px;
-      font-family: var(--body);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .grid-2 .field-group {
+      margin-bottom: 0;
+    }
+    .field-label {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 10.5px;
       font-weight: 500;
-      letter-spacing: 0.04em;
-      color: rgba(245, 245, 247, 0.85);
-      margin-bottom: 16px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #8E929B;
     }
-    .req {
-      color: var(--accent);
-    }
-    input, select, textarea {
+    input, textarea {
       width: 100%;
-      background: #09090b;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 6px;
-      color: #fff;
+      background: #121418;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 2px;
+      color: #F3F2EE;
       padding: 12px 14px;
-      font-family: var(--body);
+      font-family: inherit;
       font-size: 13.5px;
-      transition: border-color 0.25s, box-shadow 0.25s;
+      transition: border-color 0.2s ease, background 0.2s ease;
       outline: none;
+      box-sizing: border-box;
     }
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(255, 77, 28, 0.2);
+    input::placeholder, textarea::placeholder {
+      color: rgba(142, 146, 155, 0.55);
+    }
+    input:focus, textarea:focus {
+      border-color: #ff4d1c;
+      background: #16191F;
+    }
+    .readonly-track {
+      color: #8E929B;
+      background: rgba(18, 20, 24, 0.6);
+      cursor: default;
     }
     .field-error {
-      color: #fca5a5;
-      font-size: 11px;
-      font-weight: 400;
-      margin-top: 2px;
+      color: #f87171;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 10.5px;
+      letter-spacing: 0.04em;
     }
     .btn-submit {
       width: 100%;
-      padding: 16px;
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.12em;
+      padding: 16px 24px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 8px;
+      background: #ff4d1c;
+      color: #FFFFFF;
+      border: 1px solid #ff4d1c;
+      border-radius: 2px;
       cursor: pointer;
-      box-shadow: 0 8px 24px rgba(255, 77, 28, 0.35);
-      transition: all 0.25s;
+      transition: background 0.2s ease, transform 0.2s ease;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 10px;
     }
     .btn-submit:hover:not(:disabled) {
-      background: #ff6538;
-      box-shadow: 0 12px 30px rgba(255, 77, 28, 0.5);
+      background: #e23e10;
       transform: translateY(-1px);
     }
     .btn-submit:disabled {
-      opacity: 0.6;
+      opacity: 0.55;
       cursor: not-allowed;
     }
     .alert-box {
       display: flex;
-      gap: 16px;
-      padding: 20px;
-      border-radius: 10px;
+      gap: 14px;
+      padding: 18px;
+      border-radius: 2px;
       margin-bottom: 24px;
     }
     .alert-success {
-      background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      color: #a7f3d0;
+      background: rgba(34, 197, 94, 0.08);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      color: #d1fae5;
     }
     .alert-danger {
-      background: rgba(239, 68, 68, 0.12);
+      background: rgba(239, 68, 68, 0.08);
       border: 1px solid rgba(239, 68, 68, 0.35);
-      color: #fca5a5;
+      color: #fecaca;
     }
     .alert-icon {
-      font-size: 20px;
-      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 2px;
     }
     .alert-heading {
-      font-size: 15px;
-      color: #fff;
+      font-size: 14px;
+      color: #F3F2EE;
       display: block;
       margin-bottom: 4px;
     }
     .alert-text {
       font-size: 13px;
       line-height: 1.5;
+      color: #8E929B;
       margin: 0;
     }
     .btn-reset {
       margin-top: 12px;
-      background: var(--accent);
+      background: #ff4d1c;
       border: none;
-      color: #fff;
+      color: #FFFFFF;
       padding: 8px 16px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 600;
+      border-radius: 2px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
       cursor: pointer;
     }
   `],
@@ -273,6 +388,10 @@ export class InquiryComponent {
 
   get f() {
     return this.inquiryForm.controls;
+  }
+
+  setInquiryType(type: 'studio_project' | 'academy_general'): void {
+    this.inquiryForm.patchValue({ type });
   }
 
   onSubmit(): void {
@@ -303,6 +422,7 @@ export class InquiryComponent {
 
   resetForm(): void {
     this.success.set(false);
+    this.error.set(null);
     this.inquiryForm.reset({
       type: 'studio_project',
     });

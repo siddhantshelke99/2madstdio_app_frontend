@@ -29,89 +29,126 @@ export interface AccordionItem {
   template: `
     <app-header></app-header>
 
-    <main class="accordion-gallery-main">
-      <!-- Background subtle atmospheric gradients -->
-      <div class="glow-orb top-orb" aria-hidden="true"></div>
-      <div class="glow-orb bottom-orb" aria-hidden="true"></div>
-
-      <div class="accordion-container">
-        <!-- Section Header with Batch Switcher -->
+    <main class="curtain-gallery-main">
+      <div class="curtain-shell">
         <header class="gallery-header">
+          <div class="gallery-title-meta">
+            <div class="atelier-kicker">
+              <span class="atelier-kicker-rule"></span>
+              <span>ARCHIVE · {{ currentDataset().length }} STUDIO WORKS</span>
+            </div>
+            <h1 class="gallery-page-title">Studio &amp; Prototype Archive</h1>
+          </div>
+
           <div class="controls-row">
-            <div class="batch-pills">
+            <div class="batch-pills" role="tablist" aria-label="Archive Sets">
               @for (batch of totalBatches(); track $index) {
                 <button
                   type="button"
                   [class.active]="currentBatch() === $index"
                   (click)="setBatch($index)"
-                  class="batch-btn">
-                  <span>Set 0{{ $index + 1 }} ({{ $index * pageSize + 1 }}–{{ ($index + 1) * pageSize }})</span>
+                  class="batch-btn"
+                  role="tab"
+                  [attr.aria-selected]="currentBatch() === $index">
+                  <span>0{{ $index + 1 }} ({{ $index * pageSize + 1 }}–{{ ($index + 1) * pageSize }})</span>
                 </button>
               }
             </div>
           </div>
         </header>
+      </div>
 
-        <!-- The Responsive Expandable Image Accordion -->
-        <section class="accordion-wrapper group" role="region" aria-label="Interactive Image Accordion">
+      <!-- 5-Column Kinetic Curtain Reveal & Expand Gallery -->
+      <section
+        class="cont"
+        [class.s--inactive]="contInactive()"
+        [class.s--el-active]="activeColIndex() !== null"
+        aria-label="Interactive Studio Curtain Gallery">
+        <div class="cont__inner">
           @for (item of visibleItems(); track item.id; let idx = $index) {
             <article
-              class="accordion-card group/article"
-              [class.is-focused]="focusedIndex() === idx"
-              (mouseenter)="focusedIndex.set(idx)"
-              (mouseleave)="focusedIndex.set(null)"
-              (click)="handleCardClick(item, idx)">
-              
-              <!-- Background Image -->
-              <img
-                [src]="item.image"
-                [alt]="item.title"
-                loading="eager"
-                class="accordion-img" />
+              class="el"
+              [class.s--active]="activeColIndex() === idx"
+              [style.--bg-url]="'url(' + item.image + ')'"
+              (click)="activateColumn(idx)">
+              <div class="el__overflow">
+                <div class="el__inner">
+                  <div class="el__bg"></div>
+                  <div class="el__preview-cont">
+                    <span class="el__preview-cat">{{ item.category }}</span>
+                    <h2 class="el__heading">{{ item.title }}</h2>
+                    <span class="el__preview-sub">{{ item.subtitle }}</span>
+                  </div>
+                  <div class="el__content" (click)="$event.stopPropagation()">
+                    <div class="el__content-topbar">
+                      <div class="el__content-meta">
+                        <span class="el__meta-code">{{ getGlobalNumber(idx) }} / {{ currentDataset().length }} · {{ item.category }}</span>
+                        <span class="el__meta-credit">{{ item.credit }}</span>
+                      </div>
+                      <button
+                        type="button"
+                        class="el__fullscreen-pill"
+                        (click)="openFullscreen(item, idx)"
+                        title="Open Lightbox">
+                        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="1.5" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+                        </svg>
+                        <span>Fullscreen</span>
+                      </button>
+                    </div>
 
-              <!-- Dark Vignette and Gradient Overlay -->
-              <div class="card-scrim"></div>
+                    <div class="el__content-bottom">
+                      <div class="el__text-block">
+                        <h2 class="el__text">{{ item.title }}</h2>
+                        <p class="el__subtext">{{ item.subtitle }} — “{{ item.quote }}”</p>
+                      </div>
+                      <div class="el__step-arrows">
+                        <button
+                          type="button"
+                          class="el__step-btn"
+                          (click)="stepExpanded(-1)"
+                          aria-label="Previous work">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square">
+                            <polyline points="15 18 9 12 15 6"></polyline>
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          class="el__step-btn"
+                          (click)="stepExpanded(1)"
+                          aria-label="Next work">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
 
-              <!-- Frosted Glass Blurred Hover Overlay (Cruip Accordion Effect) -->
-              <div class="card-glass-blur"></div>
-
-              <!-- Top Badge: Category & Index -->
-              <div class="card-top-bar">
-                <span class="card-index">0{{ idx + 1 + (currentBatch() * pageSize) }}</span>
-                <span class="card-cat">{{ item.category }}</span>
-              </div>
-
-              <!-- Bottom Content & Expanded Quote -->
-              <div class="card-caption">
-                <div class="card-titles">
-                  <h3 class="card-main-title">{{ item.title }}</h3>
-                  <p class="card-sub-title">{{ item.subtitle }}</p>
-                </div>
-
-                <div class="quote-box">
-                  <p class="quote-text">“{{ item.quote }}”</p>
-                  <div class="credit-row">
-                    <span class="credit-author">By {{ item.credit }}</span>
-                    <span class="fullscreen-hint">
-                      <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
-                      </svg>
-                      Fullscreen
-                    </span>
+                    <button
+                      type="button"
+                      class="el__close-btn"
+                      (click)="closeColumn($event)"
+                      aria-label="Close expanded view"></button>
                   </div>
                 </div>
               </div>
-
-              <!-- Neon Accent Active Border -->
-              <div class="neon-border"></div>
+              <div class="el__index">
+                <div class="el__index-back">{{ getDisplayIndex(idx) }}</div>
+                <div class="el__index-front">
+                  <div class="el__index-overlay" [attr.data-index]="getDisplayIndex(idx)">{{ getDisplayIndex(idx) }}</div>
+                </div>
+              </div>
             </article>
           }
-        </section>
+        </div>
+      </section>
 
-        <!-- Footer / Navigation Bar -->
+      <div class="curtain-shell">
         <footer class="gallery-nav-footer">
           <div class="nav-info">
-            <span class="highlight-text">{{ visibleItems().length }}</span> of {{ currentDataset().length }} showcased
+            <span class="highlight-text">0{{ visibleItems().length }}</span> OF {{ currentDataset().length }} ARCHIVED BUILDS
+            <span class="nav-hint-sep">·</span>
+            <span class="nav-hint-copy">CLICK ANY PANEL TO EXPAND</span>
           </div>
 
           <div class="nav-controls">
@@ -120,15 +157,15 @@ export interface AccordionItem {
               (click)="prevBatch()"
               [disabled]="currentBatch() === 0"
               class="nav-btn prev">
-              ← Previous Set
+              Prev Set
             </button>
-            <span class="page-indicator">{{ currentBatch() + 1 }} / {{ totalBatches().length }}</span>
+            <span class="page-indicator">0{{ currentBatch() + 1 }} / 0{{ totalBatches().length }}</span>
             <button
               type="button"
               (click)="nextBatch()"
               [disabled]="currentBatch() === totalBatches().length - 1"
               class="nav-btn next">
-              Next Set →
+              Next Set
             </button>
           </div>
         </footer>
@@ -137,13 +174,11 @@ export interface AccordionItem {
       <!-- EDGE-TO-EDGE FULLSCREEN LIGHTBOX MODAL -->
       @if (activeModalItem(); as modal) {
         <div class="fullscreen-modal" role="dialog" aria-modal="true" (click)="closeFullscreen()">
-          <!-- Backdrop Blur -->
           <div class="modal-backdrop"></div>
 
-          <!-- Modal Top Bar -->
           <div class="modal-topbar" (click)="$event.stopPropagation()">
             <div class="modal-meta">
-              <span class="modal-index">0{{ modalIndex() + 1 }} / {{ currentDataset().length }}</span>
+              <span class="modal-index">{{ (modalIndex() + 1) < 10 ? '0' + (modalIndex() + 1) : (modalIndex() + 1) }} / {{ currentDataset().length }} · {{ modal.category }}</span>
               <h2 class="modal-heading">{{ modal.title }}</h2>
               <span class="modal-sub">{{ modal.subtitle }}</span>
             </div>
@@ -154,45 +189,55 @@ export interface AccordionItem {
                 class="modal-action-btn"
                 (click)="toggleBrowserFullscreen()"
                 title="Toggle Native OS Fullscreen">
-                <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="1.5" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
                 </svg>
               </button>
               <button
                 type="button"
                 class="modal-action-btn close-btn"
                 (click)="closeFullscreen()"
+                aria-label="Close (ESC)"
                 title="Close (ESC)">
-                ✕
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square">
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
               </button>
             </div>
           </div>
 
-          <!-- Main Stage Media Image -->
           <div class="modal-stage" (click)="$event.stopPropagation()">
             <img [src]="modal.image" [alt]="modal.title" class="modal-img" />
 
-            <!-- Nav Arrows -->
             <button
               type="button"
               class="modal-arrow modal-prev"
               (click)="navigateModal(-1)"
+              aria-label="Previous image"
               title="Previous (Left Arrow)">
-              ‹
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
             </button>
             <button
               type="button"
               class="modal-arrow modal-next"
               (click)="navigateModal(1)"
+              aria-label="Next image"
               title="Next (Right Arrow)">
-              ›
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
             </button>
           </div>
 
-          <!-- Modal Bottom Caption -->
           <div class="modal-bottom" (click)="$event.stopPropagation()">
             <p class="modal-quote">“{{ modal.quote }}”</p>
-            <span class="modal-credit">Photograph / Prototype by {{ modal.credit }}</span>
+            <div class="modal-credit-hints">
+              <span class="modal-credit">{{ modal.credit }}</span>
+              <span class="modal-kb-hints">[←] [→] Navigate · [ESC] Close</span>
+            </div>
           </div>
         </div>
       }
@@ -201,477 +246,745 @@ export interface AccordionItem {
   styles: [`
     :host {
       display: block;
-      background-color: #070708;
-      color: #f5f5f7;
+      background-color: #0A0B0D;
+      color: #F3F2EE;
       min-height: 100vh;
       font-family: 'Neurial Grotesk', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     }
 
-    .accordion-gallery-main {
+    .curtain-gallery-main {
       position: relative;
       min-height: 100vh;
-      padding-top: 86px;
-      padding-bottom: 24px;
+      padding-top: 92px;
+      padding-bottom: 32px;
       overflow-x: hidden;
       display: flex;
       flex-direction: column;
-      justify-content: center;
-      background: radial-gradient(ellipse at 50% 15%, rgba(255, 77, 28, 0.08) 0%, transparent 60%), #070708;
+      background: #0A0B0D;
     }
 
-    /* Ambient Glow Orbs */
-    .glow-orb {
-      position: absolute;
-      width: 500px;
-      height: 500px;
-      border-radius: 50%;
-      pointer-events: none;
-      filter: blur(120px);
-      opacity: 0.18;
-      z-index: 0;
-    }
-    .top-orb {
-      top: -80px;
-      left: 10%;
-      background: radial-gradient(circle, #ff4d1c, transparent);
-    }
-    .bottom-orb {
-      bottom: -100px;
-      right: 15%;
-      background: radial-gradient(circle, #ff6b3d, transparent);
-    }
-
-    .accordion-container {
-      position: relative;
-      z-index: 10;
+    .curtain-shell {
       width: 100%;
       max-width: 1440px;
       margin: 0 auto;
-      padding: 0 clamp(16px, 3vw, 40px);
+      padding: 0 5vw;
       box-sizing: border-box;
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-      justify-content: center;
     }
 
-    /* Header Styling */
     .gallery-header {
       display: flex;
-      justify-content: flex-end;
-      align-items: center;
-      margin-bottom: 12px;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    .controls-row {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      width: 100%;
+    .gallery-page-title {
+      font-size: clamp(24px, 3vw, 34px);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: #F3F2EE;
+      margin: 8px 0 0;
     }
 
     .batch-pills {
       display: inline-flex;
-      gap: 8px;
+      gap: 6px;
+      flex-wrap: wrap;
     }
     .batch-btn {
-      background: rgba(255, 255, 255, 0.03);
+      background: #121418;
       border: 1px solid rgba(255, 255, 255, 0.08);
-      color: rgba(255, 255, 255, 0.6);
-      padding: 7px 16px;
-      border-radius: 9999px;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.02em;
+      color: #8E929B;
+      padding: 8px 14px;
+      border-radius: 2px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
       cursor: pointer;
       transition: all 0.2s ease;
     }
     .batch-btn.active {
-      background: rgba(255, 77, 28, 0.18);
-      border-color: rgba(255, 77, 28, 0.6);
-      color: #ff4d1c;
-      box-shadow: 0 0 16px rgba(255, 77, 28, 0.25);
+      background: #F3F2EE;
+      border-color: #F3F2EE;
+      color: #0A0B0D;
     }
     .batch-btn:hover:not(.active) {
-      border-color: rgba(255, 255, 255, 0.2);
-      color: #fff;
+      border-color: rgba(255, 255, 255, 0.22);
+      color: #F3F2EE;
     }
 
-    /* =========================================================================
-       ACCORDION CORE ARCHITECTURE
-       ========================================================================= */
-    .accordion-wrapper {
-      display: flex;
-      flex-direction: row;
-      align-items: stretch;
-      gap: 12px;
-      width: 100%;
-      height: clamp(520px, 70vh, 760px);
-      box-sizing: border-box;
-      margin: 6px 0 16px 0;
-    }
-
-    .accordion-card {
+    /* ── 5-Column Kinetic Curtain Reveal Stage ─────────────────────────────── */
+    .cont {
       position: relative;
-      flex: 1 1 0%;
-      height: 100% !important;
-      min-width: 0;
-      border-radius: 8px;
-      overflow: hidden;
-      cursor: pointer;
-      isolation: isolate;
-      /* Cruip Cubic Bezier easing for ultra-smooth accordion expansion */
-      transition: all 500ms cubic-bezier(0.5, 0.85, 0.25, 1.15);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      overflow: hidden !important;
+      height: clamp(500px, calc(100vh - 240px), 740px) !important;
+      min-height: 0 !important;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 5vw 66px;
+      display: block !important;
+      box-sizing: border-box;
     }
 
-    /* On hover of wrapper, non-hovered cards compress to 8.5% width, hovered expands to remaining ~57% */
-    .accordion-wrapper:hover .accordion-card:not(:hover) {
-      flex: 0 0 8.5% !important;
-      filter: brightness(0.65) saturate(0.8);
-    }
-    .accordion-card:hover {
-      flex: 1 1 58% !important;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
-      border-color: rgba(255, 77, 28, 0.6);
+    .cont__inner {
+      position: relative;
+      height: 100%;
+      width: 100%;
+      container-type: inline-size;
     }
 
-    /* Image Presentation */
-    .accordion-img {
+    .cont__inner:hover .el__bg::after {
+      opacity: 1;
+    }
+
+    .el {
       position: absolute;
-      inset: 0;
+      left: 0;
+      top: 0;
+      width: 19.2%;
+      height: 100%;
+      background: #121418;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 2px;
+      transition: transform 0.6s 0.7s, width 0.7s, opacity 0.6s 0.7s, z-index 0s 1.3s, border-color 0.25s ease;
+      will-change: transform, width, opacity;
+      box-sizing: border-box;
+    }
+
+    .el:not(.s--active) {
+      cursor: pointer;
+    }
+
+    .el__overflow {
+      overflow: hidden;
+      position: relative;
+      height: 100%;
+      width: 100%;
+    }
+
+    .el__inner {
+      overflow: hidden;
+      position: relative;
+      height: 100%;
+      width: 100%;
+      transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translate3d(0, 0, 0);
+    }
+
+    .cont.s--inactive .el__inner {
+      transform: translate3d(0, 100%, 0);
+    }
+
+    /* Always stays exact stage width (100cqw of .cont__inner) before and after column expansion */
+    .el__bg {
+      position: relative;
+      width: 100cqw;
+      height: 100%;
+      transition: transform 0.6s 0.7s;
+      will-change: transform;
+    }
+
+    .el__bg::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: -5%;
+      width: 100%;
+      height: 110%;
+      background-image: var(--bg-url);
+      background-size: cover;
+      background-position: center center;
+      transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    .cont.s--inactive .el__bg::before {
+      transform: translate3d(0, -100%, 0) scale(1.2);
+    }
+
+    .el.s--active .el__bg::before {
+      transition: transform 0.8s;
+      transform: scale(1.03);
+    }
+
+    .el__bg::after {
+      content: "";
+      z-index: 1;
+      position: absolute;
+      left: 0;
+      top: 0;
       width: 100%;
       height: 100%;
-      object-fit: cover;
-      object-position: center;
-      transition: transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
-      z-index: 1;
-    }
-    .accordion-card:hover .accordion-img {
-      transform: scale(1.05);
-    }
-
-    /* Gradient Scrim */
-    .card-scrim {
-      position: absolute;
-      inset: 0;
       background: linear-gradient(
         180deg,
-        rgba(0, 0, 0, 0.45) 0%,
-        rgba(0, 0, 0, 0.1) 40%,
-        rgba(0, 0, 0, 0.85) 85%,
-        rgba(0, 0, 0, 0.98) 100%
+        rgba(10, 11, 13, 0.35) 0%,
+        rgba(10, 11, 13, 0.12) 45%,
+        rgba(10, 11, 13, 0.78) 100%
       );
+      opacity: 0.45;
+      transition: opacity 0.45s ease;
+    }
+
+    .cont.s--el-active .el__bg::after {
+      transition: opacity 0.5s 1.3s;
+      opacity: 1 !important;
+      background: linear-gradient(
+        180deg,
+        rgba(10, 11, 13, 0.55) 0%,
+        rgba(10, 11, 13, 0.08) 38%,
+        rgba(10, 11, 13, 0.88) 88%,
+        rgba(10, 11, 13, 0.94) 100%
+      );
+    }
+
+    .el:hover .el__bg::after {
+      opacity: 0.15;
+    }
+
+    .el__preview-cont {
       z-index: 2;
-      pointer-events: none;
-    }
-
-    /* Frosted glass blur effect on non-hovered siblings */
-    .card-glass-blur {
-      position: absolute;
-      inset: 0;
-      background: rgba(255, 255, 255, 0.04);
-      backdrop-filter: blur(0px);
-      opacity: 0;
-      z-index: 3;
-      pointer-events: none;
-      transition: opacity 300ms ease;
-    }
-    .accordion-wrapper:hover .accordion-card:not(:hover) .card-glass-blur {
-      opacity: 1;
-      backdrop-filter: blur(2px);
-    }
-
-    /* Top Bar */
-    .card-top-bar {
-      position: absolute;
-      top: 18px;
-      left: 18px;
-      right: 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      z-index: 4;
-      pointer-events: none;
-    }
-    .card-index {
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 0.1em;
-      color: #ff4d1c;
-      background: rgba(10, 10, 12, 0.7);
-      backdrop-filter: blur(8px);
-      padding: 4px 10px;
-      border-radius: 6px;
-      border: 1px solid rgba(255, 77, 28, 0.3);
-    }
-    .card-cat {
-      font-size: 10px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.14em;
-      color: rgba(255, 255, 255, 0.8);
-      background: rgba(0, 0, 0, 0.6);
-      backdrop-filter: blur(8px);
-      padding: 4px 10px;
-      border-radius: 6px;
-      white-space: nowrap;
-      opacity: 0;
-      transition: opacity 250ms ease;
-    }
-    .accordion-card:hover .card-cat {
-      opacity: 1;
-    }
-
-    /* Bottom Caption & Quote Box */
-    .card-caption {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      padding: 24px;
-      z-index: 4;
-      pointer-events: none;
       display: flex;
       flex-direction: column;
-      justify-content: flex-end;
-    }
-    .card-titles {
-      margin-bottom: 8px;
-    }
-    .card-main-title {
-      font-family: 'Neurial Grotesk', system-ui, sans-serif;
-      font-size: clamp(17px, 2vw, 24px);
-      font-weight: 700;
-      color: #ffffff;
-      margin: 0 0 4px 0;
-      line-height: 1.2;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .card-sub-title {
-      font-size: 12px;
-      color: rgba(255, 255, 255, 0.7);
-      margin: 0;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* Expandable Quote revealed on Hover */
-    .quote-box {
-      max-height: 0;
-      opacity: 0;
-      overflow: hidden;
-      transform: translateY(12px);
-      transition: all 350ms cubic-bezier(0.5, 0.85, 0.25, 1.8);
-      transition-delay: 100ms;
-      margin-top: 4px;
-    }
-    .accordion-card:hover .quote-box {
-      max-height: 160px;
-      opacity: 1;
-      transform: translateY(0);
-      transition-delay: 200ms;
-    }
-
-    .quote-text {
-      font-size: 14.5px;
-      font-weight: 500;
-      line-height: 1.45;
-      color: rgba(255, 255, 255, 0.92);
-      font-style: italic;
-      margin: 6px 0 10px 0;
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
-    }
-    .credit-row {
-      display: flex;
-      justify-content: space-between;
+      justify-content: center;
       align-items: center;
-      border-top: 1px solid rgba(255, 255, 255, 0.15);
-      padding-top: 8px;
+      text-align: center;
+      padding: 20px 14px;
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      transition: all 0.35s 1.15s;
     }
-    .credit-author {
-      font-size: 11px;
-      font-weight: 600;
+
+    .cont.s--inactive .el__preview-cont {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    .cont.s--el-active .el__preview-cont {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: all 0.45s;
+    }
+
+    .el__preview-cat {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 9.5px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
       color: #ff4d1c;
-      letter-spacing: 0.04em;
+      background: rgba(10, 11, 13, 0.82);
+      border: 1px solid rgba(255, 77, 28, 0.35);
+      padding: 3px 8px;
+      border-radius: 2px;
+      margin-bottom: 10px;
     }
-    .fullscreen-hint {
+
+    .cont .el__heading {
+      color: #F3F2EE !important;
+      text-transform: uppercase;
+      font-size: clamp(13px, 1.15vw, 16px) !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.06em !important;
+      line-height: 1.25 !important;
+      margin: 0;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.75);
+    }
+
+    .el__preview-sub {
+      margin-top: 6px;
+      font-size: 11px;
+      color: rgba(243, 242, 238, 0.72);
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.85);
+    }
+
+    .el__content {
+      z-index: -1;
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      padding: 28px 34px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.1s;
+    }
+
+    .el.s--active .el__content {
+      z-index: 4;
+      opacity: 1;
+      pointer-events: auto;
+      transition: all 0.45s 1.35s;
+    }
+
+    .el__content-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-right: 76px;
+    }
+
+    .el__content-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .el__meta-code {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #ff4d1c;
+    }
+
+    .el__meta-credit {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 11px;
+      color: rgba(243, 242, 238, 0.78);
+    }
+
+    .el__fullscreen-pill {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      font-size: 11px;
-      font-weight: 700;
-      color: #ffffff;
-      background: rgba(255, 77, 28, 0.25);
-      padding: 3px 8px;
-      border-radius: 4px;
-      border: 1px solid rgba(255, 77, 28, 0.4);
+      gap: 8px;
+      background: rgba(10, 11, 13, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #F3F2EE;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 10.5px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 8px 14px;
+      border-radius: 2px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .el__fullscreen-pill:hover {
+      background: #ff4d1c;
+      border-color: #ff4d1c;
+      color: #FFFFFF;
     }
 
-    /* Neon Bottom Line Indicator */
-    .neon-border {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 3px;
-      background: #ff4d1c;
-      opacity: 0;
-      box-shadow: 0 0 12px #ff4d1c;
-      transition: opacity 300ms ease;
-      z-index: 5;
+    .el__content-bottom {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
     }
-    .accordion-card:hover .neon-border {
+
+    .el__text-block {
+      max-width: 720px;
+    }
+
+    .cont .el__text {
+      text-transform: uppercase;
+      font-size: clamp(22px, 2.8vw, 38px) !important;
+      font-weight: 700 !important;
+      letter-spacing: -0.02em !important;
+      line-height: 1.08 !important;
+      color: #F3F2EE !important;
+      margin: 0 0 8px;
+    }
+
+    .el__subtext {
+      font-size: 14px;
+      line-height: 1.55;
+      color: rgba(243, 242, 238, 0.82);
+      margin: 0;
+    }
+
+    .el__step-arrows {
+      display: inline-flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .el__step-btn {
+      width: 40px;
+      height: 40px;
+      background: rgba(10, 11, 13, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 2px;
+      color: #F3F2EE;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .el__step-btn:hover {
+      background: #ff4d1c;
+      border-color: #ff4d1c;
+      color: #FFFFFF;
+    }
+
+    /* Animated 2-Line Close X matching pasted pen */
+    .el__close-btn {
+      z-index: -1;
+      position: absolute;
+      right: 18px;
+      top: 18px;
+      width: 48px;
+      height: 48px;
+      background: transparent;
+      border: none;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0s 0.45s;
+      cursor: pointer;
+    }
+
+    .el.s--active .el__close-btn {
+      z-index: 6;
+      opacity: 1;
+      pointer-events: auto;
+      transition: all 0s 1.35s;
+    }
+
+    .el__close-btn::before,
+    .el__close-btn::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 50%;
+      width: 100%;
+      height: 3px;
+      margin-top: -1.5px;
+      background: #F3F2EE;
+      opacity: 0;
+      transition: opacity 0s, background 0.2s ease;
+    }
+
+    .el.s--active .el__close-btn::before,
+    .el.s--active .el__close-btn::after {
       opacity: 1;
     }
 
-    /* Navigation Footer */
+    .el__close-btn:hover::before,
+    .el__close-btn:hover::after {
+      background: #ff4d1c;
+    }
+
+    .el__close-btn::before {
+      transform: rotate(45deg) translateX(100%);
+    }
+    .el.s--active .el__close-btn::before {
+      transition: transform 0.3s 1.35s cubic-bezier(0.72, 0.09, 0.32, 1.57), opacity 0s 1.35s, background 0.2s ease;
+      transform: rotate(45deg) translateX(0);
+    }
+
+    .el__close-btn::after {
+      transform: rotate(-45deg) translateX(100%);
+    }
+    .el.s--active .el__close-btn::after {
+      transition: transform 0.3s 1.5s cubic-bezier(0.72, 0.09, 0.32, 1.57), opacity 0s 1.35s, background 0.2s ease;
+      transform: rotate(-45deg) translateX(0);
+    }
+
+    /* Rolling Number Index along Bottom Edge */
+    .el__index {
+      overflow: hidden;
+      position: absolute;
+      left: 0;
+      bottom: -66px;
+      width: 100%;
+      height: 100%;
+      min-height: 220px;
+      text-align: center;
+      font-family: 'Neurial Grotesk', system-ui, sans-serif;
+      font-size: clamp(90px, 14vw, 190px);
+      line-height: 0.85;
+      font-weight: 700;
+      pointer-events: none;
+      transition: transform 0.5s, opacity 0.3s 1.4s;
+      transform: translate3d(0, 1vw, 0);
+    }
+
+    .el:hover .el__index {
+      transform: translate3d(0, 0, 0);
+    }
+
+    .cont.s--el-active .el__index {
+      transition: transform 0.5s, opacity 0.3s;
+      opacity: 0;
+    }
+
+    .el__index-back,
+    .el__index-front {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+    }
+
+    .el__index-back {
+      color: #2f3840;
+      opacity: 0;
+      transition: opacity 0.25s 0.25s;
+    }
+
+    .el:hover .el__index-back {
+      transition: opacity 0.25s;
+      opacity: 1;
+    }
+
+    .el__index-overlay {
+      overflow: hidden;
+      position: relative;
+      transform: translate3d(0, 100%, 0);
+      transition: transform 0.5s 0.1s;
+      color: transparent;
+    }
+
+    .el__index-overlay::before {
+      content: attr(data-index);
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 100%;
+      color: #F3F2EE;
+      transform: translate3d(0, -100%, 0);
+      transition: transform 0.5s 0.1s;
+    }
+
+    .el:hover .el__index-overlay {
+      transform: translate3d(0, 0, 0);
+    }
+
+    .el:hover .el__index-overlay::before {
+      transform: translate3d(0, 0, 0);
+    }
+
+    /* 5 Column Positions + Reverse Parallax Slices (19.2% column width, 1% gaps) */
+    .el:nth-child(1) {
+      transform: translate3d(0%, 0, 0);
+      transform-origin: 50% 50%;
+    }
+    .el:nth-child(1) .el__inner { transition-delay: 0s; }
+    .el:nth-child(1) .el__bg { transform: translate3d(0cqw, 0, 0); }
+    .el:nth-child(1) .el__bg::before { transition-delay: 0s; }
+
+    .el:nth-child(2) {
+      transform: translate3d(105.208333%, 0, 0);
+      transform-origin: 155.208333% 50%;
+    }
+    .el:nth-child(2) .el__inner { transition-delay: 0.1s; }
+    .el:nth-child(2) .el__bg { transform: translate3d(-20.2cqw, 0, 0); }
+    .el:nth-child(2) .el__bg::before { transition-delay: 0.1s; }
+
+    .el:nth-child(3) {
+      transform: translate3d(210.416667%, 0, 0);
+      transform-origin: 260.416667% 50%;
+    }
+    .el:nth-child(3) .el__inner { transition-delay: 0.2s; }
+    .el:nth-child(3) .el__bg { transform: translate3d(-40.4cqw, 0, 0); }
+    .el:nth-child(3) .el__bg::before { transition-delay: 0.2s; }
+
+    .el:nth-child(4) {
+      transform: translate3d(315.625%, 0, 0);
+      transform-origin: 365.625% 50%;
+    }
+    .el:nth-child(4) .el__inner { transition-delay: 0.3s; }
+    .el:nth-child(4) .el__bg { transform: translate3d(-60.6cqw, 0, 0); }
+    .el:nth-child(4) .el__bg::before { transition-delay: 0.3s; }
+
+    .el:nth-child(5) {
+      transform: translate3d(420.833333%, 0, 0);
+      transform-origin: 470.833333% 50%;
+    }
+    .el:nth-child(5) .el__inner { transition-delay: 0.4s; }
+    .el:nth-child(5) .el__bg { transform: translate3d(-80.8cqw, 0, 0); }
+    .el:nth-child(5) .el__bg::before { transition-delay: 0.4s; }
+
+    .cont.s--el-active .el:not(.s--active) {
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.95s, opacity 0.95s;
+    }
+    .cont.s--el-active .el:nth-child(1):not(.s--active) { transform: scale(0.5) translate3d(0%, 0, 0); }
+    .cont.s--el-active .el:nth-child(2):not(.s--active) { transform: scale(0.5) translate3d(105.208333%, 0, 0); }
+    .cont.s--el-active .el:nth-child(3):not(.s--active) { transform: scale(0.5) translate3d(210.416667%, 0, 0); }
+    .cont.s--el-active .el:nth-child(4):not(.s--active) { transform: scale(0.5) translate3d(315.625%, 0, 0); }
+    .cont.s--el-active .el:nth-child(5):not(.s--active) { transform: scale(0.5) translate3d(420.833333%, 0, 0); }
+
+    .el:hover:not(.s--active) {
+      border-color: rgba(255, 77, 28, 0.55);
+    }
+
+    .el.s--active {
+      z-index: 5;
+      width: 100%;
+      transform: translate3d(0, 0, 0);
+      border-color: rgba(255, 77, 28, 0.35);
+      transition: transform 0.6s, width 0.7s 0.7s, z-index 0s;
+    }
+
+    .el.s--active .el__bg {
+      transform: translate3d(0, 0, 0);
+      transition: transform 0.6s;
+    }
+
+    .el.s--active .el__bg::before {
+      transition-delay: 0.6s;
+    }
+
     .gallery-nav-footer {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 24px;
-      padding: 16px 20px;
-      background: rgba(255, 255, 255, 0.02);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 8px;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 8px;
+      padding: 14px 18px;
+      background: #121418;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 2px;
     }
     .nav-info {
-      font-size: 13px;
-      color: rgba(255, 255, 255, 0.6);
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: #8E929B;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
     .highlight-text {
       color: #ff4d1c;
       font-weight: 700;
     }
+    .nav-hint-sep {
+      opacity: 0.4;
+    }
+    .nav-hint-copy {
+      color: rgba(243, 242, 238, 0.55);
+    }
     .nav-controls {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
     }
     .nav-btn {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      color: #ffffff;
-      padding: 8px 16px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 600;
+      background: #0A0B0D;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #F3F2EE;
+      padding: 8px 14px;
+      border-radius: 2px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: border-color 0.2s ease, background 0.2s ease;
     }
     .nav-btn:hover:not(:disabled) {
       background: #ff4d1c;
       border-color: #ff4d1c;
-      box-shadow: 0 2px 12px rgba(255, 77, 28, 0.35);
+      color: #FFFFFF;
     }
     .nav-btn:disabled {
       opacity: 0.35;
       cursor: not-allowed;
     }
     .page-indicator {
-      font-size: 12px;
-      font-weight: 700;
-      color: rgba(255, 255, 255, 0.8);
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 11px;
+      color: #8E929B;
       font-variant-numeric: tabular-nums;
     }
 
-    /* =========================================================================
-       MOBILE RESPONSIVENESS (Cruip max-md:flex-col)
-       ========================================================================= */
-    @media (max-width: 900px) {
-      .accordion-gallery-main {
-        padding-top: 76px;
-        padding-bottom: 30px;
+    @media (max-width: 860px) {
+      .curtain-gallery-main {
+        padding-top: 84px;
       }
-      .gallery-header {
-        margin-bottom: 14px;
-      }
-      .gallery-title {
-        font-size: 26px;
-      }
-      .gallery-subtitle {
-        font-size: 13px;
-        margin-bottom: 12px;
-      }
-      .controls-row {
-        gap: 8px;
-      }
-      .pill-btn {
-        padding: 6px 14px;
-        font-size: 11.5px;
-      }
-      .batch-btn {
-        padding: 5px 10px;
-        font-size: 11px;
-      }
-      .accordion-wrapper {
-        flex-direction: column !important;
+      .cont {
         height: auto !important;
+        padding: 16px 5vw 20px;
+      }
+      .cont__inner {
+        display: flex;
+        flex-direction: column;
         gap: 12px;
-        margin: 14px 0;
+        height: auto;
       }
-      .accordion-card {
-        height: 115px !important;
-        flex: none !important;
-        width: 100% !important;
-        transition: height 450ms cubic-bezier(0.5, 0.85, 0.25, 1.15) !important;
+      .el,
+      .el:nth-child(n) {
+        position: relative;
+        width: 100%;
+        height: 180px;
+        transform: none !important;
+        opacity: 1 !important;
+        transition: height 0.45s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
       }
-      .accordion-card .card-top-bar {
-        top: 10px;
-        left: 12px;
-        right: 12px;
-      }
-      .accordion-card .card-caption {
-        padding: 12px 14px;
-      }
-      .accordion-card .card-main-title {
-        font-size: 16px;
-        margin-bottom: 2px;
-      }
-      .accordion-card .card-sub-title {
-        font-size: 11px;
-      }
-      .accordion-card:not(.is-focused) .card-top-bar {
-        justify-content: flex-end;
-      }
-      .accordion-card:not(.is-focused) .card-index {
+      .cont.s--el-active .el:not(.s--active) {
         display: none;
       }
-      .accordion-card.is-focused {
-        height: 380px !important;
-        border-color: rgba(255, 77, 28, 0.6) !important;
+      .el.s--active {
+        height: 440px;
       }
-      .accordion-card.is-focused .card-top-bar {
-        justify-content: space-between;
+      .el__bg,
+      .el:nth-child(n) .el__bg {
+        width: 100%;
+        transform: none !important;
       }
-      .accordion-card.is-focused .card-index {
-        display: block;
+      .el__index {
+        display: none;
       }
-      .accordion-card.is-focused .card-cat {
-        opacity: 1;
+      .cont .el__heading {
+        font-size: 16px !important;
       }
-      .quote-box {
-        max-height: 0;
+      .cont .el__text {
+        font-size: 20px !important;
       }
-      .accordion-card.is-focused .quote-box {
-        max-height: 180px;
-        opacity: 1;
-        transform: translateY(0);
+      .el__content {
+        padding: 18px 20px;
       }
-      .accordion-card.is-focused .neon-border {
-        opacity: 1;
+      .el.s--active .el__content {
+        transition: opacity 0.3s 0.2s;
+      }
+      .el__close-btn {
+        top: 12px;
+        right: 12px;
+        width: 36px;
+        height: 36px;
+      }
+      .el.s--active .el__close-btn {
+        transition: all 0s 0.1s;
+      }
+      .el.s--active .el__close-btn::before {
+        transition: transform 0.25s 0.15s ease, opacity 0s;
+      }
+      .el.s--active .el__close-btn::after {
+        transition: transform 0.25s 0.25s ease, opacity 0s;
+      }
+      .el__content-topbar {
+        padding-right: 48px;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .el__content-bottom {
+        flex-direction: column;
+        align-items: flex-start;
       }
     }
 
-    /* =========================================================================
-       TRUE EDGE-TO-EDGE FULLSCREEN LIGHTBOX MODAL
-       ========================================================================= */
+    /* Fullscreen Lightbox Modal */
     .fullscreen-modal {
       position: fixed;
       inset: 0;
@@ -680,89 +993,76 @@ export interface AccordionItem {
       flex-direction: column;
       justify-content: space-between;
       align-items: center;
-      padding: 24px;
+      padding: 24px 4vw;
       box-sizing: border-box;
-      animation: fadeInModal 0.25s ease-out;
-    }
-    @keyframes fadeInModal {
-      from { opacity: 0; }
-      to { opacity: 1; }
     }
     .modal-backdrop {
       position: absolute;
       inset: 0;
-      background: rgba(5, 5, 8, 0.94);
-      backdrop-filter: blur(20px);
+      background: rgba(10, 11, 13, 0.96);
       z-index: 1;
     }
     .modal-topbar {
       position: relative;
       z-index: 10;
       width: 100%;
-      max-width: 1200px;
+      max-width: 1280px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding-bottom: 12px;
+      padding-bottom: 14px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     }
     .modal-meta {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 3px;
     }
     .modal-index {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.15em;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 10.5px;
+      letter-spacing: 0.16em;
       color: #ff4d1c;
       text-transform: uppercase;
     }
     .modal-heading {
-      font-family: 'Neurial Grotesk', system-ui, sans-serif;
       font-size: 20px;
       font-weight: 700;
-      color: #ffffff;
+      color: #F3F2EE;
       margin: 0;
     }
     .modal-sub {
       font-size: 12px;
-      color: rgba(255, 255, 255, 0.6);
+      color: #8E929B;
     }
     .modal-actions {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
     .modal-action-btn {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      color: #ffffff;
+      width: 38px;
+      height: 38px;
+      border-radius: 2px;
+      background: #121418;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #F3F2EE;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: all 0.2s ease;
     }
     .modal-action-btn:hover {
       background: #ff4d1c;
       border-color: #ff4d1c;
-      transform: scale(1.05);
-    }
-    .close-btn {
-      font-size: 18px;
-      font-weight: 700;
+      color: #FFFFFF;
     }
 
-    /* Modal Stage */
     .modal-stage {
       position: relative;
       z-index: 10;
       width: 100%;
-      max-width: 1200px;
+      max-width: 1280px;
       height: calc(100vh - 220px);
       display: flex;
       align-items: center;
@@ -773,8 +1073,7 @@ export interface AccordionItem {
       max-width: 100%;
       max-height: 100%;
       object-fit: contain;
-      border-radius: 8px;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9);
+      border-radius: 2px;
       user-select: none;
     }
 
@@ -782,53 +1081,57 @@ export interface AccordionItem {
       position: absolute;
       top: 50%;
       transform: translateY(-50%);
-      width: 52px;
-      height: 52px;
-      border-radius: 50%;
-      background: rgba(14, 15, 20, 0.75);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      color: #ffffff;
-      font-size: 32px;
+      width: 44px;
+      height: 44px;
+      border-radius: 2px;
+      background: rgba(18, 20, 24, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #F3F2EE;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      backdrop-filter: blur(10px);
-      transition: all 0.2s ease;
       z-index: 20;
     }
     .modal-arrow:hover {
       background: #ff4d1c;
       border-color: #ff4d1c;
-      transform: translateY(-50%) scale(1.1);
+      color: #FFFFFF;
     }
-    .modal-prev {
-      left: 16px;
-    }
-    .modal-next {
-      right: 16px;
-    }
+    .modal-prev { left: 14px; }
+    .modal-next { right: 14px; }
 
-    /* Modal Bottom */
     .modal-bottom {
       position: relative;
       z-index: 10;
       width: 100%;
-      max-width: 1200px;
-      text-align: center;
-      padding-top: 12px;
+      max-width: 1280px;
+      padding-top: 14px;
       border-top: 1px solid rgba(255, 255, 255, 0.1);
     }
     .modal-quote {
-      font-size: 15px;
-      font-style: italic;
-      color: rgba(255, 255, 255, 0.9);
-      margin: 0 0 4px 0;
+      font-size: 14px;
+      color: #F3F2EE;
+      margin: 0 0 6px 0;
+    }
+    .modal-credit-hints {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
     }
     .modal-credit {
-      font-size: 12px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 11px;
       color: #ff4d1c;
-      font-weight: 600;
+    }
+    .modal-kb-hints {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 10.5px;
+      letter-spacing: 0.12em;
+      color: #8E929B;
+      text-transform: uppercase;
     }
   `],
 })
@@ -836,11 +1139,13 @@ export class GalleryComponent implements OnInit, OnDestroy {
   private platformId = inject(PLATFORM_ID);
   private isBrowser = isPlatformBrowser(this.platformId);
 
-  // Hovered or focused card index
-  focusedIndex = signal<number | null>(null);
+  /** Starts true briefly so staggered curtain animation sweeps down on load & batch swap. */
+  contInactive = signal<boolean>(true);
+  activeColIndex = signal<number | null>(null);
+  private revealTimer: any = null;
 
-  // Pagination for accordion (displays 6 cards at a time to prevent horizontal overcrowding)
-  readonly pageSize = 6;
+  /** 5 expanding curtain columns per set matching the 5-panel stage animation (30 builds = 6 sets). */
+  readonly pageSize = 5;
   currentBatch = signal<number>(0);
 
   // Edge-to-Edge Fullscreen Lightbox Modal
@@ -1139,40 +1444,74 @@ export class GalleryComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     if (this.isBrowser) {
       window.scrollTo({ top: 0, behavior: 'instant' });
+      this.triggerCurtainReveal();
+    } else {
+      this.contInactive.set(false);
     }
+  }
+
+  private triggerCurtainReveal(): void {
+    if (this.revealTimer) {
+      clearTimeout(this.revealTimer);
+    }
+    this.contInactive.set(true);
+    this.revealTimer = setTimeout(() => {
+      this.contInactive.set(false);
+    }, 180);
+  }
+
+  getDisplayIndex(idx: number): number {
+    return idx + 1 + this.currentBatch() * this.pageSize;
+  }
+
+  getGlobalNumber(idx: number): string {
+    const n = this.getDisplayIndex(idx);
+    return n < 10 ? `0${n}` : `${n}`;
   }
 
   setBatch(index: number): void {
     this.currentBatch.set(index);
-    this.focusedIndex.set(null);
+    this.activeColIndex.set(null);
+    if (this.isBrowser) {
+      this.triggerCurtainReveal();
+    }
   }
 
   prevBatch(): void {
     if (this.currentBatch() > 0) {
       this.currentBatch.update((b) => b - 1);
-      this.focusedIndex.set(null);
+      this.activeColIndex.set(null);
+      if (this.isBrowser) {
+        this.triggerCurtainReveal();
+      }
     }
   }
 
   nextBatch(): void {
     if (this.currentBatch() < this.totalBatches().length - 1) {
       this.currentBatch.update((b) => b + 1);
-      this.focusedIndex.set(null);
+      this.activeColIndex.set(null);
+      if (this.isBrowser) {
+        this.triggerCurtainReveal();
+      }
     }
   }
 
-  handleCardClick(item: AccordionItem, index: number): void {
-    if (this.isBrowser && window.innerWidth <= 900) {
-      // On mobile, if this card is already focused, open fullscreen modal; otherwise focus it
-      if (this.focusedIndex() === index) {
-        this.openFullscreen(item, index);
-      } else {
-        this.focusedIndex.set(index);
-      }
-      return;
-    }
-    // On desktop, click opens fullscreen lightbox
-    this.openFullscreen(item, index);
+  activateColumn(index: number): void {
+    if (this.activeColIndex() === index) return;
+    this.activeColIndex.set(index);
+  }
+
+  closeColumn(e: Event): void {
+    e.stopPropagation();
+    this.activeColIndex.set(null);
+  }
+
+  stepExpanded(delta: number): void {
+    const curr = this.activeColIndex();
+    if (curr === null) return;
+    const len = this.visibleItems().length;
+    this.activeColIndex.set((curr + delta + len) % len);
   }
 
   openFullscreen(item: AccordionItem, index: number): void {
@@ -1203,16 +1542,31 @@ export class GalleryComponent implements OnInit, OnDestroy {
 
   @HostListener('window:keydown', ['$event'])
   onKeyDown(event: KeyboardEvent): void {
-    if (!this.activeModalItem()) return;
+    if (this.activeModalItem()) {
+      if (event.key === 'Escape') {
+        this.closeFullscreen();
+      } else if (event.key === 'ArrowRight') {
+        this.navigateModal(1);
+      } else if (event.key === 'ArrowLeft') {
+        this.navigateModal(-1);
+      }
+      return;
+    }
 
-    if (event.key === 'Escape') {
-      this.closeFullscreen();
-    } else if (event.key === 'ArrowRight') {
-      this.navigateModal(1);
-    } else if (event.key === 'ArrowLeft') {
-      this.navigateModal(-1);
+    if (this.activeColIndex() !== null) {
+      if (event.key === 'Escape') {
+        this.activeColIndex.set(null);
+      } else if (event.key === 'ArrowRight') {
+        this.stepExpanded(1);
+      } else if (event.key === 'ArrowLeft') {
+        this.stepExpanded(-1);
+      }
     }
   }
 
-  ngOnDestroy(): void {}
+  ngOnDestroy(): void {
+    if (this.revealTimer) {
+      clearTimeout(this.revealTimer);
+    }
+  }
 }

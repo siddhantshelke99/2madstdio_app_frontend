@@ -10,14 +10,13 @@ import { RegistrationComponent } from '../../components/registration/registratio
   imports: [CommonModule, RouterModule, HeaderComponent, RegistrationComponent],
   template: `
     <app-header></app-header>
-    
+
     <div class="page-container">
       <div class="content-wrapper">
-        <!-- TOP BREADCRUMB & BACK LINK -->
         <header class="top-nav-bar">
           <a routerLink="/" class="back-link" title="Return to 2NOMADS Studio Website">
-            <svg class="back-icon" width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+            <svg class="back-icon" width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="1.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
             </svg>
             <span>Return to Studio</span>
           </a>
@@ -25,53 +24,45 @@ import { RegistrationComponent } from '../../components/registration/registratio
           <div class="breadcrumb-trail">
             <span class="bc-item">2NOMADS</span>
             <span class="bc-sep">/</span>
-            <span class="bc-item">Academy</span>
+            <span class="bc-item">ACADEMY</span>
             <span class="bc-sep">/</span>
-            <span class="bc-active">Season 01 Admissions</span>
+            <span class="bc-active">SEASON 01 ADMISSIONS</span>
           </div>
 
-          <div class="status-pill">
-            <span class="live-dot"></span>
-            <span>Admissions Active · Pune Studio</span>
+          <div class="status-tag">
+            <span class="live-square"></span>
+            <span>ADMISSIONS OPEN · PUNE STUDIO</span>
           </div>
         </header>
 
-        <!-- PAGE HERO HEADER -->
         <div class="admissions-hero">
-          <div class="hero-kicker">2NOMADS ACADEMY · ADMISSIONS</div>
+          <div class="hero-kicker">
+            <span class="hero-kicker-rule"></span>
+            <span>2NOMADS ACADEMY · ADMISSIONS</span>
+          </div>
           <h1 class="hero-headline">Studio Bench Application</h1>
           <p class="hero-sub">
             Reserve your seat for hands-on automotive clay modelling, Class-A surfacing, and vehicle prototyping in Pune. Mentored directly by senior OEM styling designers.
           </p>
 
-          <!-- META INFO PILLS -->
-          <div class="meta-pills">
-            <div class="meta-pill">
-              <span class="pill-dot"></span>
-              <span>Limited to 12 Benches</span>
-            </div>
-            <div class="meta-pill">
-              <span>Bhosari Studio, Pune</span>
-            </div>
-            <div class="meta-pill">
-              <span>Evening &amp; Weekend Batches</span>
-            </div>
+          <div class="meta-specs">
+            <div class="meta-spec-item">01 / 12 BENCHES</div>
+            <div class="meta-spec-item">02 / BHOSARI STUDIO, PUNE</div>
+            <div class="meta-spec-item">03 / EVENING &amp; SUNDAY BATCHES</div>
           </div>
         </div>
 
-        <!-- MAIN REGISTRATION APPLICATION FORM -->
         <main class="form-wrapper">
           <app-registration></app-registration>
         </main>
       </div>
 
-      <!-- PAGE FOOTER -->
       <footer class="page-footer">
         <div>© 2026 2NOMADS Transportation Design Studio &amp; Academy · Pune, India</div>
         <div class="footer-links">
-          <a routerLink="/" class="footer-home-link">← Return to Website</a>
+          <a routerLink="/" class="footer-home-link">Return to Website</a>
           <span class="sep-dot">·</span>
-          <a routerLink="/admin/login" class="admin-link">Staff &amp; Admin Portal →</a>
+          <a routerLink="/admin/login" class="admin-link">Staff &amp; Admin Portal</a>
         </div>
       </footer>
     </div>
@@ -80,24 +71,21 @@ import { RegistrationComponent } from '../../components/registration/registratio
     .page-container {
       min-height: 100vh;
       min-height: 100dvh;
-      background: #070709;
-      background-image: 
-        radial-gradient(ellipse at 50% 0%, rgba(255, 77, 28, 0.08) 0%, transparent 50%),
-        radial-gradient(ellipse at 80% 100%, rgba(20, 21, 26, 0.6) 0%, transparent 60%);
+      background: #0A0B0D;
       padding-top: 100px;
-      padding-bottom: 60px;
+      padding-bottom: 56px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      color: #f5f5f7;
+      color: #F3F2EE;
       font-family: 'Neurial Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
     .content-wrapper {
-      max-width: 1080px;
+      max-width: 980px;
       width: 100%;
       margin: 0 auto;
-      padding: 0 4vw;
+      padding: 0 5vw;
       box-sizing: border-box;
     }
 
@@ -106,9 +94,9 @@ import { RegistrationComponent } from '../../components/registration/registratio
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      margin-bottom: 36px;
+      margin-bottom: 40px;
       padding-bottom: 16px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       flex-wrap: wrap;
     }
 
@@ -116,138 +104,129 @@ import { RegistrationComponent } from '../../components/registration/registratio
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      color: rgba(255, 255, 255, 0.7);
+      color: #8E929B;
       text-decoration: none;
-      font-size: 13px;
-      font-weight: 600;
-      transition: all 0.2s ease;
-      padding: 6px 14px;
-      border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.04);
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      transition: color 0.2s ease, border-color 0.2s ease;
+      padding: 8px 14px;
+      border-radius: 2px;
+      background: #121418;
       border: 1px solid rgba(255, 255, 255, 0.08);
     }
     .back-link:hover {
-      color: #ffffff;
-      border-color: rgba(255, 77, 28, 0.4);
-      background: rgba(255, 77, 28, 0.1);
-      transform: translateX(-2px);
-    }
-    .back-icon {
-      transition: transform 0.2s ease;
-    }
-    .back-link:hover .back-icon {
-      transform: translateX(-2px);
+      color: #F3F2EE;
+      border-color: #ff4d1c;
     }
 
     .breadcrumb-trail {
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 12px;
-      color: rgba(255, 255, 255, 0.4);
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: #8E929B;
     }
     .bc-sep {
       color: rgba(255, 255, 255, 0.2);
     }
     .bc-active {
-      color: #ff4d1c;
-      font-weight: 600;
+      color: #F3F2EE;
     }
 
-    .status-pill {
+    .status-tag {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: #ff4d1c;
-      background: rgba(255, 77, 28, 0.08);
-      border: 1px solid rgba(255, 77, 28, 0.22);
-      padding: 6px 14px;
-      border-radius: 9999px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: #F3F2EE;
+      background: #121418;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 7px 14px;
+      border-radius: 2px;
     }
-    .live-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #22c55e;
-      box-shadow: 0 0 10px rgba(34, 197, 94, 0.8);
+    .live-square {
+      width: 6px;
+      height: 6px;
+      background: #ff4d1c;
+      border-radius: 1px;
     }
 
-    /* ADMISSIONS HERO */
     .admissions-hero {
-      text-align: center;
-      max-width: 680px;
-      margin: 0 auto 40px;
+      max-width: 700px;
+      margin: 0 0 36px;
     }
     .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
       font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: #ff4d1c;
-      margin-bottom: 12px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      color: #8E929B;
+      margin-bottom: 14px;
+    }
+    .hero-kicker-rule {
+      width: 24px;
+      height: 1px;
+      background: #ff4d1c;
     }
     .hero-headline {
-      font-size: clamp(30px, 4vw, 42px);
-      font-weight: 800;
+      font-size: clamp(32px, 4.5vw, 48px);
+      font-weight: 700;
       letter-spacing: -0.03em;
-      line-height: 1.15;
-      color: #ffffff;
+      line-height: 1.08;
+      color: #F3F2EE;
       margin: 0 0 14px;
     }
     .hero-sub {
-      font-size: 14px;
-      line-height: 1.6;
-      color: rgba(255, 255, 255, 0.6);
-      margin: 0 0 20px;
+      font-size: 15px;
+      line-height: 1.65;
+      color: #8E929B;
+      margin: 0 0 24px;
     }
 
-    .meta-pills {
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-      flex-wrap: wrap;
+    .meta-specs {
+      display: grid;
+      grid-template-columns: repeat(3, max-content);
+      gap: 12px 28px;
+      padding: 14px 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
-    .meta-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+    .meta-spec-item {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
       font-size: 11px;
-      font-weight: 600;
-      color: rgba(255, 255, 255, 0.7);
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      padding: 5px 12px;
-      border-radius: 9999px;
-    }
-    .pill-dot {
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: #ff4d1c;
+      letter-spacing: 0.12em;
+      color: #F3F2EE;
     }
 
     .form-wrapper {
       width: 100%;
     }
 
-    /* FOOTER */
     .page-footer {
-      max-width: 1080px;
+      max-width: 980px;
       width: 100%;
       margin: 48px auto 0;
-      padding: 24px 4vw 0;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 24px 5vw 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 16px;
-      font-size: 12px;
-      color: rgba(255, 255, 255, 0.4);
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 11px;
+      color: #8E929B;
     }
     .footer-links {
       display: flex;
@@ -255,10 +234,8 @@ import { RegistrationComponent } from '../../components/registration/registratio
       gap: 12px;
     }
     .footer-home-link {
-      color: rgba(255, 255, 255, 0.7);
+      color: #F3F2EE;
       text-decoration: none;
-      font-weight: 600;
-      transition: color 0.2s;
     }
     .footer-home-link:hover {
       color: #ff4d1c;
@@ -269,7 +246,6 @@ import { RegistrationComponent } from '../../components/registration/registratio
     .admin-link {
       color: #ff4d1c;
       text-decoration: none;
-      font-weight: 600;
     }
     .admin-link:hover {
       text-decoration: underline;
@@ -278,6 +254,10 @@ import { RegistrationComponent } from '../../components/registration/registratio
     @media (max-width: 768px) {
       .breadcrumb-trail {
         display: none;
+      }
+      .meta-specs {
+        grid-template-columns: 1fr;
+        gap: 8px;
       }
     }
   `],

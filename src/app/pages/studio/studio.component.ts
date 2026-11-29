@@ -44,8 +44,8 @@ export interface StudioService {
             <span class="studio-breadcrumb-current">Studio &amp; Services</span>
           </div>
 
-          <div class="studio-hero-badge">
-            <span class="studio-badge-dot"></span>
+          <div class="atelier-kicker">
+            <span class="atelier-kicker-rule"></span>
             <span>AUTOMOTIVE DESIGN &amp; PROTOTYPING STUDIO · BHOSARI, PUNE</span>
           </div>
 
@@ -54,37 +54,44 @@ export interface StudioService {
           </h1>
 
           <p class="studio-hero-lead">
-            From 1:4 scale concept styling to full 1:1 running Auto Expo exhibition prototypes — trusted by industry leaders including Classic Legend (BSA / JAWA), Pluto Mobility, and Hindustan Motors. Operating under strict NDA &amp; IP protection protocols in our active Pune studio.
+            From 1:4 scale concept styling to full 1:1 running Auto Expo exhibition prototypes — trusted by industry leaders including Classic Legends (BSA / JAWA), Pluto Mobility, and Hindustan Motors. Operating under strict NDA &amp; IP protection protocols in our active Pune studio.
           </p>
 
           <div class="studio-hero-actions">
             <a href="#equipment" class="btn btn-primary">
-              View Studio Equipments ↓
+              <span>View Studio Equipment</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <polyline points="6 13 12 19 18 13"></polyline>
+              </svg>
             </a>
             <a href="#inquiry" class="btn btn-secondary">
-              Submit OEM Project RFP ↓
+              <span>Submit OEM Project RFP</span>
             </a>
             <a href="https://wa.me/919158228037" target="_blank" rel="noopener" class="studio-wa-btn">
-              💬 WhatsApp Studio Desk
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+              </svg>
+              <span>WhatsApp Studio Desk</span>
             </a>
           </div>
 
           <!-- Studio Core Stats Bar -->
           <div class="studio-stat-row">
             <div class="studio-stat-card">
-              <span class="studio-stat-val">1:1 Scale</span>
+              <span class="studio-stat-val">1:1 SCALE</span>
               <span class="studio-stat-lbl">Full Vehicle CMM Coordinate Bench</span>
             </div>
             <div class="studio-stat-card">
-              <span class="studio-stat-val">±0.02 mm</span>
+              <span class="studio-stat-val">±0.02 MM</span>
               <span class="studio-stat-lbl">Blue Light Laser Metrology Scanner</span>
             </div>
             <div class="studio-stat-card">
-              <span class="studio-stat-val">Turnkey</span>
+              <span class="studio-stat-val">TURNKEY</span>
               <span class="studio-stat-lbl">Running Prototypes &amp; Show Builds</span>
             </div>
             <div class="studio-stat-card">
-              <span class="studio-stat-val">Strict NDA</span>
+              <span class="studio-stat-val">STRICT NDA</span>
               <span class="studio-stat-lbl">Isolated OEM Bays &amp; IP Protection</span>
             </div>
           </div>
@@ -95,9 +102,9 @@ export interface StudioService {
       <section class="studio-trust-bar">
         <div class="studio-wrap">
           <div class="studio-trust-content">
-            <span class="studio-trust-tag">OEM &amp; INDUSTRY PARTNERS:</span>
+            <span class="studio-trust-tag">OEM &amp; INDUSTRY PARTNERS</span>
             <div class="studio-trust-pills">
-              <span class="studio-trust-pill">Classic Legend (BSA / JAWA)</span>
+              <span class="studio-trust-pill">Classic Legends (BSA / JAWA)</span>
               <span class="studio-trust-pill">Pluto Mobility</span>
               <span class="studio-trust-pill">Hindustan Motors</span>
               <span class="studio-trust-pill">SIAM &amp; MITID Lineage</span>
@@ -110,9 +117,12 @@ export interface StudioService {
       <!-- STUDIO SERVICES SECTION -->
       <section class="studio-services-section">
         <div class="studio-wrap">
-          <div class="section-kicker">Core Capabilities</div>
+          <div class="atelier-kicker">
+            <span class="atelier-kicker-rule"></span>
+            <span>01 / CORE CAPABILITIES</span>
+          </div>
           <h2 class="section-heading">Automotive Prototyping Services</h2>
-          <p class="section-sub">End-to-end mobility development spanning physical clay sculpting, reverse metrology, class-A CAD, and spaceframe engineering.</p>
+          <p class="section-sub">End-to-end mobility development spanning physical clay sculpting, reverse metrology, Class-A CAD, and spaceframe engineering.</p>
 
           <div class="services-cards-grid">
             @for (svc of services; track svc.id) {
@@ -127,7 +137,7 @@ export interface StudioService {
                   <ul class="service-points-list">
                     @for (pt of svc.points; track pt) {
                       <li>
-                        <span class="point-check">✓</span>
+                        <span class="point-dash">—</span>
                         <span>{{ pt }}</span>
                       </li>
                     }
@@ -142,13 +152,16 @@ export interface StudioService {
       <!-- STUDIO EQUIPMENT DIRECTORY SECTION -->
       <section id="equipment" class="studio-equipment-section">
         <div class="studio-wrap">
-          <div class="section-kicker">Studio Facilities &amp; Tooling</div>
-          <h2 class="section-heading">Studio Equipment &amp; Required Tooling Directory</h2>
+          <div class="atelier-kicker">
+            <span class="atelier-kicker-rule"></span>
+            <span>02 / STUDIO FACILITIES &amp; INSTRUMENTATION</span>
+          </div>
+          <h2 class="section-heading">Studio Equipment &amp; Tooling Directory</h2>
           <p class="section-sub">
-            A comprehensive survey of the specialized industrial equipment, measuring jigs, laser metrology systems, and styling tools used daily inside the 2NOMADS automotive studio.
+            Specialized industrial equipment, measuring jigs, laser metrology systems, and styling tools operating inside our Pune automotive studio.
           </p>
 
-          <!-- Filter Pills -->
+          <!-- Filter Tabs -->
           <div class="equipment-filter-bar">
             <button
               type="button"
@@ -199,16 +212,19 @@ export interface StudioService {
                 <div class="eq-card-body">
                   <div class="eq-model-tag">{{ eq.model }}</div>
                   <h3 class="eq-card-title">{{ eq.name }}</h3>
-                  
+
                   <div class="eq-spec-box">
-                    <strong>Technical Specs:</strong>
+                    <strong>Technical Specs</strong>
                     <span>{{ eq.specs }}</span>
                   </div>
 
                   <p class="eq-card-desc">{{ eq.description }}</p>
 
                   <div class="eq-utility-box">
-                    <span class="utility-icon">⚙</span>
+                    <svg class="utility-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">
+                      <circle cx="12" cy="12" r="3"></circle>
+                      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
                     <span class="utility-text"><strong>Studio Utility:</strong> {{ eq.utility }}</span>
                   </div>
                 </div>
@@ -223,7 +239,10 @@ export interface StudioService {
         <div class="studio-wrap">
           <div class="inquiry-layout-grid">
             <div class="inquiry-info-pane">
-              <div class="section-kicker">Client Engagement</div>
+              <div class="atelier-kicker">
+                <span class="atelier-kicker-rule"></span>
+                <span>03 / CLIENT ENGAGEMENT</span>
+              </div>
               <h2 class="section-heading">Industry &amp; OEM Project RFP Desk</h2>
               <p class="inquiry-intro-text">
                 Connect directly with founder R Donshong Koren and our studio leads. Whether you need a 1:4 aerodynamic scale study, a full 1:1 clay styling model, an exhibition showpiece for Auto Expo, or turnkey prototype engineering, our studio delivers with strict confidentiality.
@@ -231,7 +250,10 @@ export interface StudioService {
 
               <div class="inquiry-highlights">
                 <div class="inquiry-highlight-item">
-                  <span class="inq-hi-icon">🔒</span>
+                  <svg class="inq-hi-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">
+                    <rect x="3" y="11" width="18" height="11" rx="1"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                  </svg>
                   <div>
                     <h4>NDA &amp; IP Protection Protocol</h4>
                     <p>All client styling decks, CAD files, and clay models are developed in restricted-access bays under binding non-disclosure agreements.</p>
@@ -239,7 +261,10 @@ export interface StudioService {
                 </div>
 
                 <div class="inquiry-highlight-item">
-                  <span class="inq-hi-icon">⏱</span>
+                  <svg class="inq-hi-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <polyline points="12 7 12 12 15 14"></polyline>
+                  </svg>
                   <div>
                     <h4>Fast Turnaround Capability</h4>
                     <p>Rapid armature fabrication, coordinate bench setup, and round-the-clock master clay sculptors to meet critical OEM gate reviews.</p>
@@ -247,7 +272,10 @@ export interface StudioService {
                 </div>
 
                 <div class="inquiry-highlight-item">
-                  <span class="inq-hi-icon">📍</span>
+                  <svg class="inq-hi-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                    <circle cx="12" cy="10" r="3"></circle>
+                  </svg>
                   <div>
                     <h4>Direct Studio Visit in Bhosari, Pune</h4>
                     <p>Schedule an in-person facility inspection, coordinate bench review, or technical discussion at our Pune automotive cluster HQ.</p>
@@ -259,12 +287,28 @@ export interface StudioService {
               <div class="direct-contact-card">
                 <h4>Direct Studio Hotline</h4>
                 <div class="direct-links">
-                  <a href="tel:+919158228037" class="direct-link-tel">📞 +91 91582 28037</a>
-                  <a href="mailto:donnykoren@gmail.com" class="direct-link-mail">✉ donnykoren@gmail.com</a>
-                  <a href="https://wa.me/919158228037" target="_blank" rel="noopener" class="direct-link-wa">💬 WhatsApp Studio Desk</a>
+                  <a href="tel:+919158228037" class="direct-link-tel">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">
+                      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                    </svg>
+                    <span>+91 91582 28037</span>
+                  </a>
+                  <a href="mailto:donnykoren@gmail.com" class="direct-link-mail">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">
+                      <path d="M4 4h16v16H4z"></path>
+                      <polyline points="22,6 12,13 2,6"></polyline>
+                    </svg>
+                    <span>donnykoren&#64;gmail.com</span>
+                  </a>
+                  <a href="https://wa.me/919158228037" target="_blank" rel="noopener" class="direct-link-wa">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">
+                      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                    </svg>
+                    <span>WhatsApp Desk</span>
+                  </a>
                 </div>
                 <div class="studio-address">
-                  <strong>Studio Address:</strong> MSEI, Plot No. T-153/1, Bhosari Industrial Area, Pune 411026, Maharashtra, India.
+                  <strong>Studio Address:</strong> MSEI, Plot No. T-153/1, Mahasainik Industrial Estate Rd, opp. to Philips company, T Block, MIDC, Bhosari, Pune, Pimpri-Chinchwad, Maharashtra 411026.
                 </div>
               </div>
             </div>
@@ -461,10 +505,7 @@ export class StudioPageComponent implements OnInit {
       this.route.fragment.subscribe((frag) => {
         if (frag) {
           setTimeout(() => {
-            const el = document.getElementById(frag);
-            if (el) {
-              el.scrollIntoView({ behavior: 'smooth' });
-            }
+            document.getElementById(frag)?.scrollIntoView({ behavior: 'smooth' });
           }, 300);
         }
       });

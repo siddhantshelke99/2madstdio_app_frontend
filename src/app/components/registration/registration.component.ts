@@ -182,7 +182,7 @@ const DEFAULT_COURSES: Course[] = [
 
               <!-- COURSE SELECTOR -->
               <div class="field-block">
-                <label class="field-label">Select Course <span class="req">*</span></label>
+                <label class="field-label">Select Course</label>
                 <div class="course-grid">
                   @for (c of courses(); track c.id) {
                     <div
@@ -205,7 +205,7 @@ const DEFAULT_COURSES: Course[] = [
 
               <!-- PREFERRED BATCH -->
               <div class="field-block mt-5">
-                <label class="field-label">Preferred Batch Timing <span class="req">*</span></label>
+                <label class="field-label">Preferred Batch Timing</label>
                 <div class="batch-grid">
                   <div
                     class="batch-tile"
@@ -244,7 +244,7 @@ const DEFAULT_COURSES: Course[] = [
 
               <div class="form-grid-2">
                 <div class="field-block">
-                  <label class="field-label">Full Name <span class="req">*</span></label>
+                  <label class="field-label">Full Name</label>
                   <input formControlName="fullName" type="text" placeholder="e.g. Siddhant Shelke" class="text-input" [class.input-error]="f['fullName'].touched && f['fullName'].invalid">
                   @if (f['fullName'].touched && f['fullName'].invalid) {
                     <span class="error-msg">Please enter your full name (minimum 2 characters)</span>
@@ -252,7 +252,7 @@ const DEFAULT_COURSES: Course[] = [
                 </div>
 
                 <div class="field-block">
-                  <label class="field-label">Email Address <span class="req">*</span></label>
+                  <label class="field-label">Email Address</label>
                   <input formControlName="email" type="email" placeholder="name@domain.com" class="text-input" [class.input-error]="f['email'].touched && f['email'].invalid">
                   @if (f['email'].touched && f['email'].invalid) {
                     <span class="error-msg">Valid email address is required</span>
@@ -262,7 +262,7 @@ const DEFAULT_COURSES: Course[] = [
 
               <div class="form-grid-2 mt-4">
                 <div class="field-block">
-                  <label class="field-label">Phone Number <span class="req">*</span></label>
+                  <label class="field-label">Phone Number</label>
                   <input formControlName="phone" type="tel" placeholder="+91 98765 43210" class="text-input" [class.input-error]="f['phone'].touched && f['phone'].invalid">
                   @if (f['phone'].touched && f['phone'].invalid) {
                     <span class="error-msg">Valid phone number is required</span>
@@ -292,7 +292,7 @@ const DEFAULT_COURSES: Course[] = [
 
               <!-- OCCUPATION SELECTOR -->
               <div class="field-block mt-5">
-                <label class="field-label">Current Profile <span class="req">*</span></label>
+                <label class="field-label">Current Profile</label>
                 <div class="pill-selector">
                   <button
                     type="button"
@@ -330,7 +330,7 @@ const DEFAULT_COURSES: Course[] = [
                 <div class="sub-fields-box mt-4">
                   <div class="form-grid-2">
                     <div class="field-block">
-                      <label class="field-label">College / University Name <span class="req">*</span></label>
+                      <label class="field-label">College / University Name</label>
                       <input formControlName="collegeName" type="text" placeholder="e.g. MIT Institute of Design, Pune" class="text-input" [class.input-error]="f['collegeName'].touched && f['collegeName'].invalid">
                       @if (f['collegeName'].touched && f['collegeName'].invalid) {
                         <span class="error-msg">College name is required</span>
@@ -338,7 +338,7 @@ const DEFAULT_COURSES: Course[] = [
                     </div>
 
                     <div class="field-block">
-                      <label class="field-label">Degree / Branch <span class="req">*</span></label>
+                      <label class="field-label">Degree / Branch</label>
                       <input formControlName="degreeBranch" type="text" placeholder="e.g. B.Des Industrial Design" class="text-input" [class.input-error]="f['degreeBranch'].touched && f['degreeBranch'].invalid">
                       @if (f['degreeBranch'].touched && f['degreeBranch'].invalid) {
                         <span class="error-msg">Degree or department is required</span>
@@ -363,7 +363,7 @@ const DEFAULT_COURSES: Course[] = [
                 <div class="sub-fields-box mt-4">
                   <div class="form-grid-2">
                     <div class="field-block">
-                      <label class="field-label">Company / Studio Name <span class="req">*</span></label>
+                      <label class="field-label">Company / Studio Name</label>
                       <input formControlName="companyName" type="text" placeholder="e.g. Tata Motors / Mahindra" class="text-input" [class.input-error]="f['companyName'].touched && f['companyName'].invalid">
                       @if (f['companyName'].touched && f['companyName'].invalid) {
                         <span class="error-msg">Company name is required</span>
@@ -371,7 +371,7 @@ const DEFAULT_COURSES: Course[] = [
                     </div>
 
                     <div class="field-block">
-                      <label class="field-label">Designation / Role <span class="req">*</span></label>
+                      <label class="field-label">Designation / Role</label>
                       <input formControlName="jobTitle" type="text" placeholder="e.g. CAD Modeller / Product Designer" class="text-input" [class.input-error]="f['jobTitle'].touched && f['jobTitle'].invalid">
                       @if (f['jobTitle'].touched && f['jobTitle'].invalid) {
                         <span class="error-msg">Job title is required</span>
@@ -412,7 +412,7 @@ const DEFAULT_COURSES: Course[] = [
               </div>
 
               <div class="field-block">
-                <label class="field-label">Why do you want to join 2NOMADS Academy? <span class="req">*</span></label>
+                <label class="field-label">Why do you want to join 2NOMADS Academy?</label>
                 <textarea
                   formControlName="whyJoin"
                   rows="3"
@@ -440,11 +440,19 @@ const DEFAULT_COURSES: Course[] = [
                     <span class="spinner"></span>
                     <span>Submitting Application...</span>
                   } @else {
-                    <span>Submit Season 01 Application →</span>
+                    <span>Submit Season 01 Application</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">
+                      <line x1="5" y1="12" x2="19" y2="12"></line>
+                      <polyline points="13 6 19 12 13 18"></polyline>
+                    </svg>
                   }
                 </button>
                 <div class="privacy-note">
-                  🔒 Your details are reviewed strictly by 2NOMADS studio mentors. No spam.
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" style="display:inline-block; vertical-align:-1px; margin-right:6px;">
+                    <rect x="3" y="11" width="18" height="11" rx="1"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                  </svg>
+                  <span>Reviewed directly by 2NOMADS studio faculty. No third-party sharing.</span>
                 </div>
               </div>
             </div>
@@ -456,25 +464,23 @@ const DEFAULT_COURSES: Course[] = [
   styles: [`
     .registration-container {
       width: 100%;
-      max-width: 860px;
+      max-width: 980px;
       margin: 0 auto;
       font-family: 'Neurial Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
-      color: #f5f5f7;
+      color: #F3F2EE;
     }
 
-    /* FORM CARD */
     .form-card {
-      background: #0d0e12;
+      background: #121418;
       border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 16px;
+      border-radius: 2px;
       padding: 40px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
     }
 
     .form-section {
       padding-bottom: 36px;
       margin-bottom: 36px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
     .form-section:last-child {
       padding-bottom: 0;
@@ -489,63 +495,62 @@ const DEFAULT_COURSES: Course[] = [
       margin-bottom: 24px;
     }
     .section-num {
-      font-size: 13px;
-      font-weight: 700;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 600;
       color: #ff4d1c;
-      background: rgba(255, 77, 28, 0.1);
-      border: 1px solid rgba(255, 77, 28, 0.2);
-      padding: 3px 10px;
-      border-radius: 6px;
-      letter-spacing: 0.05em;
+      background: #0A0B0D;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 4px 10px;
+      border-radius: 2px;
+      letter-spacing: 0.1em;
     }
     .section-title {
       font-size: 20px;
       font-weight: 700;
-      color: #ffffff;
+      color: #F3F2EE;
       margin: 0 0 4px;
-      letter-spacing: -0.01em;
+      letter-spacing: -0.015em;
     }
     .section-sub {
       font-size: 13px;
-      color: rgba(255, 255, 255, 0.5);
+      color: #8E929B;
       margin: 0;
     }
 
-    /* FIELDS */
     .field-block {
       display: flex;
       flex-direction: column;
     }
     .field-label {
-      font-size: 13px;
-      font-weight: 600;
-      color: rgba(255, 255, 255, 0.85);
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #8E929B;
       margin-bottom: 8px;
-    }
-    .req {
-      color: #ff4d1c;
     }
 
     .text-input {
-      background: #14151a;
+      background: #0A0B0D;
       border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 8px;
+      border-radius: 2px;
       padding: 12px 14px;
       font-size: 14px;
-      color: #ffffff;
+      color: #F3F2EE;
       outline: none;
-      transition: all 0.2s ease;
+      transition: border-color 0.2s ease, background 0.2s ease;
       font-family: inherit;
       width: 100%;
       box-sizing: border-box;
     }
     .text-input:focus {
       border-color: #ff4d1c;
-      box-shadow: 0 0 0 2px rgba(255, 77, 28, 0.2);
-      background: #171820;
+      background: #16191F;
     }
     .text-input::placeholder {
-      color: rgba(255, 255, 255, 0.28);
+      color: rgba(142, 146, 155, 0.5);
     }
     .input-error {
       border-color: #ef4444 !important;
@@ -560,10 +565,10 @@ const DEFAULT_COURSES: Course[] = [
     }
 
     .error-msg {
-      font-size: 11px;
-      color: #ef4444;
-      margin-top: 5px;
-      font-weight: 500;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 10.5px;
+      color: #f87171;
+      margin-top: 6px;
     }
 
     .form-grid-2 {
@@ -578,103 +583,105 @@ const DEFAULT_COURSES: Course[] = [
       align-items: center;
       margin-bottom: 8px;
     }
+    .flex-between .field-label {
+      margin-bottom: 0;
+    }
     .btn-copy-phone {
       background: none;
       border: none;
       color: #ff4d1c;
-      font-size: 11px;
-      font-weight: 600;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
       cursor: pointer;
       padding: 0;
       text-decoration: underline;
     }
-    .btn-copy-phone:hover {
-      color: #ff6b3d;
-    }
 
-    /* COURSE GRID */
     .course-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-      gap: 12px;
+      gap: 10px;
     }
     .course-card {
-      background: #131418;
+      background: #0A0B0D;
       border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 10px;
+      border-radius: 2px;
       padding: 16px;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: border-color 0.2s ease, background 0.2s ease;
       display: flex;
       flex-direction: column;
     }
     .course-card:hover {
-      border-color: rgba(255, 255, 255, 0.2);
-      background: #17181f;
+      border-color: rgba(255, 255, 255, 0.22);
+      background: #16191F;
     }
     .course-card.active {
       border-color: #ff4d1c;
       background: rgba(255, 77, 28, 0.06);
-      box-shadow: 0 0 16px rgba(255, 77, 28, 0.15);
     }
     .course-card-top {
       display: flex;
-      gap: 6px;
+      gap: 8px;
       margin-bottom: 10px;
     }
     .course-badge {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
       font-size: 10px;
-      font-weight: 700;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-      background: rgba(255, 255, 255, 0.06);
-      color: rgba(255, 255, 255, 0.7);
+      letter-spacing: 0.08em;
+      background: #121418;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #8E929B;
       padding: 3px 8px;
-      border-radius: 4px;
+      border-radius: 2px;
     }
     .course-mode {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
       font-size: 10px;
-      font-weight: 700;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-      background: rgba(255, 77, 28, 0.12);
+      letter-spacing: 0.08em;
       color: #ff4d1c;
       padding: 3px 8px;
-      border-radius: 4px;
+      border: 1px solid rgba(255, 77, 28, 0.3);
+      border-radius: 2px;
     }
     .course-title {
       font-size: 14px;
       font-weight: 700;
-      color: #ffffff;
+      color: #F3F2EE;
       line-height: 1.3;
       margin-bottom: 6px;
     }
     .course-desc {
       font-size: 12px;
       line-height: 1.45;
-      color: rgba(255, 255, 255, 0.5);
+      color: #8E929B;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
 
-    /* BATCH TILES */
     .batch-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: 10px;
     }
     .batch-tile {
-      background: #131418;
+      background: #0A0B0D;
       border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 10px;
+      border-radius: 2px;
       padding: 16px;
       cursor: pointer;
       display: flex;
       align-items: center;
       gap: 14px;
-      transition: all 0.2s ease;
+      transition: border-color 0.2s ease, background 0.2s ease;
     }
     .batch-tile:hover {
       border-color: rgba(255, 255, 255, 0.2);
@@ -684,68 +691,66 @@ const DEFAULT_COURSES: Course[] = [
       background: rgba(255, 77, 28, 0.06);
     }
     .batch-radio {
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      border: 2px solid rgba(255, 255, 255, 0.3);
+      width: 14px;
+      height: 14px;
+      border-radius: 2px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
       flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       transition: all 0.2s;
     }
     .batch-tile.active .batch-radio {
       border-color: #ff4d1c;
       background: #ff4d1c;
-      box-shadow: inset 0 0 0 3px #131418;
+      box-shadow: inset 0 0 0 3px #0A0B0D;
     }
     .batch-name {
       font-size: 14px;
       font-weight: 700;
-      color: #ffffff;
+      color: #F3F2EE;
       margin-bottom: 2px;
     }
     .batch-time {
-      font-size: 12px;
-      color: rgba(255, 255, 255, 0.5);
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 11px;
+      color: #8E929B;
     }
 
-    /* PILL SELECTOR */
     .pill-selector {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
     }
     .pill-btn {
-      background: #14151a;
+      background: #0A0B0D;
       border: 1px solid rgba(255, 255, 255, 0.1);
-      color: rgba(255, 255, 255, 0.7);
-      padding: 8px 16px;
-      border-radius: 9999px;
-      font-size: 12px;
-      font-weight: 600;
+      color: #8E929B;
+      padding: 9px 16px;
+      border-radius: 2px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
       cursor: pointer;
-      transition: all 0.2s ease;
-      font-family: inherit;
+      transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
     }
     .pill-btn:hover {
       border-color: rgba(255, 255, 255, 0.25);
-      color: #ffffff;
+      color: #F3F2EE;
     }
     .pill-btn.active {
       background: #ff4d1c;
       border-color: #ff4d1c;
-      color: #ffffff;
+      color: #FFFFFF;
     }
 
     .sub-fields-box {
-      background: rgba(255, 255, 255, 0.02);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 10px;
-      padding: 16px;
+      background: rgba(10, 11, 13, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 2px;
+      padding: 18px;
     }
 
-    /* SUBMIT WRAP */
     .submit-wrap {
       display: flex;
       flex-direction: column;
@@ -754,36 +759,35 @@ const DEFAULT_COURSES: Course[] = [
     }
     .btn-submit {
       width: 100%;
-      background: linear-gradient(135deg, #ff5722 0%, #ff3b00 100%);
-      color: #ffffff;
-      border: none;
-      border-radius: 10px;
+      background: #ff4d1c;
+      color: #FFFFFF;
+      border: 1px solid #ff4d1c;
+      border-radius: 2px;
       padding: 16px 28px;
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: 0.02em;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 10px;
-      transition: all 0.2s ease;
-      box-shadow: 0 10px 30px rgba(255, 77, 28, 0.35);
-      font-family: inherit;
+      transition: background 0.2s ease, transform 0.2s ease;
     }
     .btn-submit:hover:not(:disabled) {
-      transform: translateY(-2px);
-      box-shadow: 0 14px 40px rgba(255, 77, 28, 0.5);
+      background: #e23e10;
+      transform: translateY(-1px);
     }
     .btn-submit:disabled {
-      opacity: 0.6;
+      opacity: 0.55;
       cursor: not-allowed;
-      transform: none;
     }
 
     .spinner {
-      width: 16px;
-      height: 16px;
+      width: 15px;
+      height: 15px;
       border: 2px solid rgba(255, 255, 255, 0.3);
       border-top-color: #ffffff;
       border-radius: 50%;
@@ -794,17 +798,18 @@ const DEFAULT_COURSES: Course[] = [
     }
 
     .privacy-note {
-      font-size: 12px;
-      color: rgba(255, 255, 255, 0.4);
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 11px;
+      color: #8E929B;
       text-align: center;
     }
 
     .alert-error {
-      background: rgba(239, 68, 68, 0.12);
-      border: 1px solid rgba(239, 68, 68, 0.3);
-      border-radius: 8px;
+      background: rgba(239, 68, 68, 0.08);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: 2px;
       padding: 12px 16px;
-      color: #fca5a5;
+      color: #fecaca;
       font-size: 13px;
       display: flex;
       align-items: center;
@@ -812,28 +817,26 @@ const DEFAULT_COURSES: Course[] = [
       margin-bottom: 24px;
     }
     .alert-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
+      width: 6px;
+      height: 6px;
+      border-radius: 1px;
       background: #ef4444;
       flex-shrink: 0;
     }
 
-    /* SUCCESS SCREEN */
     .success-card {
-      background: #0d0e12;
+      background: #121418;
       border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 16px;
+      border-radius: 2px;
       padding: 48px 40px;
       text-align: center;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
     }
     .success-icon-wrap {
-      width: 60px;
-      height: 60px;
-      border-radius: 50%;
-      background: rgba(34, 197, 94, 0.12);
-      border: 1px solid rgba(34, 197, 94, 0.3);
+      width: 56px;
+      height: 56px;
+      border-radius: 2px;
+      background: rgba(34, 197, 94, 0.08);
+      border: 1px solid rgba(34, 197, 94, 0.35);
       color: #22c55e;
       display: inline-flex;
       align-items: center;
@@ -842,36 +845,36 @@ const DEFAULT_COURSES: Course[] = [
     }
     .success-badge {
       display: inline-block;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.15em;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
       color: #ff4d1c;
-      background: rgba(255, 77, 28, 0.1);
-      border: 1px solid rgba(255, 77, 28, 0.2);
+      border: 1px solid rgba(255, 77, 28, 0.3);
       padding: 4px 12px;
-      border-radius: 9999px;
+      border-radius: 2px;
       margin-bottom: 12px;
     }
     .success-title {
       font-size: 28px;
-      font-weight: 800;
+      font-weight: 700;
       letter-spacing: -0.02em;
-      color: #ffffff;
+      color: #F3F2EE;
       margin: 0 0 10px;
     }
     .success-text {
       font-size: 14px;
       line-height: 1.6;
-      color: rgba(255, 255, 255, 0.65);
+      color: #8E929B;
       max-width: 540px;
       margin: 0 auto 32px;
     }
 
     .receipt-box {
-      background: #14151a;
+      background: #0A0B0D;
       border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 12px;
+      border-radius: 2px;
       padding: 20px;
       max-width: 540px;
       margin: 0 auto 32px;
@@ -882,7 +885,7 @@ const DEFAULT_COURSES: Course[] = [
       justify-content: space-between;
       gap: 16px;
       padding: 10px 0;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
       font-size: 13px;
     }
     .receipt-row:last-child {
@@ -890,11 +893,11 @@ const DEFAULT_COURSES: Course[] = [
       padding-bottom: 0;
     }
     .r-label {
-      color: rgba(255, 255, 255, 0.45);
+      color: #8E929B;
       font-weight: 500;
     }
     .r-val {
-      color: #ffffff;
+      color: #F3F2EE;
       font-weight: 600;
       text-align: right;
     }
@@ -909,7 +912,7 @@ const DEFAULT_COURSES: Course[] = [
     .onboarding-steps {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
       max-width: 540px;
       margin: 0 auto 32px;
       text-align: left;
@@ -918,13 +921,13 @@ const DEFAULT_COURSES: Course[] = [
       display: flex;
       align-items: flex-start;
       gap: 14px;
-      background: rgba(255, 255, 255, 0.02);
-      border: 1px solid rgba(255, 255, 255, 0.05);
-      border-radius: 8px;
+      background: #0A0B0D;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 2px;
       padding: 12px 16px;
     }
     .ob-num {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       color: #ff4d1c;
       font-family: 'JetBrains Mono', monospace;
@@ -932,12 +935,12 @@ const DEFAULT_COURSES: Course[] = [
     .ob-title {
       font-size: 13px;
       font-weight: 600;
-      color: #ffffff;
+      color: #F3F2EE;
       margin-bottom: 2px;
     }
     .ob-desc {
       font-size: 12px;
-      color: rgba(255, 255, 255, 0.5);
+      color: #8E929B;
       line-height: 1.4;
     }
 
@@ -952,20 +955,16 @@ const DEFAULT_COURSES: Course[] = [
     .btn-wa {
       width: 100%;
       background: #22c55e;
-      color: #ffffff;
+      color: #FFFFFF;
       text-decoration: none;
-      font-size: 14px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 12px;
       font-weight: 700;
-      padding: 14px 24px;
-      border-radius: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 15px 24px;
+      border-radius: 2px;
       text-align: center;
-      box-shadow: 0 8px 24px rgba(34, 197, 94, 0.3);
-      transition: all 0.2s ease;
-    }
-    .btn-wa:hover {
-      background: #16a34a;
-      box-shadow: 0 12px 30px rgba(34, 197, 94, 0.45);
-      transform: translateY(-2px);
     }
     .sub-actions {
       display: flex;
@@ -974,23 +973,22 @@ const DEFAULT_COURSES: Course[] = [
       justify-content: center;
     }
     .btn-secondary {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      color: rgba(255, 255, 255, 0.8);
-      font-size: 12px;
-      font-weight: 600;
-      padding: 8px 18px;
-      border-radius: 9999px;
+      background: #0A0B0D;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #F3F2EE;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 9px 18px;
+      border-radius: 2px;
       text-decoration: none;
       cursor: pointer;
-      transition: all 0.2s;
     }
     .btn-secondary:hover {
-      color: #ffffff;
-      background: rgba(255, 255, 255, 0.12);
+      border-color: #ff4d1c;
     }
 
-    /* RESPONSIVE */
     @media (max-width: 640px) {
       .form-card, .success-card {
         padding: 24px 18px;
@@ -1080,15 +1078,21 @@ export class RegistrationComponent implements OnInit {
     this.api.getCourses().subscribe({
       next: (res) => {
         if (res.success && res.data && res.data.length > 0) {
-          this.courses.set(res.data);
+          const normalized = res.data.map((c) => ({
+            ...c,
+            title: c.title?.replace(/\bClassic Legend\b/g, 'Classic Legends') || c.title,
+            description:
+              c.description?.replace(/\bClassic Legend\b/g, 'Classic Legends') || c.description,
+          }));
+          this.courses.set(normalized);
           const paramCourseId = this.route.snapshot.queryParamMap.get('courseId');
           if (paramCourseId) {
-            const found = res.data.find((c) => c.id === paramCourseId || c.slug === paramCourseId);
+            const found = normalized.find((c) => c.id === paramCourseId || c.slug === paramCourseId);
             if (found) {
               this.regForm.patchValue({ courseId: found.id });
             }
           } else if (!this.regForm.get('courseId')?.value) {
-            this.regForm.patchValue({ courseId: res.data[0].id });
+            this.regForm.patchValue({ courseId: normalized[0].id });
           }
         }
       },
@@ -1120,7 +1124,7 @@ export class RegistrationComponent implements OnInit {
   onSubmit(): void {
     if (this.regForm.invalid) {
       this.regForm.markAllAsTouched();
-      this.error.set('Please fill out all required fields marked with an asterisk (*).');
+      this.error.set('Please complete all highlighted required fields below.');
       return;
     }
 
