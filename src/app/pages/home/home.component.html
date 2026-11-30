@@ -86,6 +86,71 @@
 </section>
 
 <!-- =========================================================================
+     00B — THE STORY OF 2NOMADS (Origin Manifesto)
+     ========================================================================= -->
+<section id="story" class="atelier-section atelier-story-section">
+  <div class="story-wrap">
+    <div class="story-grid">
+
+      <!-- Left Sticky Column: Headline, Epigraph & 3-Stage Ledger -->
+      <aside class="story-sidebar">
+        <div class="story-sticky">
+          <div class="atelier-kicker">
+            <span class="atelier-kicker-rule"></span>
+            <span>ORIGIN · WHY 2NOMADS</span>
+          </div>
+          <h2 class="story-headline">The Story of<br><em>2NOMADS.</em></h2>
+          <p class="story-epigraph">Every project starts with two travellers.</p>
+
+          <div class="story-ledger" aria-label="Journey stages">
+            @for (p of storyPillars; track p.index) {
+              <div class="story-ledger-row">
+                <span class="story-ledger-idx">{{ p.index }}</span>
+                <div class="story-ledger-copy">
+                  <strong class="story-ledger-label">{{ p.label }}</strong>
+                  <span class="story-ledger-detail">{{ p.detail }}</span>
+                </div>
+              </div>
+            }
+          </div>
+
+          <div class="story-motto-card">
+            <span class="story-motto-tag">STUDIO ETHOS</span>
+            <p class="story-motto-text">Two nomads. One problem. One destination, found together.</p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Column: Structured Narrative Beats -->
+      <div class="story-narrative">
+        @for (beat of storyBeats; track beat.index) {
+          <article class="story-beat">
+            <div class="story-beat-meta">
+              <span class="story-beat-idx">{{ beat.index }}</span>
+              <span class="story-beat-label">{{ beat.label }}</span>
+            </div>
+            <div class="story-beat-body">
+              @if (beat.lead) {
+                <p class="story-beat-lead">{{ beat.lead }}</p>
+              }
+              @for (para of beat.paragraphs; track para) {
+                <p class="story-beat-p">{{ para }}</p>
+              }
+            </div>
+          </article>
+        }
+
+        <footer class="story-closing">
+          <p class="story-closing-line">That's why we're called <em>2NOMADS</em>.</p>
+          <p class="story-closing-mantra">Two nomads. One problem. One destination, found together.</p>
+        </footer>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================================
      01 — ACADEMY: Sticky Split-Screen Discipline Index (01 - 05)
      ========================================================================= -->
 <section id="academy" class="atelier-academy-section">
@@ -213,14 +278,14 @@
           </svg>
         </a>
         <a
-          href="https://wa.me/919158228037?text=Hello%202NOMADS!%20I%20would%20like%20to%20enquire%20about%20Season%2001%20admissions."
+          href="https://wa.me/917385933321?text=Hello%202NOMADS!%20I%20would%20like%20to%20enquire%20about%20Season%2001%20admissions."
           target="_blank"
           rel="noopener"
           class="enroll-btn-secondary">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
           </svg>
-          <span>WhatsApp Desk · +91 91582 28037</span>
+          <span>WhatsApp Desk · +91 73859 33321</span>
         </a>
       </div>
     </div>
@@ -701,20 +766,125 @@
 </div>
 
 <!-- =========================================================================
-     05 — STUDIO CREDENTIALS & MILESTONES (Feature-flagged Testimonials Replacement)
-     SHOW_TESTIMONIALS = false in HomeComponent until client quotes are published
+     05 — ALUMNI TESTIMONY & STUDIO CREDENTIALS (#testimony)
      ========================================================================= -->
-<section id="testimony" class="atelier-credentials-section">
-  @if (SHOW_TESTIMONIALS) {
-    <!-- Reserved for verified student & OEM client testimonials -->
-  } @else {
-    <div class="cred-wrap">
+<section id="testimony" class="atelier-section atelier-credentials-section">
+  <div class="cred-wrap">
+
+    @if (SHOW_TESTIMONIALS) {
+      <div class="testi-header-row">
+        <div class="cred-header">
+          <div class="atelier-kicker">
+            <span class="atelier-kicker-rule"></span>
+            <span>ALUMNI &amp; STUDIO TESTIMONY</span>
+          </div>
+          <h2 class="cred-headline">Voices from<br>the studio floor.</h2>
+        </div>
+        <p class="testi-subhead">
+          From OEM clay studios in Europe to design institutes in India — perspectives from modellers and designers trained under R Donshong Koren.
+        </p>
+      </div>
+
+      <div class="testi-list">
+        @for (t of testimonials; track t.id) {
+          <article class="testi-card">
+
+            <!-- Left Column: Author Dossier & Key Takeaways -->
+            <aside class="testi-dossier">
+              <div class="testi-dossier-sticky">
+                <div class="testi-dossier-top">
+                  <div class="testi-index-row">
+                    <span class="cred-idx">{{ t.index }}</span>
+                    <span class="testi-badge">{{ t.badge }}</span>
+                  </div>
+                  <h3 class="testi-name">{{ t.name }}</h3>
+                  <p class="testi-role">{{ t.role }}</p>
+                  <p class="testi-org">{{ t.organization }} · {{ t.location }}</p>
+                </div>
+
+                <dl class="testi-highlights">
+                  @for (h of t.highlights; track h.label) {
+                    <div class="testi-highlight-row">
+                      <dt>{{ h.label }}</dt>
+                      <dd>{{ h.value }}</dd>
+                    </div>
+                  }
+                </dl>
+
+                <div class="testi-dossier-foot">
+                  <span class="testi-program-tag">{{ t.programTag }}</span>
+                  @if (t.website) {
+                    <a [href]="t.website" target="_blank" rel="noopener noreferrer" class="testi-ext-link">
+                      <span>projekt01.co.uk</span>
+                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">
+                        <line x1="7" y1="17" x2="17" y2="7"></line>
+                        <polyline points="7 7 17 7 17 17"></polyline>
+                      </svg>
+                    </a>
+                  }
+                </div>
+              </div>
+            </aside>
+
+            <!-- Right Column: Pull Quote + Structured Sections -->
+            <div class="testi-body">
+              <blockquote class="testi-pullquote">
+                <span class="testi-quote-mark" aria-hidden="true">“</span>
+                <p>{{ t.pullQuote }}</p>
+              </blockquote>
+
+              <div class="testi-sections">
+                @for (sec of visibleSections(t); track sec.index) {
+                  <div class="testi-section-block">
+                    <div class="testi-section-head">
+                      <span class="testi-section-idx">{{ sec.index }}</span>
+                      <h4 class="testi-section-title">{{ sec.title }}</h4>
+                    </div>
+                    <div class="testi-section-paragraphs">
+                      @for (para of sec.paragraphs; track para) {
+                        <p>{{ para }}</p>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+
+              @if (t.collapsedSectionCount && t.sections.length > t.collapsedSectionCount) {
+                <div class="testi-toggle-bar">
+                  <button
+                    type="button"
+                    class="testi-toggle-btn"
+                    [attr.aria-expanded]="isTestimonialExpanded(t.id)"
+                    (click)="toggleTestimonial(t.id)">
+                    @if (isTestimonialExpanded(t.id)) {
+                      <span>Show Less</span>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square">
+                        <polyline points="18 15 12 9 6 15"></polyline>
+                      </svg>
+                    } @else {
+                      <span>Read Full Testimony ({{ t.sections.length - t.collapsedSectionCount }} more parts)</span>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                      </svg>
+                    }
+                  </button>
+                </div>
+              }
+            </div>
+
+          </article>
+        }
+      </div>
+    }
+
+    <!-- Studio Credentials & Milestones Band -->
+    <div class="cred-band">
       <div class="cred-header">
         <div class="atelier-kicker">
           <span class="atelier-kicker-rule"></span>
           <span>STUDIO CREDENTIALS &amp; MILESTONES</span>
         </div>
-        <h2 class="cred-headline">Built on<br>industry record.</h2>
+        <h2 class="cred-headline cred-headline--sub">Built on<br>industry record.</h2>
       </div>
 
       <div class="cred-grid">
@@ -740,7 +910,8 @@
         </article>
       </div>
     </div>
-  }
+
+  </div>
 </section>
 
 <!-- =========================================================================
@@ -770,8 +941,9 @@
           <div class="contact-ledger-row">
             <span class="contact-ledger-key">02 / HOTLINE &amp; WHATSAPP</span>
             <div class="contact-ledger-stack">
-              <a href="tel:+919158228037" class="contact-ledger-val contact-ledger-link">+91 91582 28037</a>
-              <a href="https://wa.me/919158228037" target="_blank" rel="noopener" class="contact-wa-inline">
+              <a href="tel:+917385933321" class="contact-ledger-val contact-ledger-link">+91 73859 33321</a>
+              <a href="tel:+912027128267" class="contact-ledger-val contact-ledger-link">020-2712 8267 (Landline)</a>
+              <a href="https://wa.me/917385933321" target="_blank" rel="noopener" class="contact-wa-inline">
                 <span>WhatsApp Desk</span>
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">
                   <line x1="7" y1="17" x2="17" y2="7"></line>
@@ -842,18 +1014,21 @@
       <div class="footer-col footer-col--nav">
         <span class="footer-col-label">Index</span>
         <a href="#who-we-are">Who We Are</a>
+        <a href="#story">The Story of 2NOMADS</a>
         <a href="#academy">Academy Curriculum</a>
         <a href="#enroll">Master Classes · Season 01</a>
         <a routerLink="/studio">OEM Studio Services</a>
         <a routerLink="/gallery">Full 70+ Archive</a>
         <a routerLink="/careers">Careers &amp; Apprenticeships</a>
+        <a href="#testimony">Alumni Testimony</a>
       </div>
 
       <div class="footer-col footer-col--contact">
         <span class="footer-col-label">Studio Desk</span>
         <a href="mailto:donnykoren@gmail.com">donnykoren&#64;gmail.com</a>
-        <a href="tel:+919158228037">+91 91582 28037</a>
-        <a href="https://wa.me/919158228037" target="_blank" rel="noopener">WhatsApp Desk</a>
+        <a href="tel:+917385933321">+91 73859 33321</a>
+        <a href="tel:+912027128267">020-2712 8267 (Landline)</a>
+        <a href="https://wa.me/917385933321" target="_blank" rel="noopener">WhatsApp Desk</a>
         <div class="footer-admin-wrap">
           <a routerLink="/admin/login" class="footer-admin-link">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square">

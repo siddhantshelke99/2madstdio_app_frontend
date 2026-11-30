@@ -102,6 +102,7 @@ import { RouterModule, Router } from '@angular/router';
     <div class="overlay" id="overlay" [class.on]="isMenuOpen()">
       <div class="big">
         <a (click)="menuNavigate('#who-we-are')">Who We Are</a>
+        <a (click)="menuNavigate('#story')">Our Story</a>
         
         <button type="button" (click)="toggleSubMenu('m-academy')">Academy {{ subMenuOpen() === 'm-academy' ? '−' : '+' }}</button>
         <div class="sub" [class.on]="subMenuOpen() === 'm-academy'">
@@ -143,8 +144,8 @@ import { RouterModule, Router } from '@angular/router';
         <p>MSEI, Plot No. T-153/1<br>Bhosari, Pune 411026</p>
         <h4>Email</h4>
         <p><a href="mailto:donnykoren@gmail.com">donnykoren&#64;gmail.com</a></p>
-        <h4>Phone</h4>
-        <p><a href="tel:+919158228037">+91 91582 28037</a></p>
+        <h4>Phone &amp; Landline</h4>
+        <p><a href="tel:+917385933321">+91 73859 33321</a><br><a href="tel:+912027128267">020-2712 8267</a></p>
         <h4>Studio Hours</h4>
         <p>Mon – Fri · from 11:00 AM<br>Classes: Mon – Fri 6:30–10 PM, Sun 11 AM–8 PM<br>Saturday closed</p>
 

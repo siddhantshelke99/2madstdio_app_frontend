@@ -46,8 +46,9 @@ import { InquiryComponent } from '../../components/inquiry/inquiry.component';
               <div class="cp-row">
                 <span class="cp-key">02 / HOTLINE &amp; WHATSAPP</span>
                 <div class="cp-stack">
-                  <a href="tel:+919158228037" class="cp-val cp-link">+91 91582 28037</a>
-                  <a href="https://wa.me/919158228037" target="_blank" rel="noopener" class="cp-wa">WhatsApp Desk</a>
+                  <a href="tel:+917385933321" class="cp-val cp-link">+91 73859 33321</a>
+                  <a href="tel:+912027128267" class="cp-val cp-link">020-2712 8267 (Landline)</a>
+                  <a href="https://wa.me/917385933321" target="_blank" rel="noopener" class="cp-wa">WhatsApp Desk</a>
                 </div>
               </div>
               <div class="cp-row">

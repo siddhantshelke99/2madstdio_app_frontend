@@ -26,6 +26,35 @@ interface DisciplineSpec {
   syllabus: string[];
 }
 
+interface StoryBeat {
+  index: string;
+  label: string;
+  lead?: string;
+  paragraphs: string[];
+}
+
+interface TestimonialSection {
+  index: string;
+  title: string;
+  paragraphs: string[];
+}
+
+interface TestimonialSpec {
+  id: string;
+  index: string;
+  badge: string;
+  name: string;
+  role: string;
+  organization: string;
+  location: string;
+  programTag: string;
+  pullQuote: string;
+  highlights: Array<{ label: string; value: string }>;
+  sections: TestimonialSection[];
+  collapsedSectionCount?: number;
+  website?: string;
+}
+
 @Component({
   selector: 'app-home',
   standalone: true,
@@ -42,11 +71,184 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   private platformId = inject(PLATFORM_ID);
   private isBrowser = isPlatformBrowser(this.platformId);
 
-  /** Feature flag: hide testimonials band until verified client/student quotes are published. */
-  readonly SHOW_TESTIMONIALS = false;
+  /** Feature flag: show verified alumni testimonials alongside studio credentials. */
+  readonly SHOW_TESTIMONIALS = true;
 
   isVideoMuted = signal<boolean>(true);
   activeDiscipline = signal<number>(0);
+  expandedTestimonials = signal<Record<string, boolean>>({});
+
+  readonly storyPillars: Array<{ index: string; label: string; detail: string }> = [
+    {
+      index: '01 / TRAVELLER I',
+      label: 'The Client',
+      detail: 'Comes with a feeling more than a plan — searching for a place to settle.',
+    },
+    {
+      index: '02 / TRAVELLER II',
+      label: 'The Designer',
+      detail: 'Carries skills, tools, and experience — without pretending to know the destination first.',
+    },
+    {
+      index: '03 / BASECAMP',
+      label: 'The Studio',
+      detail: 'Where uncertainty turns into direction, and clay becomes form.',
+    },
+  ];
+
+  readonly storyBeats: StoryBeat[] = [
+    {
+      index: '01',
+      label: 'THE FIRST TRAVELLER · THE CLIENT',
+      paragraphs: [
+        "The first is the client. They come with a feeling more than a plan: something needs to change, something new needs to exist. They can't yet say where the journey begins or where it should end. They've wandered through ideas, references and half-formed sketches without finding a place to settle.",
+      ],
+    },
+    {
+      index: '02',
+      label: 'THE SECOND TRAVELLER · THE DESIGNER',
+      paragraphs: [
+        "The second is the designer. They may look like a guide, but at the start they're also a wanderer. A designer doesn't know the answer before hearing the question. They carry skills, tools and experience, but not a destination.",
+      ],
+    },
+    {
+      index: '03',
+      label: 'MOVING ALONE',
+      paragraphs: [
+        "Those are the two nomads. For a while each of them moves alone, from place to place and thought to thought, looking for something they can't yet name.",
+      ],
+    },
+    {
+      index: '04',
+      label: 'MEETING IN THE STUDIO',
+      lead: 'Then they meet in the studio.',
+      paragraphs: [
+        "Here the client shares their problem statement, which is often messy, honest and incomplete. The designer listens, asks questions, sketches and models. Together they start mapping the land: what the problem really is, who it's for, and what a good ending looks like. Slowly the wandering turns into direction.",
+      ],
+    },
+    {
+      index: '05',
+      label: 'SETTING UP CAMP',
+      paragraphs: [
+        "The studio is where the nomads set up camp. It's where uncertainty becomes clarity, clay becomes form and a problem becomes a solution. They never pretend to know the way at the start. They find it together.",
+      ],
+    },
+  ];
+
+  readonly testimonials: TestimonialSpec[] = [
+    {
+      id: 'graham-mitchell',
+      index: '01',
+      badge: 'OEM STUDIO ALUMNI · UK TO CZECHIA',
+      name: 'Graham Mitchell',
+      role: 'Automotive Clay Modeller (Exteriors)',
+      organization: 'Skoda Auto Design',
+      location: 'Cesana, Mlada Boleslav, Czechia',
+      programTag: 'PUNE CLAY PROGRAMME',
+      website: 'https://www.projekt01.co.uk',
+      pullQuote:
+        'If I were to summarise where the true value lies in Don Sir’s teachings, it is simply that he taught me how to think.',
+      highlights: [
+        {
+          label: 'STUDIO ROLE',
+          value: 'Exterior full-scale physical clay modeller in a ~10-modeller team at Skoda Auto Design',
+        },
+        {
+          label: 'JOURNEY',
+          value: 'Travelled from the UK to Pune to train under Don Koren’s custom-built curriculum',
+        },
+        {
+          label: 'CORE VALUE',
+          value: '3D problem-solving mindset, surface continuity discipline & designer collaboration',
+        },
+      ],
+      collapsedSectionCount: 2,
+      sections: [
+        {
+          index: '01',
+          title: 'Journey to an OEM Car Studio',
+          paragraphs: [
+            'Hello, my name is Graham Mitchell and I am an Automotive Clay Modeller from the UK.',
+            'I am currently working at Skoda Auto Design, which is in Czech Republic. I am one of the clay modellers developing full-scale physical properties in the design studio. I work on exteriors, and there are approximately 10 modellers who make up the team in this department.',
+            'I enjoy my work very much. For me it is a dream job. I had a strong desire to do this for a long time before I eventually got my opportunity to join an OEM car studio. I get to work alongside such interesting and capable people. The team is made up of some incredibly talented modellers with an overwhelming amount of industry experience and knowledge. I consider each working day to be a privilege to work alongside them. The journey to get to this point has been filled with many great stories and memories, but also not without its many challenges and hard work.',
+          ],
+        },
+        {
+          index: '02',
+          title: 'Joining Don Koren’s Pune Programme',
+          paragraphs: [
+            'I am very thankful to have met Don Koren. He encouraged me on a number of occasions to keep going and persist in pursuing my goals, even at times when the biggest possible obstacles were telling me that it is probably time to quit.',
+            'That is why I can say, that one of my best experiences along the way came to me when I was offered an opportunity to travel to Pune and join the programme. The programme that was not only originally founded, but entirely created and developed by Don Koren.',
+            'It was during this time that I really started to develop in areas I had not even realised I needed — areas that were really going to help me to become an Automotive Clay Modeller.',
+            'This not only made for an incredibly positive experience, but when I look back at each of the learning processes that he took me through, I consider it an invaluable investment that has paid off repeatedly. It has already given me so much, and continues to give daily as I progress my career in the automotive design field.',
+          ],
+        },
+        {
+          index: '03',
+          title: 'Curriculum & Learning How to Think',
+          paragraphs: [
+            "I had some limited practical knowledge and ability from previous courses and workplace experiences in the UK before I met Don Sir. This may have been seen as some advantage by my batch mates, but it really was small, if any at all. As soon as he revealed his curriculum, his methods, his own work and past projects, and the standard of his previous student's work, I knew immediately there was going to be so much to gain. I wanted to sign up right away!",
+            'There are so many lessons and learnings. Many collective, and as many individual. It was such a wonderfully involving and personal experience. Far too many examples to speak of in detail. However, if I were to summarise where the true value lies in Don Sir’s teachings, it is simply that he taught me how to think!',
+            'Of course, many hours of practice and exploration day after day will give an individual a finely tuned and accomplished skill set. Skill with their hands, their tools, and their eyes. Undoubtedly this is more than just essential, it is necessary. But it is the thought processes both before and during the working methods that gives an individual the power to create viable 3-dimensional solutions. Solutions that prove the theory. Solutions that work!',
+          ],
+        },
+        {
+          index: '04',
+          title: 'Surface Resolution & Industry Collaboration',
+          paragraphs: [
+            'From early concepts to developed ideas, the continuation involves the resolving of issues, inevitably found when connecting and fine tuning the surfaces. Once this understanding gets combined with the patience and endurance required to keep persisting towards the arrival of a credible outcome, you then have the beginnings of a good modeller. A good modeller will help the designer explore new design directions, whilst remaining faithful to the design intent and the design language. This is where you will find the value in Don Sir’s course.',
+            'Don Sir’s curriculum for me was not simply just to take a new candidate and produce a capable modeller, who can go ahead and model whatever it may be that is asked of them. In fact, his course was founded on the very notion that the world needs modellers who know how to think in a certain way. Therefore, once a candidate’s transition into industry begins, they can provide the best designers with a modeller who is a very powerful tool — an integral and invaluable extension of the design process.',
+            'In industry, clay modelling is a hugely collaborative practice. It is important to understand this. By learning in the way Don Sir teaches, the further you progress, the further your realisation becomes cemented that you are not only learning to model clay, but you are also learning how to think. In design, it is within this great thinking that we achieve the great outcomes.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'omkar-sunil-salunke',
+      index: '02',
+      badge: 'MITID ALUMNI · AUTOMOTIVE DESIGN',
+      name: 'Omkar Sunil Salunke',
+      role: 'Automotive Designer',
+      organization: 'MIT Institute of Design (MITID) Alumni',
+      location: 'Pune, India',
+      programTag: 'CLAY MODELLING & PROPORTIONS',
+      pullQuote:
+        'His teaching helped us understand design proportions, surface development, character lines, and translating design sketches into physical 3D models.',
+      highlights: [
+        {
+          label: 'INSTITUTION',
+          value: 'MIT Institute of Design (MITID)',
+        },
+        {
+          label: 'DISCIPLINE',
+          value: 'Proportions, volume creation, form exploration & character line execution',
+        },
+        {
+          label: 'OUTCOME',
+          value: 'Strong professional foundation in automotive aesthetics & model-making craft',
+        },
+      ],
+      sections: [
+        {
+          index: '01',
+          title: 'Design Foundation at MITID',
+          paragraphs: [
+            'I had the opportunity to learn automotive design clay modelling from Don Sir during my days at MIT Institute of Design. His guidance played an important role in developing my understanding of automotive design and professional model-making techniques.',
+            'His teaching helped us to understand design proportions, surface development, volume creation, form exploration, character lines, and the importance of translating design sketches into physical 3D models.',
+            'His knowledge of automotive aesthetics, attention to detail, and practical approach to clay modelling gave me a strong foundation in understanding the complete design development process. His guidance helped me improve my observation, creativity, craftsmanship, and overall approach towards automotive design.',
+          ],
+        },
+        {
+          index: '02',
+          title: 'Continuing Industry Value',
+          paragraphs: [
+            'The knowledge and techniques I learned from him during my MITID days continue to be valuable in my professional journey in the automotive design industry.',
+            'Thank you, Don Sir, for your guidance and for sharing your knowledge, experience, and passion for automotive design and clay modelling.',
+          ],
+        },
+      ],
+    },
+  ];
 
   readonly disciplines: DisciplineSpec[] = [
     {
@@ -210,6 +412,24 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
   setDiscipline(index: number): void {
     this.activeDiscipline.set(index);
+  }
+
+  isTestimonialExpanded(id: string): boolean {
+    return !!this.expandedTestimonials()[id];
+  }
+
+  toggleTestimonial(id: string): void {
+    this.expandedTestimonials.update((state) => ({
+      ...state,
+      [id]: !state[id],
+    }));
+  }
+
+  visibleSections(t: TestimonialSpec): TestimonialSection[] {
+    if (!t.collapsedSectionCount || this.isTestimonialExpanded(t.id)) {
+      return t.sections;
+    }
+    return t.sections.slice(0, t.collapsedSectionCount);
   }
 
   private initPageInteractions(): void {

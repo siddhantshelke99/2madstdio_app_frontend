@@ -32,8 +32,9 @@ import { RouterModule } from '@angular/router';
         <div class="footer-col footer-col--contact">
           <span class="footer-col-label">Studio Desk</span>
           <a href="mailto:donnykoren@gmail.com">donnykoren&#64;gmail.com</a>
-          <a href="tel:+919158228037">+91 91582 28037</a>
-          <a href="https://wa.me/919158228037" target="_blank" rel="noopener">WhatsApp Desk</a>
+          <a href="tel:+917385933321">+91 73859 33321</a>
+          <a href="tel:+912027128267">020-2712 8267 (Landline)</a>
+          <a href="https://wa.me/917385933321" target="_blank" rel="noopener">WhatsApp Desk</a>
           <div class="footer-admin-wrap">
             <a routerLink="/admin/login" class="footer-admin-link">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square">

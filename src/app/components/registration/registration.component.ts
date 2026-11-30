@@ -146,7 +146,7 @@ const DEFAULT_COURSES: Course[] = [
 
           <div class="success-actions">
             <a
-              [href]="'https://wa.me/919158228037?text=Hello%202NOMADS!%20I%20have%20submitted%20application%20(' + confirmationRef() + ')%20for%20' + successCourse() + '.'"
+              [href]="'https://wa.me/917385933321?text=Hello%202NOMADS!%20I%20have%20submitted%20application%20(' + confirmationRef() + ')%20for%20' + successCourse() + '.'"
               target="_blank"
               rel="noopener"
               class="btn-wa">
@@ -331,7 +331,7 @@ const DEFAULT_COURSES: Course[] = [
                   <div class="form-grid-2">
                     <div class="field-block">
                       <label class="field-label">College / University Name</label>
-                      <input formControlName="collegeName" type="text" placeholder="e.g. MIT Institute of Design, Pune" class="text-input" [class.input-error]="f['collegeName'].touched && f['collegeName'].invalid">
+                      <input formControlName="collegeName" type="text" placeholder="e.g. Institute of Design, Pune" class="text-input" [class.input-error]="f['collegeName'].touched && f['collegeName'].invalid">
                       @if (f['collegeName'].touched && f['collegeName'].invalid) {
                         <span class="error-msg">College name is required</span>
                       }

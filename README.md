@@ -38,7 +38,7 @@ Preserving and elevating the authentic craft ethos of 2NOMADS:
 
 3. **`WhatsappBtnComponent` (`src/app/components/whatsapp-btn`):**
    - Floating quick-chat button anchored to bottom-right with hover tooltip and animated ping pulse.
-   - Directs to `https://wa.me/919158228037?text=...` configured via `environment.ts`.
+   - Directs to `https://wa.me/917385933321?text=...` configured via `environment.ts`.
 
 4. **`ApiService` (`src/app/services/api.service.ts`):**
    - Clean shared HTTP client handling all API communication with the Express backend.
@@ -56,10 +56,11 @@ Preserving and elevating the authentic craft ethos of 2NOMADS:
 export const environment = {
   production: false,
   apiUrl: 'http://localhost:5050/api/v1',
-  whatsappNumber: '919158228037',
+  whatsappNumber: '917385933321',
   whatsappDefaultMessage: 'Hello 2NOMADS! I am interested in learning more about your Transportation Design Studio & Academy.',
   studioEmail: 'donnykoren@gmail.com',
-  studioPhone: '+91 91582 28037',
+  studioPhone: '+91 73859 33321',
+  studioLandline: '020-2712 8267',
   studioAddress: 'MSEI, Plot No. T-153/1 Bhosari, Pune 411026, Maharashtra, India',
 };
 ```

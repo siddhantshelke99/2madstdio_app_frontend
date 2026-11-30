@@ -180,7 +180,8 @@ interface MessageTemplate {
               <div class="tags-row">
                 <span class="tags-hint">Insert dynamic tag:</span>
                 <button type="button" (click)="insertTag('{Name}')" class="tag-pill">+ Candidate Name</button>
-                <button type="button" (click)="insertTag('+91 91582 28037')" class="tag-pill">+ Studio Phone</button>
+                <button type="button" (click)="insertTag('+91 73859 33321')" class="tag-pill">+ Studio Phone</button>
+                <button type="button" (click)="insertTag('020-2712 8267')" class="tag-pill">+ Landline</button>
                 <button type="button" (click)="insertTag('Pune Studio Bay')" class="tag-pill">+ Studio Bay</button>
                 <button type="button" (click)="insertTag('https://2nomads.design')" class="tag-pill">+ Website</button>
               </div>
@@ -1219,7 +1220,7 @@ Please review the attached syllabus and reply to confirm your preferred batch sc
 Best regards,
 Admissions Team
 2NOMADS Studio & Academy, Pune
-www.2nomads.design | +91 91582 28037`,
+www.2nomads.design | +91 73859 33321 | 020-2712 8267`,
     },
     {
       id: 'student_interview_email',
