@@ -1156,7 +1156,7 @@ export class GalleryComponent implements OnInit, OnDestroy {
   studioItems: AccordionItem[] = [
     {
       id: 's1',
-      title: 'JAWA 42 Koren Custom',
+      title: 'New JAWA 42 In Production',
       subtitle: 'Full Scale Working Custom Build',
       quote: 'Innovate relentlessly. Every line on this machine is hand-carved in clay before freezing.',
       credit: 'R Donshong Koren & 2NOMADS Workshop',
@@ -1170,11 +1170,11 @@ export class GalleryComponent implements OnInit, OnDestroy {
       quote: 'Mastering two-wheeler architecture, wheelbase stance, and physical packaging.',
       credit: 'Automotive Clay Bench',
       image: '/media/gallery/clay-bike-surfacing-grid.jpg',
-      category: 'Clay Craft',
+      category: 'Clay Design Process',
     },
     {
       id: 's3',
-      title: 'BSA Bobber Custom Show',
+      title: 'BSA Bobber Production Prototype',
       subtitle: 'Hand-Crafted Prototype Turntable',
       quote: 'Precision gold pinstripe tail and cantilever saddle on full motorcycle show stand.',
       credit: '2NOMADS Fabrication Team',
@@ -1183,7 +1183,7 @@ export class GalleryComponent implements OnInit, OnDestroy {
     },
     {
       id: 's4',
-      title: 'Oneaxi Electric Scooter',
+      title: 'Maxi EV Scooter',
       subtitle: 'In-House Urban EV Platform',
       quote: 'Aerodynamic crimson front fairing and exposed trellis chassis designed from scratch.',
       credit: 'Oneaxi Studio Project',
@@ -1192,7 +1192,7 @@ export class GalleryComponent implements OnInit, OnDestroy {
     },
     {
       id: 's5',
-      title: 'Tape Drawing & Blueprint Rig',
+      title: '1:1 scale New JAWA 42 Clay Model',
       subtitle: 'Traditional Automotive Layout',
       quote: 'Full-scale orthographic blueprint line transfer defining key feature lines.',
       credit: 'Academy Studio Modellers',
@@ -1210,7 +1210,7 @@ export class GalleryComponent implements OnInit, OnDestroy {
     },
     {
       id: 's7',
-      title: 'Shelby Cobra 427 Roadster',
+      title: 'Shelby Cobra 427',
       subtitle: '1:1 Full Scale Aluminum & Clay',
       quote: 'Guardsman Blue with Le Mans racing stripes recreated through accurate coordinate points.',
       credit: '2NOMADS Heritage Build',
@@ -1219,7 +1219,7 @@ export class GalleryComponent implements OnInit, OnDestroy {
     },
     {
       id: 's8',
-      title: 'Kapil Dev Clay Car Review',
+      title: 'New Ambassador Clay Model',
       subtitle: 'Styling Coordinate Inspection',
       quote: 'Legendary sports icon reviewing passenger car scale proportions at the coordinate bridge.',
       credit: 'Automotive Styling Directors',
@@ -1237,7 +1237,7 @@ export class GalleryComponent implements OnInit, OnDestroy {
     },
     {
       id: 's10',
-      title: 'Aerodynamic Front Fairing Buck',
+      title: 'Dukati Panigale Tharmocol Model',
       subtitle: 'Mounted on Testing Turntable Jig',
       quote: 'Hand-sculpted fairing buck aligned on multi-axis coordinate tooling table.',
       credit: '2NOMADS Prototyping',
@@ -1246,7 +1246,7 @@ export class GalleryComponent implements OnInit, OnDestroy {
     },
     {
       id: 's11',
-      title: 'JAWA 42 Bobbed Tail View',
+      title: 'New JAWA 42 Bobbed Tail View',
       subtitle: 'Custom AVL Exhaust & Clean Frame',
       quote: 'Stripped back bobber profile combining classic heritage with sharp modern attitude.',
       credit: 'Koren Custom Build',
@@ -1282,7 +1282,7 @@ export class GalleryComponent implements OnInit, OnDestroy {
     },
     {
       id: 's15',
-      title: 'BSA Bobber Tank & Engine',
+      title: 'BSA Bobber',
       subtitle: 'Mirror-Gloss Deep Finish',
       quote: 'Refined fuel tank knee indents and polished 1903 engine casing details.',
       credit: 'Paint & Finish Studio',
@@ -1300,7 +1300,7 @@ export class GalleryComponent implements OnInit, OnDestroy {
     },
     {
       id: 's17',
-      title: 'JAWA 42 Three-Quarter View',
+      title: 'New JAWA 42 Three-Quarter View',
       subtitle: 'Dynamic Road Stance',
       quote: 'Aggressive lowered stance with inverted fork geometry ready for street testing.',
       credit: 'Donshong Koren',
@@ -1327,7 +1327,7 @@ export class GalleryComponent implements OnInit, OnDestroy {
     },
     {
       id: 's20',
-      title: 'Full-Scale Clay Sports Coupe',
+      title: 'Full-Scale Clay Full Scale Clay Model DB11',
       subtitle: 'Three Modellers Hand-Surfacing',
       quote: 'Precision sweeps carving shoulder lines across a full-size automotive clay coupe.',
       credit: 'Automotive Styling Studio',
