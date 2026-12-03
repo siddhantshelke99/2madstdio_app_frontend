@@ -12,6 +12,15 @@ export const routes: Routes = [
     title: 'Studio & Services — 2NOMADS Automotive Design Studio',
   },
   {
+    path: 'build-your-studio',
+    loadComponent: () => import('./pages/build-studio/build-studio.component').then((m) => m.BuildStudioPageComponent),
+    title: 'Build Your Own Design Studio — 2NOMADS',
+  },
+  {
+    path: 'studio-kit',
+    redirectTo: 'build-your-studio',
+  },
+  {
     path: 'services',
     redirectTo: 'studio',
   },

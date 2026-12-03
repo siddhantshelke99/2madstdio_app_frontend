@@ -23,6 +23,7 @@ import { RouterModule } from '@angular/router';
           <span class="footer-col-label">Index</span>
           <a routerLink="/">Home Atelier</a>
           <a routerLink="/studio">OEM Studio Services</a>
+          <a routerLink="/build-your-studio">Build Your Studio</a>
           <a routerLink="/" fragment="academy">Academy Curriculum</a>
           <a routerLink="/register">Master Classes · Season 01</a>
           <a routerLink="/gallery">Full 70+ Archive</a>
