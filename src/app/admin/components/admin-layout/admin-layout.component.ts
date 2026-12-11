@@ -101,7 +101,7 @@ import { AuthService } from '../../services/auth.service';
                 {{ user()?.name || 'Administrator' }}
               </div>
               <div class="text-[10px] text-[#71737e] truncate font-mono">
-                {{ user()?.email || 'admin@2nomads.design' }}
+                {{ user()?.email || 'dkoren@2nomadstudio.com' }}
               </div>
             </div>
             <span class="sidebar-role-badge">

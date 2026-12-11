@@ -67,6 +67,31 @@ export class AuthService {
       );
   }
 
+  forgotPassword(email: string): Observable<ApiResponse<{ sent: boolean; expiresInMinutes: number }>> {
+    return this.http.post<ApiResponse<{ sent: boolean; expiresInMinutes: number }>>(
+      `${environment.apiUrl}/auth/forgot-password`,
+      { email }
+    );
+  }
+
+  verifyResetOtp(email: string, otp: string): Observable<ApiResponse<{ valid: boolean }>> {
+    return this.http.post<ApiResponse<{ valid: boolean }>>(
+      `${environment.apiUrl}/auth/verify-otp`,
+      { email, otp }
+    );
+  }
+
+  resetPassword(payload: {
+    email: string;
+    otp: string;
+    newPassword: string;
+  }): Observable<ApiResponse<{ reset: boolean }>> {
+    return this.http.post<ApiResponse<{ reset: boolean }>>(
+      `${environment.apiUrl}/auth/reset-password`,
+      payload
+    );
+  }
+
   private setSession(token: string, admin: AdminUser): void {
     this.token.set(token);
     this.currentUser.set(admin);

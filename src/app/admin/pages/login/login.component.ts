@@ -35,22 +35,46 @@ import { AuthService } from '../../services/auth.service';
           <div class="card-header">
             <div class="status-badge">
               <span class="status-dot"></span>
-              <span>Restricted Studio Access</span>
+              <span>{{ mode() === 'login' ? 'Restricted Studio Access' : 'Admin Password Recovery' }}</span>
             </div>
 
-            <h1 class="login-title">Admin Portal</h1>
+            <h1 class="login-title">
+              @if (mode() === 'login') {
+                Admin Portal
+              } @else if (mode() === 'forgot') {
+                Forgot Password
+              } @else {
+                Verify OTP & Reset
+              }
+            </h1>
             <p class="login-subtitle">
-              Sign in to manage student admissions, client inquiries, studio courses, and communications.
+              @if (mode() === 'login') {
+                Sign in to manage student admissions, client inquiries, studio courses, and communications.
+              } @else if (mode() === 'forgot') {
+                Enter your registered admin email address to receive a 6-digit one-time verification code.
+              } @else {
+                Enter the 6-digit OTP sent to <strong class="text-white">{{ resetEmail() }}</strong> and choose your new password.
+              }
             </p>
           </div>
 
           <!-- SESSION EXPIRED ALERT -->
-          @if (sessionExpired()) {
+          @if (sessionExpired() && mode() === 'login') {
             <div class="alert-box alert-warning">
               <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
               </svg>
               <span>Your session expired. Please sign in again.</span>
+            </div>
+          }
+
+          <!-- SUCCESS ALERT -->
+          @if (successMessage()) {
+            <div class="alert-box alert-success">
+              <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+              <span>{{ successMessage() }}</span>
             </div>
           }
 
@@ -64,90 +88,228 @@ import { AuthService } from '../../services/auth.service';
             </div>
           }
 
-          <!-- FORM -->
-          <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
-            <!-- EMAIL FIELD -->
-            <div class="form-group">
-              <label for="adminEmail">Admin Email</label>
-              <div class="input-wrap">
-                <span class="input-icon">
-                  <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-                  </svg>
-                </span>
-                <input
-                  id="adminEmail"
-                  type="email"
-                  formControlName="email"
-                  placeholder="admin@2nomads.design"
-                  autocomplete="username" />
+          <!-- LOGIN FORM -->
+          @if (mode() === 'login') {
+            <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+              <!-- EMAIL FIELD -->
+              <div class="form-group">
+                <label for="adminEmail">Admin Email</label>
+                <div class="input-wrap">
+                  <span class="input-icon">
+                    <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                    </svg>
+                  </span>
+                  <input
+                    id="adminEmail"
+                    type="email"
+                    formControlName="email"
+                    placeholder="dkoren@2nomadstudio.com"
+                    autocomplete="username" />
+                </div>
+                @if (isControlInvalid(loginForm, 'email')) {
+                  <span class="error-msg">Valid admin email is required.</span>
+                }
               </div>
-              @if (isFieldInvalid('email')) {
-                <span class="error-msg">Valid admin email is required.</span>
-              }
-            </div>
 
-            <!-- PASSWORD FIELD -->
-            <div class="form-group">
-              <label for="adminPassword">Password</label>
-              <div class="input-wrap">
-                <span class="input-icon">
-                  <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
-                  </svg>
-                </span>
-                <input
-                  id="adminPassword"
-                  [type]="showPassword() ? 'text' : 'password'"
-                  formControlName="password"
-                  placeholder="••••••••••••"
-                  autocomplete="current-password" />
-                <button
-                  type="button"
-                  class="btn-eye"
-                  (click)="toggleShowPassword()"
-                  aria-label="Toggle password visibility">
-                  @if (showPassword()) {
+              <!-- PASSWORD FIELD -->
+              <div class="form-group">
+                <div class="label-row">
+                  <label for="adminPassword">Password</label>
+                  <button type="button" class="link-btn" (click)="switchToForgot()">
+                    Forgot password?
+                  </button>
+                </div>
+                <div class="input-wrap">
+                  <span class="input-icon">
                     <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"/>
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
                     </svg>
-                  } @else {
+                  </span>
+                  <input
+                    id="adminPassword"
+                    [type]="showPassword() ? 'text' : 'password'"
+                    formControlName="password"
+                    placeholder="••••••••••••"
+                    autocomplete="current-password" />
+                  <button
+                    type="button"
+                    class="btn-eye"
+                    (click)="toggleShowPassword()"
+                    aria-label="Toggle password visibility">
+                    @if (showPassword()) {
+                      <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"/>
+                      </svg>
+                    } @else {
+                      <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                      </svg>
+                    }
+                  </button>
+                </div>
+                @if (isControlInvalid(loginForm, 'password')) {
+                  <span class="error-msg">Password must be at least 6 characters.</span>
+                }
+              </div>
+
+              <!-- SUBMIT BUTTON -->
+              <button type="submit" class="btn-submit" [disabled]="isLoading()">
+                @if (isLoading()) {
+                  <span class="spinner"></span>
+                  <span>Authenticating...</span>
+                } @else {
+                  <span>Sign In to Dashboard →</span>
+                }
+              </button>
+            </form>
+          }
+
+          <!-- FORGOT PASSWORD STEP 1: REQUEST OTP -->
+          @if (mode() === 'forgot') {
+            <form [formGroup]="forgotForm" (ngSubmit)="onRequestOtp()" class="login-form">
+              <div class="form-group">
+                <label for="forgotEmail">Admin Email</label>
+                <div class="input-wrap">
+                  <span class="input-icon">
                     <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
                     </svg>
-                  }
+                  </span>
+                  <input
+                    id="forgotEmail"
+                    type="email"
+                    formControlName="email"
+                    placeholder="dkoren@2nomadstudio.com"
+                    autocomplete="email" />
+                </div>
+                @if (isControlInvalid(forgotForm, 'email')) {
+                  <span class="error-msg">Enter a valid admin email address.</span>
+                }
+              </div>
+
+              <button type="submit" class="btn-submit" [disabled]="isLoading()">
+                @if (isLoading()) {
+                  <span class="spinner"></span>
+                  <span>Sending OTP...</span>
+                } @else {
+                  <span>Send 6-Digit OTP →</span>
+                }
+              </button>
+
+              <button type="button" class="btn-secondary" (click)="backToLogin()">
+                ← Back to Sign In
+              </button>
+            </form>
+          }
+
+          <!-- FORGOT PASSWORD STEP 2: VERIFY OTP & SET NEW PASSWORD -->
+          @if (mode() === 'reset') {
+            <form [formGroup]="resetForm" (ngSubmit)="onResetPassword()" class="login-form">
+              <div class="form-group">
+                <div class="label-row">
+                  <label for="resetOtp">6-Digit OTP Code</label>
+                  <button type="button" class="link-btn" [disabled]="isLoading()" (click)="onResendOtp()">
+                    Resend OTP
+                  </button>
+                </div>
+                <div class="input-wrap">
+                  <span class="input-icon">
+                    <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+                    </svg>
+                  </span>
+                  <input
+                    id="resetOtp"
+                    type="text"
+                    inputmode="numeric"
+                    maxlength="6"
+                    class="otp-input"
+                    formControlName="otp"
+                    placeholder="• • • • • •"
+                    autocomplete="one-time-code" />
+                </div>
+                @if (isControlInvalid(resetForm, 'otp')) {
+                  <span class="error-msg">Enter the 6-digit numeric OTP from your email.</span>
+                }
+              </div>
+
+              <div class="form-group">
+                <label for="newPassword">New Password</label>
+                <div class="input-wrap">
+                  <span class="input-icon">
+                    <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                    </svg>
+                  </span>
+                  <input
+                    id="newPassword"
+                    [type]="showResetPassword() ? 'text' : 'password'"
+                    formControlName="newPassword"
+                    placeholder="Minimum 8 characters"
+                    autocomplete="new-password" />
+                  <button
+                    type="button"
+                    class="btn-eye"
+                    (click)="toggleShowResetPassword()"
+                    aria-label="Toggle new password visibility">
+                    @if (showResetPassword()) {
+                      <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"/>
+                      </svg>
+                    } @else {
+                      <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                      </svg>
+                    }
+                  </button>
+                </div>
+                @if (isControlInvalid(resetForm, 'newPassword')) {
+                  <span class="error-msg">New password must be at least 8 characters.</span>
+                }
+              </div>
+
+              <div class="form-group">
+                <label for="confirmPassword">Confirm New Password</label>
+                <div class="input-wrap">
+                  <span class="input-icon">
+                    <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                  </span>
+                  <input
+                    id="confirmPassword"
+                    [type]="showResetPassword() ? 'text' : 'password'"
+                    formControlName="confirmPassword"
+                    placeholder="Re-enter new password"
+                    autocomplete="new-password" />
+                </div>
+                @if (isConfirmPasswordMismatch()) {
+                  <span class="error-msg">Passwords do not match.</span>
+                }
+              </div>
+
+              <button type="submit" class="btn-submit" [disabled]="isLoading()">
+                @if (isLoading()) {
+                  <span class="spinner"></span>
+                  <span>Resetting Password...</span>
+                } @else {
+                  <span>Verify OTP & Reset Password →</span>
+                }
+              </button>
+
+              <div class="secondary-actions">
+                <button type="button" class="link-btn" (click)="mode.set('forgot')">
+                  ← Change Email
+                </button>
+                <button type="button" class="link-btn" (click)="backToLogin()">
+                  Back to Sign In
                 </button>
               </div>
-              @if (isFieldInvalid('password')) {
-                <span class="error-msg">Password must be at least 6 characters.</span>
-              }
-            </div>
-
-            <!-- SUBMIT BUTTON -->
-            <button type="submit" class="btn-submit" [disabled]="isLoading()">
-              @if (isLoading()) {
-                <span class="spinner"></span>
-                <span>Authenticating...</span>
-              } @else {
-                <span>Sign In to Dashboard →</span>
-              }
-            </button>
-          </form>
-
-          <!-- DEMO SEED CREDENTIALS CALLOUT -->
-          <div class="demo-box">
-            <div class="demo-header">
-              <span class="demo-badge">SEED CREDENTIALS</span>
-              <button type="button" class="btn-autofill" (click)="fillDemoCredentials()">
-                1-Click Autofill
-              </button>
-            </div>
-            <div class="demo-credentials">
-              <div>Email: <b>admin&#64;2nomads.design</b></div>
-              <div>Pass: <b>AdminPassword123!</b></div>
-            </div>
-          </div>
+            </form>
+          }
 
           <!-- SECURITY FOOTER -->
           <div class="card-footer">
@@ -456,55 +618,74 @@ import { AuthService } from '../../services/auth.service';
       color: #fca5a5;
     }
 
-    .demo-box {
-      margin-top: 22px;
-      padding: 14px 16px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 8px;
+    .alert-success {
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      color: #86efac;
     }
 
-    .demo-header {
+    .label-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 8px;
+      gap: 8px;
     }
 
-    .demo-badge {
-      font-size: 9.5px;
-      font-weight: 700;
-      letter-spacing: 0.15em;
+    .link-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      font-family: var(--body);
+      font-size: 11px;
+      font-weight: 600;
       color: var(--accent);
+      cursor: pointer;
+      transition: opacity 0.2s;
     }
 
-    .btn-autofill {
-      background: rgba(255, 77, 28, 0.15);
-      border: 1px solid rgba(255, 77, 28, 0.3);
-      color: #fff;
-      padding: 3px 8px;
-      border-radius: 4px;
-      font-size: 10px;
+    .link-btn:hover:not(:disabled) {
+      text-decoration: underline;
+    }
+
+    .link-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 11px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      color: rgba(255, 255, 255, 0.78);
+      font-family: var(--body);
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.2s;
+      transition: background 0.2s, border-color 0.2s;
     }
 
-    .btn-autofill:hover {
-      background: var(--accent);
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.22);
     }
 
-    .demo-credentials {
-      font-family: var(--font-mono, monospace);
-      font-size: 11.5px;
-      color: rgba(255, 255, 255, 0.7);
+    .secondary-actions {
       display: flex;
-      flex-direction: column;
-      gap: 3px;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 4px;
     }
 
-    .demo-credentials b {
-      color: #fff;
+    .otp-input {
+      font-family: var(--font-mono, monospace) !important;
+      letter-spacing: 0.35em;
+      font-weight: 700;
+    }
+
+    .text-white {
+      color: #ffffff;
     }
 
     .card-footer {
@@ -527,14 +708,28 @@ export class LoginComponent implements OnInit {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
 
+  mode = signal<'login' | 'forgot' | 'reset'>('login');
   isLoading = signal(false);
   errorMessage = signal<string | null>(null);
+  successMessage = signal<string | null>(null);
   sessionExpired = signal(false);
   showPassword = signal(false);
+  showResetPassword = signal(false);
+  resetEmail = signal('');
 
   loginForm: FormGroup = this.fb.group({
-    email: ['admin@2nomads.design', [Validators.required, Validators.email]],
-    password: ['AdminPassword123!', [Validators.required, Validators.minLength(6)]],
+    email: ['', [Validators.required, Validators.email]],
+    password: ['', [Validators.required, Validators.minLength(6)]],
+  });
+
+  forgotForm: FormGroup = this.fb.group({
+    email: ['', [Validators.required, Validators.email]],
+  });
+
+  resetForm: FormGroup = this.fb.group({
+    otp: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]],
+    newPassword: ['', [Validators.required, Validators.minLength(8)]],
+    confirmPassword: ['', [Validators.required]],
   });
 
   private returnUrl = '/admin/dashboard';
@@ -554,16 +749,36 @@ export class LoginComponent implements OnInit {
     this.showPassword.update((val) => !val);
   }
 
-  fillDemoCredentials(): void {
-    this.loginForm.patchValue({
-      email: 'admin@2nomads.design',
-      password: 'AdminPassword123!',
-    });
+  toggleShowResetPassword(): void {
+    this.showResetPassword.update((val) => !val);
   }
 
-  isFieldInvalid(name: string): boolean {
-    const control = this.loginForm.get(name);
+  switchToForgot(): void {
+    const typedEmail = (this.loginForm.get('email')?.value || '').trim();
+    if (typedEmail) {
+      this.forgotForm.patchValue({ email: typedEmail });
+    }
+    this.errorMessage.set(null);
+    this.successMessage.set(null);
+    this.mode.set('forgot');
+  }
+
+  backToLogin(): void {
+    this.errorMessage.set(null);
+    this.successMessage.set(null);
+    this.mode.set('login');
+  }
+
+  isControlInvalid(form: FormGroup, name: string): boolean {
+    const control = form.get(name);
     return !!(control && control.invalid && (control.dirty || control.touched));
+  }
+
+  isConfirmPasswordMismatch(): boolean {
+    const confirm = this.resetForm.get('confirmPassword');
+    const newPassword = this.resetForm.get('newPassword')?.value;
+    if (!confirm || !(confirm.dirty || confirm.touched)) return false;
+    return confirm.value !== newPassword;
   }
 
   onSubmit(): void {
@@ -574,6 +789,7 @@ export class LoginComponent implements OnInit {
 
     this.isLoading.set(true);
     this.errorMessage.set(null);
+    this.successMessage.set(null);
 
     this.authService.login(this.loginForm.value).subscribe({
       next: (res) => {
@@ -586,6 +802,86 @@ export class LoginComponent implements OnInit {
         this.isLoading.set(false);
         const serverMsg = err.error?.message || 'Invalid email or password.';
         this.errorMessage.set(serverMsg);
+      },
+    });
+  }
+
+  onRequestOtp(): void {
+    if (this.forgotForm.invalid) {
+      this.forgotForm.markAllAsTouched();
+      return;
+    }
+
+    const email = this.forgotForm.value.email.trim();
+    this.isLoading.set(true);
+    this.errorMessage.set(null);
+    this.successMessage.set(null);
+
+    this.authService.forgotPassword(email).subscribe({
+      next: (res) => {
+        this.isLoading.set(false);
+        this.resetEmail.set(email);
+        this.resetForm.reset();
+        this.successMessage.set(
+          res.message || 'If the email is registered, a 6-digit OTP has been dispatched.'
+        );
+        this.mode.set('reset');
+      },
+      error: (err) => {
+        this.isLoading.set(false);
+        this.errorMessage.set(err.error?.message || 'Could not send OTP. Please try again.');
+      },
+    });
+  }
+
+  onResendOtp(): void {
+    const email = this.resetEmail();
+    if (!email) return;
+
+    this.isLoading.set(true);
+    this.errorMessage.set(null);
+
+    this.authService.forgotPassword(email).subscribe({
+      next: (res) => {
+        this.isLoading.set(false);
+        this.successMessage.set(res.message || 'A fresh 6-digit OTP has been sent to your email.');
+      },
+      error: (err) => {
+        this.isLoading.set(false);
+        this.errorMessage.set(err.error?.message || 'Could not resend OTP.');
+      },
+    });
+  }
+
+  onResetPassword(): void {
+    if (this.resetForm.invalid || this.resetForm.value.newPassword !== this.resetForm.value.confirmPassword) {
+      this.resetForm.markAllAsTouched();
+      if (this.resetForm.value.newPassword !== this.resetForm.value.confirmPassword) {
+        this.errorMessage.set('New password and confirmation password must match.');
+      }
+      return;
+    }
+
+    const email = this.resetEmail();
+    const { otp, newPassword } = this.resetForm.value;
+
+    this.isLoading.set(true);
+    this.errorMessage.set(null);
+    this.successMessage.set(null);
+
+    this.authService.resetPassword({ email, otp: otp.trim(), newPassword }).subscribe({
+      next: (res) => {
+        this.isLoading.set(false);
+        this.loginForm.patchValue({ email, password: '' });
+        this.resetForm.reset();
+        this.mode.set('login');
+        this.successMessage.set(
+          res.message || 'Password reset successfully. Please sign in with your new password.'
+        );
+      },
+      error: (err) => {
+        this.isLoading.set(false);
+        this.errorMessage.set(err.error?.message || 'Invalid or expired OTP.');
       },
     });
   }
