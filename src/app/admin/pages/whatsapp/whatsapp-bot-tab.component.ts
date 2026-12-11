@@ -20,21 +20,15 @@ interface SimMessage {
   styleUrls: ['./whatsapp-studio.css'],
   template: `
     <div class="wa-grid-12">
-      <!-- LEFT: AI CHATBOT CONFIG -->
+      <!-- LEFT: AUTOMATION SETTINGS -->
       <div class="wa-col-7 wa-panel">
         <div class="wa-panel-header">
           <div>
-            <h2 class="wa-panel-title">AI WhatsApp Chatbot &amp; Automation</h2>
+            <h2 class="wa-panel-title">WhatsApp Auto-Reply &amp; Knowledge Base</h2>
             <p class="wa-panel-sub">
-              Automatically replies to incoming customer WhatsApp messages via Gemini, OpenAI, or Smart FAQ Rules.
+              Respond automatically to incoming WhatsApp messages using your studio knowledge and instant FAQs.
             </p>
           </div>
-          <label class="wa-subbox wa-flex-row" style="margin: 0; padding: 8px 14px; cursor: pointer;">
-            <input type="checkbox" [(ngModel)]="isEnabled" style="accent-color: #25d366; width: 15px; height: 15px;" />
-            <span style="font-size: 12px; font-weight: 700;" [style.color]="isEnabled ? '#25d366' : 'rgba(255,255,255,0.6)'">
-              {{ isEnabled ? 'Auto-Reply Enabled' : 'Auto-Reply Off' }}
-            </span>
-          </label>
         </div>
 
         @if (saveMessage()) {
@@ -43,122 +37,171 @@ interface SimMessage {
           </div>
         }
 
-        <div class="wa-alert wa-alert-warn">
-          <strong>Important for live WhatsApp replies ("Hi"):</strong>
-          Meta does <strong>not</strong> send incoming customer messages to webhooks while App <code>2Nomadstudio</code> is <strong>Unpublished</strong>, and webhooks point to <code>https://2nomadstudio.com/api/v1/webhooks/whatsapp</code> (not <code>localhost:5050</code>). Use the simulator on the right to verify bot replies locally, then publish the Meta App and deploy this backend to go live 24/7.
+        <!-- MASTER TOGGLE -->
+        <div
+          class="wa-switch-card"
+          [class.is-on]="isEnabled"
+          style="margin-bottom: 16px;"
+          (click)="isEnabled = !isEnabled">
+          <div>
+            <div style="font-size: 13.5px; font-weight: 700; color: #ffffff;">
+              24/7 Automated Replies
+            </div>
+            <div style="font-size: 12px; color: rgba(255,255,255,0.55); margin-top: 2px;">
+              {{ isEnabled ? 'Active — replies automatically when customers message you' : 'Paused — incoming chats wait for manual reply' }}
+            </div>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            [attr.aria-checked]="isEnabled"
+            class="wa-switch"
+            [class.is-on]="isEnabled"
+            (click)="$event.stopPropagation(); isEnabled = !isEnabled">
+            <span class="wa-switch-thumb"></span>
+          </button>
         </div>
 
-        <div class="wa-field-row-3">
-          <div>
-            <label class="wa-label">AI Provider</label>
-            <select [(ngModel)]="provider" (ngModelChange)="onProviderChange()" class="wa-select">
-              <option value="gemini">Google Gemini (Recommended)</option>
-              <option value="openai">OpenAI ChatGPT</option>
-              <option value="rule_based">Rule-Based FAQ Only (No Key)</option>
-            </select>
-          </div>
-          <div>
-            <label class="wa-label">Model Name</label>
-            <input
-              type="text"
-              [(ngModel)]="modelName"
-              [disabled]="provider === 'rule_based'"
-              placeholder="gemini-2.5-flash"
-              class="wa-input wa-mono" />
-          </div>
-          <div>
-            <label class="wa-label">API Key {{ hasApiKey() ? '(' + apiKeyMasked() + ')' : '(Not set)' }}</label>
-            <input
-              type="password"
-              [(ngModel)]="newApiKey"
-              [disabled]="provider === 'rule_based'"
-              placeholder="Paste new key to update..."
-              class="wa-input wa-mono" />
-          </div>
-        </div>
-
+        <!-- RESPONSE MODE -->
         <div class="wa-field">
-          <div class="wa-flex-between" style="margin-bottom: 6px;">
-            <label class="wa-label" style="margin: 0;">System Prompt &amp; Studio Knowledge</label>
-            <label class="wa-flex-row" style="font-size: 11.5px; color: rgba(255,255,255,0.75); cursor: pointer;">
-              <input type="checkbox" [(ngModel)]="includeCourseCatalog" style="accent-color: #25d366;" />
-              <span>Auto-inject live DB Courses &amp; Fees</span>
-            </label>
+          <label class="wa-label">Response Mode</label>
+          <div class="wa-choice-grid-2">
+            <button
+              type="button"
+              (click)="replyStrategy = 'ai'"
+              class="wa-choice-btn is-center"
+              [class.is-green]="replyStrategy === 'ai'">
+              AI Assistant + FAQ
+              <span class="wa-choice-hint">Conversational AI with FAQ backup</span>
+            </button>
+            <button
+              type="button"
+              (click)="replyStrategy = 'rules'"
+              class="wa-choice-btn is-center"
+              [class.is-orange]="replyStrategy === 'rules'">
+              FAQ Rules Only
+              <span class="wa-choice-hint">Instant keyword matching</span>
+            </button>
           </div>
-          <textarea rows="6" [(ngModel)]="systemPrompt" class="wa-textarea"></textarea>
         </div>
 
+        <!-- KNOWLEDGE BASE -->
+        <div class="wa-field">
+          <label class="wa-label">Studio Knowledge &amp; Brand Voice</label>
+          <textarea
+            rows="6"
+            [(ngModel)]="systemPrompt"
+            placeholder="Describe your studio, courses, timings, address, and tone..."
+            class="wa-textarea"></textarea>
+        </div>
+
+        <div
+          class="wa-switch-card"
+          [class.is-on]="includeCourseCatalog"
+          style="margin-bottom: 16px;"
+          (click)="includeCourseCatalog = !includeCourseCatalog">
+          <div>
+            <div style="font-size: 13px; font-weight: 700; color: #ffffff;">
+              Sync Live Courses &amp; Tuition Fees
+            </div>
+            <div style="font-size: 11.5px; color: rgba(255,255,255,0.52); margin-top: 2px;">
+              Automatically shares your latest published courses, durations, and fees in replies.
+            </div>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            [attr.aria-checked]="includeCourseCatalog"
+            class="wa-switch"
+            [class.is-on]="includeCourseCatalog"
+            (click)="$event.stopPropagation(); includeCourseCatalog = !includeCourseCatalog">
+            <span class="wa-switch-thumb"></span>
+          </button>
+        </div>
+
+        <!-- HANDOFF & FALLBACK -->
         <div class="wa-field-row">
           <div>
-            <label class="wa-label">Human Handoff Keywords (comma-separated)</label>
+            <label class="wa-label">Human Handoff Trigger Words</label>
             <input
               type="text"
               [(ngModel)]="handoffKeywordsText"
-              placeholder="human, agent, call me, talk to mentor"
+              placeholder="human, agent, call me, mentor"
               class="wa-input" />
           </div>
           <div>
-            <label class="wa-label">Context Memory Turns</label>
-            <input type="number" min="1" max="30" [(ngModel)]="maxContextMessages" class="wa-input" />
+            <label class="wa-label">Default Fallback Reply</label>
+            <input
+              type="text"
+              [(ngModel)]="fallbackMessage"
+              placeholder="Thanks for reaching out! A studio advisor will reply shortly."
+              class="wa-input" />
           </div>
         </div>
 
-        <div class="wa-field">
-          <label class="wa-label">Fallback Message</label>
-          <textarea rows="2" [(ngModel)]="fallbackMessage" class="wa-textarea"></textarea>
-        </div>
-
+        <!-- INSTANT FAQ RULES -->
         <div style="border-top: 1px solid rgba(255,255,255,0.08); padding-top: 16px; margin-bottom: 16px;">
-          <div class="wa-flex-between" style="margin-bottom: 10px;">
+          <div class="wa-flex-between" style="margin-bottom: 12px;">
             <div>
-              <div class="wa-label" style="margin: 0; color: rgba(255,255,255,0.8);">Instant Keyword FAQ Rules</div>
-              <div style="font-size: 11px; color: rgba(255,255,255,0.45); margin-top: 2px;">
-                Used when provider is Rule-Based or if external AI is unavailable.
+              <div style="font-size: 13.5px; font-weight: 700; color: #ffffff;">Instant FAQ Replies</div>
+              <div style="font-size: 11.5px; color: rgba(255,255,255,0.5); margin-top: 2px;">
+                Fast pre-written answers triggered by customer keywords.
               </div>
             </div>
-            <button type="button" (click)="addQuickRule()" class="wa-btn-secondary" style="color: #25d366;">+ Add Rule</button>
+            <button type="button" (click)="addQuickRule()" class="wa-btn-secondary" style="color: #6ee7b7;">
+              + Add FAQ
+            </button>
           </div>
 
-          <div class="wa-scroll-list">
+          <div class="wa-scroll-list" style="max-height: 300px;">
             @for (rule of quickReplies; track $index) {
               <div class="wa-subbox wa-stack-sm" style="margin: 0;">
                 <div class="wa-flex-row">
-                  <input type="text" [(ngModel)]="rule.label" placeholder="Rule label (e.g. Course Fees)" class="wa-input" />
+                  <input
+                    type="text"
+                    [(ngModel)]="rule.label"
+                    placeholder="Topic name (e.g. Studio Location)"
+                    class="wa-input" />
                   <button type="button" (click)="removeQuickRule($index)" class="wa-btn-danger">Remove</button>
                 </div>
                 <input
                   type="text"
                   [ngModel]="rule.keywords.join(', ')"
                   (ngModelChange)="updateRuleKeywords($index, $event)"
-                  placeholder="Keywords: course, fees, syllabus"
-                  class="wa-input wa-mono" />
-                <textarea rows="2" [(ngModel)]="rule.reply" placeholder="Auto-reply message..." class="wa-textarea"></textarea>
+                  placeholder="Trigger keywords: location, address, pune"
+                  class="wa-input" />
+                <textarea
+                  rows="2"
+                  [(ngModel)]="rule.reply"
+                  placeholder="Write automatic reply message..."
+                  class="wa-textarea"></textarea>
+              </div>
+            } @empty {
+              <div style="padding: 20px; text-align: center; font-size: 12px; color: rgba(255,255,255,0.45);">
+                No instant FAQ rules added yet. Click "+ Add FAQ" above to create one.
               </div>
             }
           </div>
         </div>
 
         <div class="wa-flex-end" style="padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.08);">
-          @if (hasApiKey()) {
-            <button type="button" (click)="clearStoredApiKey()" class="wa-btn-danger">Clear Stored API Key</button>
-          }
           <button type="button" [disabled]="isSaving()" (click)="saveConfig()" class="wa-btn-primary">
-            {{ isSaving() ? 'Saving...' : 'Save AI Chatbot Settings' }}
+            {{ isSaving() ? 'Saving...' : 'Save Automation Settings' }}
           </button>
         </div>
       </div>
 
-      <!-- RIGHT: LIVE AI SIMULATOR PLAYGROUND -->
+      <!-- RIGHT: LIVE ASSISTANT PREVIEW CHAT -->
       <div class="wa-col-5 wa-inbox-pane" style="height: 700px;">
         <div class="wa-inbox-top wa-flex-between">
           <div>
-            <h3 class="wa-panel-title" style="font-size: 14.5px;">AI Bot Live Simulator</h3>
-            <p class="wa-panel-sub">Test replies using your current prompt &amp; live Course catalog.</p>
+            <h3 class="wa-panel-title" style="font-size: 14.5px;">Test Auto-Reply</h3>
+            <p class="wa-panel-sub">Try sample customer questions against your live rules.</p>
           </div>
-          <button type="button" (click)="simMessages.set([])" class="wa-btn-secondary">Clear Chat</button>
+          <button type="button" (click)="simMessages.set([])" class="wa-btn-secondary">Clear</button>
         </div>
 
-        <div style="padding: 10px 14px; border-bottom: 1px solid rgba(255,255,255,0.06); background: #0e1017;">
+        <div style="padding: 10px 14px; border-bottom: 1px solid rgba(255,255,255,0.06); background: #0f1219;">
           <div class="wa-chip-row" style="margin: 0;">
             @for (sample of samplePrompts; track sample) {
               <button type="button" (click)="sendSimulatedMessage(sample)" class="wa-chip-btn">{{ sample }}</button>
@@ -173,16 +216,16 @@ interface SimMessage {
               [style.align-items]="msg.direction === 'inbound' ? 'flex-end' : 'flex-start'">
               <div [class.wa-bubble-out]="msg.direction === 'inbound'" [class.wa-bubble-in]="msg.direction === 'outbound'">
                 @if (msg.source) {
-                  <div class="wa-mono" style="font-size: 9.5px; color: #38bdf8; text-transform: uppercase; margin-bottom: 4px;">
-                    Source: {{ msg.source }}
+                  <div style="font-size: 10px; font-weight: 700; color: #7dd3fc; margin-bottom: 4px;">
+                    {{ formatSourceLabel(msg.source) }}
                   </div>
                 }
                 {{ msg.body }}
               </div>
             </div>
           } @empty {
-            <div style="margin: auto; text-align: center; font-size: 12px; color: rgba(255,255,255,0.45); padding: 24px;">
-              Click a sample prompt above or type a customer message below to test your AI Chatbot immediately.
+            <div style="margin: auto; text-align: center; font-size: 12.5px; color: rgba(255,255,255,0.45); padding: 24px; max-width: 300px; line-height: 1.55;">
+              Tap a quick question above or type a message below to preview how your assistant replies.
             </div>
           }
         </div>
@@ -192,13 +235,13 @@ interface SimMessage {
             type="text"
             [(ngModel)]="simInput"
             (keyup.enter)="sendSimulatedMessage()"
-            placeholder="Simulate incoming WhatsApp message..."
+            placeholder="Ask a question as a customer..."
             class="wa-input" />
           <button
             type="button"
             [disabled]="isTesting() || !simInput.trim()"
             (click)="sendSimulatedMessage()"
-            class="wa-btn-orange">
+            class="wa-btn-primary">
             {{ isTesting() ? '...' : 'Test' }}
           </button>
         </div>
@@ -210,15 +253,14 @@ export class WhatsAppBotTabComponent implements OnInit {
   private adminApi = inject(AdminApiService);
 
   isEnabled = false;
-  provider: 'gemini' | 'openai' | 'rule_based' = 'rule_based';
-  modelName = 'gemini-2.5-flash';
-  newApiKey = '';
-  hasApiKey = signal(false);
-  apiKeyMasked = signal<string | null>(null);
+  replyStrategy: 'ai' | 'rules' = 'rules';
+  private activeAiProvider: 'gemini' | 'openai' = 'gemini';
+  private storedModelName = 'gemini-2.5-flash';
+  private storedMaxContext = 8;
+
   systemPrompt = '';
   includeCourseCatalog = true;
   fallbackMessage = '';
-  maxContextMessages = 8;
   handoffKeywordsText = 'human, agent, call me, talk to mentor';
   quickReplies: WaQuickReplyRule[] = [];
 
@@ -231,10 +273,10 @@ export class WhatsAppBotTabComponent implements OnInit {
   simMessages = signal<SimMessage[]>([]);
   samplePrompts = [
     'Hi',
-    'What courses and fees do you offer?',
-    'Where is 2NOMADS Studio located?',
-    'Need clay modeling quote for an EV scooter',
-    'I want to talk to a human mentor',
+    'Courses & fees?',
+    'Studio address',
+    'Clay modeling for EV',
+    'Talk to a mentor',
   ];
 
   ngOnInit(): void {
@@ -244,23 +286,22 @@ export class WhatsAppBotTabComponent implements OnInit {
   loadConfig(): void {
     this.adminApi.getWhatsAppBotConfig().subscribe({
       next: (res) => {
-        const cfg = res.data;
-        if (!cfg) return;
-        this.applyConfig(cfg);
+        if (res.data) this.applyConfig(res.data);
       },
     });
   }
 
   private applyConfig(cfg: WhatsAppBotConfigRecord): void {
     this.isEnabled = cfg.isEnabled;
-    this.provider = cfg.provider;
-    this.modelName = cfg.modelName;
-    this.hasApiKey.set(cfg.hasApiKey);
-    this.apiKeyMasked.set(cfg.apiKeyMasked);
+    this.replyStrategy = cfg.provider === 'rule_based' ? 'rules' : 'ai';
+    if (cfg.provider === 'gemini' || cfg.provider === 'openai') {
+      this.activeAiProvider = cfg.provider;
+    }
+    this.storedModelName = cfg.modelName || 'gemini-2.5-flash';
+    this.storedMaxContext = cfg.maxContextMessages || 8;
     this.systemPrompt = cfg.systemPrompt;
     this.includeCourseCatalog = cfg.includeCourseCatalog;
     this.fallbackMessage = cfg.fallbackMessage;
-    this.maxContextMessages = cfg.maxContextMessages;
     this.handoffKeywordsText = (cfg.handoffKeywords || []).join(', ');
     this.quickReplies = (cfg.quickReplies || []).map((r) => ({
       label: r.label,
@@ -269,18 +310,10 @@ export class WhatsAppBotTabComponent implements OnInit {
     }));
   }
 
-  onProviderChange(): void {
-    if (this.provider === 'gemini' && (!this.modelName || this.modelName.startsWith('gpt-'))) {
-      this.modelName = 'gemini-2.5-flash';
-    } else if (this.provider === 'openai' && (!this.modelName || this.modelName.startsWith('gemini'))) {
-      this.modelName = 'gpt-4o-mini';
-    }
-  }
-
   addQuickRule(): void {
     this.quickReplies = [
       ...this.quickReplies,
-      { label: 'New FAQ Rule', keywords: ['keyword'], reply: '' },
+      { label: 'New FAQ', keywords: ['keyword'], reply: '' },
     ];
   }
 
@@ -295,17 +328,23 @@ export class WhatsAppBotTabComponent implements OnInit {
       .filter(Boolean);
   }
 
-  private buildPayload(clearKey = false) {
+  formatSourceLabel(src: string): string {
+    if (src === 'gemini' || src === 'openai') return '✦ AI Assistant';
+    if (src === 'rule_based') return 'Instant FAQ Match';
+    if (src === 'handoff') return 'Human Mentor Transfer';
+    if (src === 'fallback') return 'Default Reply';
+    return 'Reply';
+  }
+
+  private buildPayload() {
     return {
       isEnabled: this.isEnabled,
-      provider: this.provider,
-      apiKey: this.newApiKey.trim() || undefined,
-      clearApiKey: clearKey || undefined,
-      modelName: this.modelName.trim() || 'gemini-2.5-flash',
+      provider: this.replyStrategy === 'rules' ? ('rule_based' as const) : this.activeAiProvider,
+      modelName: this.storedModelName,
       systemPrompt: this.systemPrompt,
       includeCourseCatalog: this.includeCourseCatalog,
       fallbackMessage: this.fallbackMessage,
-      maxContextMessages: Number(this.maxContextMessages) || 8,
+      maxContextMessages: this.storedMaxContext,
       handoffKeywords: this.handoffKeywordsText
         .split(',')
         .map((k) => k.trim())
@@ -317,32 +356,17 @@ export class WhatsAppBotTabComponent implements OnInit {
   saveConfig(): void {
     this.saveMessage.set('');
     this.isSaving.set(true);
-    this.adminApi.updateWhatsAppBotConfig(this.buildPayload(false)).subscribe({
+    this.adminApi.updateWhatsAppBotConfig(this.buildPayload()).subscribe({
       next: (res) => {
         this.isSaving.set(false);
         this.saveError.set(false);
-        this.saveMessage.set(res.message || 'AI Chatbot settings saved.');
-        this.newApiKey = '';
+        this.saveMessage.set(res.message || 'Automation settings saved.');
         if (res.data) this.applyConfig(res.data);
       },
       error: (err) => {
         this.isSaving.set(false);
         this.saveError.set(true);
-        this.saveMessage.set(err?.error?.message || 'Failed to save bot configuration.');
-      },
-    });
-  }
-
-  clearStoredApiKey(): void {
-    this.isSaving.set(true);
-    this.adminApi.updateWhatsAppBotConfig(this.buildPayload(true)).subscribe({
-      next: (res) => {
-        this.isSaving.set(false);
-        this.newApiKey = '';
-        if (res.data) this.applyConfig(res.data);
-      },
-      error: () => {
-        this.isSaving.set(false);
+        this.saveMessage.set(err?.error?.message || 'Could not save settings.');
       },
     });
   }
@@ -364,18 +388,15 @@ export class WhatsAppBotTabComponent implements OnInit {
       .testWhatsAppBotReply({
         message: text,
         history: priorHistory,
-        configOverride: this.buildPayload(false),
+        configOverride: this.buildPayload(),
       })
       .subscribe({
         next: (res) => {
           this.isTesting.set(false);
           const reply = res.data?.reply || 'No response';
-          const source = res.data?.error
-            ? `${res.data.source} (AI error: ${res.data.error})`
-            : res.data?.source;
           this.simMessages.update((list) => [
             ...list,
-            { direction: 'outbound', body: reply, source },
+            { direction: 'outbound', body: reply, source: res.data?.source },
           ]);
         },
         error: (err) => {
@@ -384,8 +405,8 @@ export class WhatsAppBotTabComponent implements OnInit {
             ...list,
             {
               direction: 'outbound',
-              body: err?.error?.message || 'Simulation failed.',
-              source: 'error',
+              body: err?.error?.message || 'Test failed.',
+              source: 'fallback',
             },
           ]);
         },

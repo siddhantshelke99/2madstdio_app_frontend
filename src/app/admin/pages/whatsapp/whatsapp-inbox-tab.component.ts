@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, OnDestroy, PLATFORM_ID, inject, signal } from '@angular/core';
+import { Component, Input, OnInit, OnDestroy, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
@@ -7,6 +7,11 @@ import {
   WhatsAppMessageRecord,
   WhatsAppTemplateRecord,
 } from '../../services/admin-api.service';
+import {
+  countTemplateVariables,
+  formatTemplateTitle,
+  getContactInitials,
+} from './whatsapp-format.utils';
 
 @Component({
   selector: 'app-whatsapp-inbox-tab',
@@ -19,26 +24,35 @@ import {
       <div class="wa-inbox-pane">
         <div class="wa-inbox-top wa-stack-sm">
           <div class="wa-flex-between">
-            <h3 class="wa-panel-title" style="font-size: 14px;">WhatsApp Inbox</h3>
             <div class="wa-flex-row">
-              <span class="wa-badge wa-badge-green" style="font-size: 9px;">Live 5s</span>
-              <button type="button" (click)="loadConversations()" class="wa-btn-secondary">Refresh</button>
+              <h3 class="wa-panel-title" style="font-size: 14.5px;">Conversations</h3>
+              <span class="wa-badge wa-badge-green" style="font-size: 9.5px; padding: 2px 7px;">
+                <span class="wa-dot" style="width: 6px; height: 6px;"></span>
+                Live
+              </span>
             </div>
+            <button type="button" (click)="loadConversations()" class="wa-btn-secondary" title="Sync chats">
+              <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+              </svg>
+            </button>
           </div>
+
           <input
             type="text"
             [(ngModel)]="searchQuery"
             (ngModelChange)="loadConversations()"
-            placeholder="Search name, phone, or text..."
+            placeholder="Search by name, phone, or message..."
             class="wa-input" />
+
           <div class="wa-flex-row">
             <input
               type="text"
               [(ngModel)]="newChatPhone"
               (keyup.enter)="openNewChat()"
-              placeholder="Open phone e.g. 9359891317"
+              placeholder="New chat (+91 number)"
               class="wa-input wa-mono" />
-            <button type="button" (click)="openNewChat()" class="wa-btn-secondary">Open</button>
+            <button type="button" (click)="openNewChat()" class="wa-btn-secondary">+ Chat</button>
           </div>
         </div>
 
@@ -49,27 +63,40 @@ import {
               (click)="selectConversation(c.phoneNumber)"
               class="wa-thread-item"
               [class.is-selected]="activePhone() === c.phoneNumber">
-              <div class="wa-flex-between">
-                <span style="font-weight: 700; font-size: 12.5px; color: #ffffff;">{{ c.contactName }}</span>
-                <span class="wa-mono" style="font-size: 10px; color: rgba(255,255,255,0.45);">{{ c.lastTimestamp | date:'shortTime' }}</span>
-              </div>
-              <div class="wa-flex-row" style="margin-top: 4px; flex-wrap: wrap;">
-                <span class="wa-mono" style="font-size: 10.5px; color: #25d366;">+{{ c.phoneNumber }}</span>
-                @if (c.crmType) {
-                  <span class="wa-badge" style="background: rgba(255,77,28,0.15); color: #ff6838; border-color: rgba(255,77,28,0.3); font-size: 9px; padding: 1px 6px;">{{ c.crmType }}</span>
-                }
-                @if (c.isAiPaused) {
-                  <span class="wa-badge wa-badge-amber" style="font-size: 9px; padding: 1px 6px;">AI Paused</span>
-                }
-              </div>
-              <div style="font-size: 11.5px; color: rgba(255,255,255,0.55); margin-top: 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                @if (c.lastIsAi) { <span style="color: #38bdf8; font-weight: 700;">[AI] </span> }
-                {{ c.lastMessage }}
+              <div class="wa-avatar is-contact">{{ getInitials(c.contactName) }}</div>
+              <div style="flex: 1; min-width: 0;">
+                <div class="wa-flex-between" style="gap: 6px;">
+                  <span style="font-weight: 700; font-size: 13px; color: #ffffff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                    {{ c.contactName }}
+                  </span>
+                  <span style="font-size: 10.5px; color: rgba(255,255,255,0.45); flex-shrink: 0;">
+                    {{ c.lastTimestamp | date:'shortTime' }}
+                  </span>
+                </div>
+
+                <div class="wa-flex-row" style="margin-top: 3px; flex-wrap: wrap; gap: 5px;">
+                  <span class="wa-mono" style="font-size: 11px; color: rgba(255,255,255,0.55);">+{{ c.phoneNumber }}</span>
+                  @if (c.crmType) {
+                    <span class="wa-badge" style="background: rgba(255,77,28,0.14); color: #ff6838; border-color: rgba(255,77,28,0.28); font-size: 9.5px; padding: 1px 6px;">
+                      {{ c.crmType === 'student' ? 'Student' : 'Inquiry' }}
+                    </span>
+                  }
+                  @if (c.isAiPaused) {
+                    <span class="wa-badge wa-badge-amber" style="font-size: 9.5px; padding: 1px 6px;">Manual</span>
+                  }
+                </div>
+
+                <div style="font-size: 11.5px; color: rgba(255,255,255,0.52); margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                  @if (c.lastIsAi) {
+                    <span style="color: #38bdf8; font-weight: 700;">AI · </span>
+                  }
+                  {{ c.lastMessage }}
+                </div>
               </div>
             </button>
           } @empty {
-            <div style="padding: 32px 18px; text-align: center; font-size: 12px; color: rgba(255,255,255,0.45); font-style: italic;">
-              No WhatsApp messages yet. Inbound webhooks, campaign dispatches, and test messages appear here.
+            <div style="padding: 36px 20px; text-align: center; font-size: 12.5px; color: rgba(255,255,255,0.45);">
+              No customer conversations yet. Enter a phone number above to start a new chat.
             </div>
           }
         </div>
@@ -79,16 +106,21 @@ import {
       <div class="wa-inbox-pane">
         @if (activeThread(); as thread) {
           <div class="wa-inbox-top wa-flex-between" style="flex-wrap: wrap;">
-            <div>
-              <div class="wa-flex-row">
-                <h3 class="wa-panel-title" style="font-size: 14.5px;">{{ thread.contactName }}</h3>
-                @if (thread.crmType) {
-                  <span class="wa-badge" style="background: rgba(255,77,28,0.15); color: #ff6838; border-color: rgba(255,77,28,0.3);">
-                    {{ thread.crmDetail || thread.crmType }}
-                  </span>
-                }
+            <div class="wa-flex-row" style="gap: 11px;">
+              <div class="wa-avatar is-contact">{{ getInitials(thread.contactName) }}</div>
+              <div>
+                <div class="wa-flex-row" style="flex-wrap: wrap;">
+                  <h3 class="wa-panel-title" style="font-size: 14.5px;">{{ thread.contactName }}</h3>
+                  @if (thread.crmType) {
+                    <span class="wa-badge" style="background: rgba(255,77,28,0.14); color: #ff6838; border-color: rgba(255,77,28,0.28);">
+                      {{ thread.crmDetail || (thread.crmType === 'student' ? 'Student' : 'Studio Inquiry') }}
+                    </span>
+                  }
+                </div>
+                <div class="wa-mono" style="font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 2px;">
+                  +{{ thread.phoneNumber }}
+                </div>
               </div>
-              <div class="wa-mono" style="font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 2px;">+{{ thread.phoneNumber }}</div>
             </div>
 
             <div class="wa-flex-row">
@@ -96,11 +128,10 @@ import {
                 type="button"
                 (click)="toggleAiPause(thread.phoneNumber, !thread.isAiPaused)"
                 class="wa-btn-secondary"
-                [style.border-color]="thread.isAiPaused ? 'rgba(245,158,11,0.5)' : 'rgba(37,211,102,0.5)'"
+                [style.border-color]="thread.isAiPaused ? 'rgba(245,158,11,0.45)' : 'rgba(37,211,102,0.45)'"
                 [style.color]="thread.isAiPaused ? '#fcd34d' : '#6ee7b7'">
-                {{ thread.isAiPaused ? 'AI Paused (Human Mode) — Resume' : 'AI Auto-Reply Active — Pause' }}
+                {{ thread.isAiPaused ? 'Auto-Reply Paused · Resume' : 'Auto-Reply Active · Pause' }}
               </button>
-              <button type="button" (click)="selectConversation(thread.phoneNumber)" class="wa-btn-secondary">↻</button>
             </div>
           </div>
 
@@ -111,32 +142,59 @@ import {
                 [style.align-items]="m.direction === 'outbound' ? 'flex-end' : 'flex-start'">
                 <div [class.wa-bubble-out]="m.direction === 'outbound'" [class.wa-bubble-in]="m.direction === 'inbound'">
                   @if (m.isAiGenerated) {
-                    <div class="wa-mono" style="font-size: 9.5px; color: #7dd3fc; text-transform: uppercase; margin-bottom: 4px;">✦ AI Chatbot Reply</div>
+                    <div style="font-size: 10px; font-weight: 700; color: #7dd3fc; margin-bottom: 4px;">✦ Auto-Reply</div>
                   } @else if (m.messageType === 'template' && m.templateName) {
-                    <div class="wa-mono" style="font-size: 9.5px; color: #a7f3d0; text-transform: uppercase; margin-bottom: 4px;">Template: {{ m.templateName }}</div>
+                    <div style="font-size: 10px; font-weight: 700; color: #a7f3d0; margin-bottom: 4px;">
+                      Template · {{ formatTemplateTitle(m.templateName) }}
+                    </div>
                   }
                   {{ m.body }}
-                </div>
-                <div class="wa-mono" style="font-size: 10px; color: rgba(255,255,255,0.4); margin-top: 4px;">
-                  <span>{{ m.timestamp | date:'short' }}</span>
-                  @if (m.direction === 'outbound') {
-                    <span [style.color]="m.status === 'read' ? '#38bdf8' : (m.status === 'failed' ? '#f87171' : 'inherit')"> · {{ m.status }}</span>
-                  }
+                  <div style="display: flex; align-items: center; justify-content: flex-end; gap: 5px; font-size: 10px; color: rgba(255,255,255,0.55); margin-top: 5px;">
+                    <span>{{ m.timestamp | date:'shortTime' }}</span>
+                    @if (m.direction === 'outbound') {
+                      @if (m.status === 'failed') {
+                        <span style="color: #fca5a5; font-weight: 700;">! Not delivered</span>
+                      } @else if (m.status === 'read') {
+                        <span style="color: #38bdf8; font-weight: 800;">✓✓</span>
+                      } @else if (m.status === 'delivered') {
+                        <span>✓✓</span>
+                      } @else {
+                        <span>✓</span>
+                      }
+                    }
+                  </div>
                 </div>
                 @if (m.errorMessage) {
-                  <div style="font-size: 10.5px; color: #f87171; margin-top: 2px;">{{ m.errorMessage }}</div>
+                  <div style="font-size: 11px; color: #fca5a5; margin-top: 4px; max-width: 85%;">
+                    {{ formatFriendlyError(m.errorMessage) }}
+                  </div>
                 }
               </div>
             } @empty {
-              <div style="margin: auto; text-align: center; font-size: 12px; color: rgba(255,255,255,0.45);">
-                No messages in this thread yet. Send an approved Meta template below to start the conversation.
+              <div style="margin: auto; text-align: center; font-size: 12.5px; color: rgba(255,255,255,0.45); max-width: 320px;">
+                No messages with this contact yet. Send an approved template below to start the conversation.
               </div>
             }
           </div>
 
           <div class="wa-composer wa-stack-sm">
             @if (sendError()) {
-              <div class="wa-alert wa-alert-error" style="margin: 0;">{{ sendError() }}</div>
+              <div class="wa-alert wa-alert-error" style="margin: 0;">{{ formatFriendlyError(sendError()) }}</div>
+            }
+
+            @if (!hasRecentInbound() && replyMode === 'text') {
+              <div class="wa-alert wa-alert-warn wa-flex-between" style="margin: 0; padding: 8px 12px;">
+                <span style="font-size: 11.5px;">
+                  Contact hasn't replied in the last 24 hours. Use a <strong>Template</strong> to start or reopen this chat.
+                </span>
+                <button
+                  type="button"
+                  (click)="replyMode = 'template'"
+                  class="wa-chip-btn is-active"
+                  style="flex-shrink: 0;">
+                  Use Template
+                </button>
+              </div>
             }
 
             <div class="wa-flex-row">
@@ -144,17 +202,15 @@ import {
                 type="button"
                 (click)="replyMode = 'text'"
                 class="wa-chip-btn"
-                [style.background]="replyMode === 'text' ? '#25d366' : ''"
-                [style.color]="replyMode === 'text' ? '#05130a' : ''">
-                Text Reply (24h Window)
+                [class.is-active]="replyMode === 'text'">
+                Direct Message
               </button>
               <button
                 type="button"
                 (click)="replyMode = 'template'"
                 class="wa-chip-btn"
-                [style.background]="replyMode === 'template' ? '#25d366' : ''"
-                [style.color]="replyMode === 'template' ? '#05130a' : ''">
-                Template Reply
+                [class.is-active]="replyMode === 'template'">
+                Approved Template
               </button>
             </div>
 
@@ -164,14 +220,14 @@ import {
                   type="text"
                   [(ngModel)]="replyText"
                   (keyup.enter)="sendReply()"
-                  placeholder="Type a WhatsApp reply..."
+                  placeholder="Type a message..."
                   class="wa-input" />
                 <button
                   type="button"
                   [disabled]="isSending() || !replyText.trim()"
                   (click)="sendReply()"
                   class="wa-btn-primary">
-                  {{ isSending() ? '...' : 'Send' }}
+                  {{ isSending() ? 'Sending...' : 'Send' }}
                 </button>
               </div>
             } @else {
@@ -181,9 +237,11 @@ import {
                     [(ngModel)]="replyTemplateName"
                     (ngModelChange)="onReplyTemplateChange()"
                     class="wa-select">
-                    <option value="">-- Select Meta template --</option>
+                    <option value="">-- Select a template --</option>
                     @for (t of templates; track t.id) {
-                      <option [value]="t.name">{{ t.name }} ({{ t.status }})</option>
+                      <option [value]="t.name">
+                        {{ formatTemplateTitle(t.name) }} ({{ t.status === 'APPROVED' ? 'Approved' : 'In Review' }})
+                      </option>
                     }
                   </select>
                   <button
@@ -191,7 +249,7 @@ import {
                     [disabled]="isSending() || !replyTemplateName"
                     (click)="sendReply()"
                     class="wa-btn-primary">
-                    Send Template
+                    {{ isSending() ? 'Sending...' : 'Send Template' }}
                   </button>
                 </div>
                 @if (replyTemplateParams.length > 0) {
@@ -200,7 +258,7 @@ import {
                       <input
                         type="text"
                         [(ngModel)]="replyTemplateParams[$index]"
-                        [placeholder]="'Var {{' + ($index + 1) + '}}'"
+                        [placeholder]="'Field ' + ($index + 1)"
                         class="wa-input"
                         style="flex: 1; min-width: 120px;" />
                     }
@@ -211,9 +269,11 @@ import {
           </div>
         } @else {
           <div style="margin: auto; text-align: center; padding: 36px; color: rgba(255,255,255,0.45);">
-            <div style="font-size: 14px; font-weight: 700; color: rgba(255,255,255,0.75); margin-bottom: 6px;">Select a conversation</div>
-            <p style="font-size: 12px; max-width: 340px; margin: 0 auto;">
-              Choose any contact on the left (or enter a phone number above) to inspect messages, pause AI auto-reply, or send a message.
+            <div style="font-size: 15px; font-weight: 700; color: rgba(255,255,255,0.8); margin-bottom: 6px;">
+              Select a conversation
+            </div>
+            <p style="font-size: 12.5px; max-width: 340px; margin: 0 auto; line-height: 1.55;">
+              Choose any customer chat on the left or enter a mobile number to start messaging.
             </p>
           </div>
         }
@@ -238,6 +298,14 @@ export class WhatsAppInboxTabComponent implements OnInit, OnDestroy {
     isAiPaused: boolean;
     messages: WhatsAppMessageRecord[];
   } | null>(null);
+
+  hasRecentInbound = computed(() => {
+    const msgs = this.activeThread()?.messages || [];
+    const cutoff = Date.now() - 24 * 60 * 60 * 1000;
+    return msgs.some(
+      (m) => m.direction === 'inbound' && new Date(m.timestamp).getTime() >= cutoff
+    );
+  });
 
   searchQuery = '';
   newChatPhone = '';
@@ -270,6 +338,16 @@ export class WhatsAppInboxTabComponent implements OnInit, OnDestroy {
     if (this.pollTimer) clearInterval(this.pollTimer);
   }
 
+  readonly getInitials = getContactInitials;
+  readonly formatTemplateTitle = formatTemplateTitle;
+
+  formatFriendlyError(msg: string): string {
+    if (/re-engagement|131047|24\s*hour/i.test(msg)) {
+      return 'Outside 24-hour customer care window — send an Approved Template below to message this contact.';
+    }
+    return msg;
+  }
+
   loadConversations(): void {
     this.adminApi.getWhatsAppConversations(this.searchQuery || undefined).subscribe({
       next: (res) => {
@@ -294,7 +372,10 @@ export class WhatsAppInboxTabComponent implements OnInit, OnDestroy {
     this.sendError.set('');
     this.adminApi.getWhatsAppThread(phone).subscribe({
       next: (res) => {
-        if (res.data) this.activeThread.set(res.data);
+        if (res.data) {
+          this.activeThread.set(res.data);
+          this.replyMode = this.hasRecentInbound() ? 'text' : 'template';
+        }
       },
     });
   }
@@ -306,12 +387,7 @@ export class WhatsAppInboxTabComponent implements OnInit, OnDestroy {
       return;
     }
     this.replyTemplateLanguage = tpl.language || 'en';
-    const bodyText = tpl.components?.find((c) => c.type === 'BODY')?.text || '';
-    const matches = bodyText.match(/\{\{\d+\}\}/g) || [];
-    const maxIdx = matches.reduce((max, token) => {
-      const num = parseInt(token.replace(/\D/g, ''), 10);
-      return Number.isFinite(num) ? Math.max(max, num) : max;
-    }, 0);
+    const maxIdx = countTemplateVariables(tpl.components);
     const contact = this.activeThread()?.contactName || 'Designer';
     this.replyTemplateParams = Array.from({ length: maxIdx }, (_, i) =>
       i === 0 ? contact : '2NOMADS Program'

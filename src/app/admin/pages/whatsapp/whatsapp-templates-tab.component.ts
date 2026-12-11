@@ -1,7 +1,8 @@
-import { Component, EventEmitter, Input, Output, inject, signal } from '@angular/core';
+import { Component, EventEmitter, Input, Output, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AdminApiService, WhatsAppTemplateRecord } from '../../services/admin-api.service';
+import { formatTemplateStatusLabel, formatTemplateTitle } from './whatsapp-format.utils';
 
 @Component({
   selector: 'app-whatsapp-templates-tab',
@@ -10,23 +11,23 @@ import { AdminApiService, WhatsAppTemplateRecord } from '../../services/admin-ap
   styleUrls: ['./whatsapp-studio.css'],
   template: `
     <div class="wa-grid-12">
-      <!-- LEFT: CREATE & SUBMIT TEMPLATE TO META -->
+      <!-- LEFT: CREATE TEMPLATE -->
       <div class="wa-col-5 wa-panel">
         <div class="wa-panel-header">
           <div>
-            <h2 class="wa-panel-title">Submit New Meta Template</h2>
+            <h2 class="wa-panel-title">Create Message Template</h2>
             <p class="wa-panel-sub">
-              Approved templates are required by Meta for bulk campaigns and outreach outside the 24h window.
+              Pre-approved templates let you initiate new conversations and bulk campaigns anytime.
             </p>
           </div>
         </div>
 
         <div class="wa-field">
-          <span class="wa-label">Quick 2NOMADS Starter Presets</span>
+          <span class="wa-label">Starter Presets</span>
           <div class="wa-chip-row" style="margin-top: 4px;">
-            <button type="button" (click)="applyPreset('welcome')" class="wa-chip-btn">+ Course Welcome (Utility)</button>
-            <button type="button" (click)="applyPreset('studio')" class="wa-chip-btn">+ Studio Follow-Up (Utility)</button>
-            <button type="button" (click)="applyPreset('promo')" class="wa-chip-btn">+ Batch Announcement (Marketing)</button>
+            <button type="button" (click)="applyPreset('welcome')" class="wa-chip-btn">+ Course Welcome</button>
+            <button type="button" (click)="applyPreset('studio')" class="wa-chip-btn">+ Studio Follow-Up</button>
+            <button type="button" (click)="applyPreset('promo')" class="wa-chip-btn">+ Batch Announcement</button>
           </div>
         </div>
 
@@ -37,7 +38,7 @@ import { AdminApiService, WhatsAppTemplateRecord } from '../../services/admin-ap
         }
 
         <div class="wa-field">
-          <label class="wa-label">Template Name (lowercase &amp; underscores)</label>
+          <label class="wa-label">Template Name</label>
           <input type="text" [(ngModel)]="name" placeholder="e.g. nomads_course_welcome" class="wa-input wa-mono" />
         </div>
 
@@ -45,51 +46,53 @@ import { AdminApiService, WhatsAppTemplateRecord } from '../../services/admin-ap
           <div>
             <label class="wa-label">Category</label>
             <select [(ngModel)]="category" class="wa-select">
-              <option value="UTILITY">UTILITY</option>
-              <option value="MARKETING">MARKETING</option>
+              <option value="UTILITY">Utility (Updates &amp; Alerts)</option>
+              <option value="MARKETING">Marketing (Promotions)</option>
             </select>
           </div>
           <div>
             <label class="wa-label">Language</label>
-            <input type="text" [(ngModel)]="language" placeholder="en" class="wa-input wa-mono" />
+            <select [(ngModel)]="language" class="wa-select">
+              <option value="en">English (en)</option>
+              <option value="en_US">English US (en_US)</option>
+              <option value="hi">Hindi (hi)</option>
+            </select>
           </div>
         </div>
 
         <div class="wa-field">
-          <label class="wa-label">Header Text (Optional)</label>
+          <label class="wa-label">Header (Optional)</label>
           <input type="text" [(ngModel)]="headerText" placeholder="2NOMADS Studio & Academy" class="wa-input" />
         </div>
 
         <div class="wa-field">
           <label class="wa-label">
-            Body Text (Use <span ngNonBindable>{{1}}, {{2}}</span> in the middle — Meta blocks variables at the very start or end)
+            Message Body (use <span ngNonBindable>{{1}}, {{2}}</span> for dynamic values)
           </label>
           <textarea
             rows="4"
             [(ngModel)]="bodyText"
-            [placeholder]="'Hello {{1}}, thank you for contacting 2NOMADS...'"
+            [placeholder]="'Hello {{1}}, thank you for contacting 2NOMADS Studio...'"
             class="wa-textarea"></textarea>
         </div>
 
         <div class="wa-field">
-          <label class="wa-label">
-            Sample Variable Values (comma-separated, required if using <span ngNonBindable>{{1}}</span>...)
-          </label>
+          <label class="wa-label">Sample Values for Dynamic Fields (comma-separated)</label>
           <input type="text" [(ngModel)]="bodyExamplesText" placeholder="Aarav, Transportation Design" class="wa-input" />
         </div>
 
         <div class="wa-field">
-          <label class="wa-label">Footer Text (Optional)</label>
-          <input type="text" [(ngModel)]="footerText" placeholder="Bhosari MIDC, Pune" class="wa-input" />
+          <label class="wa-label">Footer Note (Optional)</label>
+          <input type="text" [(ngModel)]="footerText" placeholder="2NOMADS Studio · Pune" class="wa-input" />
         </div>
 
         <div class="wa-field-row">
           <div>
-            <label class="wa-label">CTA Button Text (Optional)</label>
+            <label class="wa-label">Button Label (Optional)</label>
             <input type="text" [(ngModel)]="buttonText" placeholder="Visit Website" class="wa-input" />
           </div>
           <div>
-            <label class="wa-label">Button URL (Optional)</label>
+            <label class="wa-label">Button Link (Optional)</label>
             <input type="url" [(ngModel)]="buttonUrl" placeholder="https://2nomadstudio.com" class="wa-input" />
           </div>
         </div>
@@ -99,55 +102,91 @@ import { AdminApiService, WhatsAppTemplateRecord } from '../../services/admin-ap
           [disabled]="isSubmitting()"
           (click)="submitTemplate()"
           class="wa-btn-primary wa-btn-full">
-          {{ isSubmitting() ? 'Submitting to Meta...' : 'Submit Template to Meta for Review' }}
+          {{ isSubmitting() ? 'Submitting...' : 'Submit for Approval' }}
         </button>
       </div>
 
-      <!-- RIGHT: SYNCED META TEMPLATES -->
+      <!-- RIGHT: SAVED TEMPLATES GALLERY -->
       <div class="wa-col-7 wa-panel">
         <div class="wa-panel-header">
           <div>
-            <h3 class="wa-panel-title">Meta Business Templates</h3>
-            <p class="wa-panel-sub">Synced live from WhatsApp Business Account.</p>
+            <h3 class="wa-panel-title">Message Templates</h3>
+            <p class="wa-panel-sub">Approved templates are ready to use in Inbox and Campaigns.</p>
           </div>
-          <button type="button" (click)="syncRequested.emit()" class="wa-btn-secondary">Sync from Meta</button>
+          <button type="button" (click)="syncRequested.emit()" class="wa-btn-secondary">Sync Status</button>
+        </div>
+
+        <div class="wa-chip-row" style="margin: 0 0 14px;">
+          @for (f of filters; track f.id) {
+            <button
+              type="button"
+              (click)="statusFilter.set(f.id)"
+              class="wa-chip-btn"
+              [class.is-active]="statusFilter() === f.id">
+              {{ f.label }}
+            </button>
+          }
         </div>
 
         <div class="wa-stack-sm" style="max-height: 620px; overflow-y: auto;">
-          @for (tpl of templates; track tpl.id) {
+          @for (tpl of filteredTemplates(); track tpl.id) {
             <div class="wa-subbox wa-stack-sm" style="margin: 0;">
               <div class="wa-flex-between" style="flex-wrap: wrap;">
-                <div class="wa-flex-row">
-                  <span class="wa-mono" style="font-size: 12.5px; font-weight: 700; color: #ffffff;">{{ tpl.name }}</span>
-                  <span class="wa-badge wa-badge-muted">{{ tpl.category }} · {{ tpl.language }}</span>
+                <div>
+                  <div style="font-size: 13.5px; font-weight: 700; color: #ffffff;">
+                    {{ formatTemplateTitle(tpl.name) }}
+                  </div>
+                  <div style="font-size: 11px; color: rgba(255,255,255,0.48); margin-top: 2px;">
+                    {{ tpl.category | titlecase }} · {{ tpl.language }}
+                  </div>
                 </div>
+
                 <div class="wa-flex-row">
                   <span
                     class="wa-badge"
                     [class.wa-badge-green]="tpl.status === 'APPROVED'"
                     [class.wa-badge-amber]="tpl.status === 'PENDING'"
                     [class.wa-badge-red]="tpl.status === 'REJECTED'">
-                    {{ tpl.status }}
+                    {{ formatStatusLabel(tpl.status) }}
                   </span>
-                  <button type="button" (click)="deleteTemplate(tpl.name)" class="wa-btn-danger">Delete</button>
+
+                  @if (confirmDeleteName() === tpl.name) {
+                    <button type="button" (click)="deleteTemplate(tpl.name)" class="wa-btn-danger">Confirm Delete</button>
+                    <button type="button" (click)="confirmDeleteName.set(null)" class="wa-btn-secondary">Cancel</button>
+                  } @else {
+                    <button type="button" (click)="confirmDeleteName.set(tpl.name)" class="wa-btn-danger">Delete</button>
+                  }
                 </div>
               </div>
 
-              @for (c of tpl.components; track $index) {
-                @if (c.text) {
-                  <div style="font-size: 12px; color: rgba(255,255,255,0.82); white-space: pre-wrap; background: #0a0b10; padding: 10px 12px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.06);">
-                    <span class="wa-mono" style="font-size: 9.5px; color: rgba(255,255,255,0.45); text-transform: uppercase; margin-right: 6px;">{{ c.type }}:</span>{{ c.text }}
-                  </div>
+              <!-- WHATSAPP BUBBLE PREVIEW -->
+              <div style="background: #0b141a; border: 1px solid rgba(255,255,255,0.07); border-radius: 10px; padding: 12px 14px;">
+                @for (c of tpl.components; track $index) {
+                  @if (c.type === 'HEADER' && c.text) {
+                    <div style="font-size: 12.5px; font-weight: 700; color: #ffffff; margin-bottom: 5px;">
+                      {{ c.text }}
+                    </div>
+                  } @else if (c.type === 'BODY' && c.text) {
+                    <div style="font-size: 12.5px; color: rgba(255,255,255,0.86); white-space: pre-wrap; line-height: 1.5;">
+                      {{ c.text }}
+                    </div>
+                  } @else if (c.type === 'FOOTER' && c.text) {
+                    <div style="font-size: 11px; color: rgba(255,255,255,0.45); margin-top: 6px;">
+                      {{ c.text }}
+                    </div>
+                  }
                 }
-              }
+              </div>
 
               @if (tpl.rejected_reason && tpl.rejected_reason !== 'NONE') {
-                <div style="font-size: 11.5px; color: #f87171;">Meta Rejection Reason: {{ tpl.rejected_reason }}</div>
+                <div style="font-size: 11.5px; color: #fca5a5;">
+                  Feedback: {{ tpl.rejected_reason }}
+                </div>
               }
             </div>
           } @empty {
-            <div style="padding: 48px 16px; text-align: center; font-size: 12px; color: rgba(255,255,255,0.45); font-style: italic;">
-              No templates found on Meta WABA yet. Use a starter preset on the left to submit your first template!
+            <div style="padding: 48px 16px; text-align: center; font-size: 12.5px; color: rgba(255,255,255,0.45);">
+              No templates match this filter yet.
             </div>
           }
         </div>
@@ -158,8 +197,32 @@ import { AdminApiService, WhatsAppTemplateRecord } from '../../services/admin-ap
 export class WhatsAppTemplatesTabComponent {
   private adminApi = inject(AdminApiService);
 
-  @Input() templates: WhatsAppTemplateRecord[] = [];
+  @Input() set templates(val: WhatsAppTemplateRecord[]) {
+    this.templatesSignal.set(val || []);
+  }
+  get templates(): WhatsAppTemplateRecord[] {
+    return this.templatesSignal();
+  }
+  private templatesSignal = signal<WhatsAppTemplateRecord[]>([]);
+
   @Output() syncRequested = new EventEmitter<void>();
+
+  filters: Array<{ id: 'ALL' | 'APPROVED' | 'PENDING' | 'REJECTED'; label: string }> = [
+    { id: 'ALL', label: 'All' },
+    { id: 'APPROVED', label: 'Approved' },
+    { id: 'PENDING', label: 'In Review' },
+    { id: 'REJECTED', label: 'Rejected' },
+  ];
+
+  statusFilter = signal<'ALL' | 'APPROVED' | 'PENDING' | 'REJECTED'>('ALL');
+  confirmDeleteName = signal<string | null>(null);
+
+  filteredTemplates = computed(() => {
+    const f = this.statusFilter();
+    const list = this.templatesSignal();
+    if (f === 'ALL') return list;
+    return list.filter((t) => t.status === f);
+  });
 
   name = '';
   category: 'UTILITY' | 'MARKETING' = 'UTILITY';
@@ -174,6 +237,9 @@ export class WhatsAppTemplatesTabComponent {
   isSubmitting = signal(false);
   statusMsg = signal('');
   statusErr = signal(false);
+
+  readonly formatTemplateTitle = formatTemplateTitle;
+  readonly formatStatusLabel = formatTemplateStatusLabel;
 
   applyPreset(kind: 'welcome' | 'studio' | 'promo'): void {
     if (kind === 'welcome') {
@@ -216,7 +282,7 @@ export class WhatsAppTemplatesTabComponent {
     this.statusMsg.set('');
     if (!this.name.trim() || !this.bodyText.trim()) {
       this.statusErr.set(true);
-      this.statusMsg.set('Template name and body text are required.');
+      this.statusMsg.set('Template name and message body are required.');
       return;
     }
 
@@ -242,22 +308,23 @@ export class WhatsAppTemplatesTabComponent {
         next: (res) => {
           this.isSubmitting.set(false);
           this.statusErr.set(false);
-          this.statusMsg.set(res.message || 'Template submitted to Meta for review.');
+          this.statusMsg.set(res.message || 'Template submitted for review.');
           this.syncRequested.emit();
         },
         error: (err) => {
           this.isSubmitting.set(false);
           this.statusErr.set(true);
-          this.statusMsg.set(err?.error?.message || 'Meta rejected template submission.');
+          this.statusMsg.set(err?.error?.message || 'Template submission failed.');
         },
       });
   }
 
   deleteTemplate(name: string): void {
+    this.confirmDeleteName.set(null);
     this.adminApi.deleteWhatsAppTemplate(name).subscribe({
       next: () => {
         this.statusErr.set(false);
-        this.statusMsg.set(`Template "${name}" deleted.`);
+        this.statusMsg.set(`Template "${this.formatTemplateTitle(name)}" deleted.`);
         this.syncRequested.emit();
       },
       error: (err) => {

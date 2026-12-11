@@ -10,8 +10,13 @@ import { WhatsAppCampaignsTabComponent } from './whatsapp-campaigns-tab.componen
 import { WhatsAppInboxTabComponent } from './whatsapp-inbox-tab.component';
 import { WhatsAppBotTabComponent } from './whatsapp-bot-tab.component';
 import { WhatsAppTemplatesTabComponent } from './whatsapp-templates-tab.component';
+import {
+  countTemplateVariables,
+  formatTemplateStatusLabel,
+  formatTemplateTitle,
+} from './whatsapp-format.utils';
 
-type HubTab = 'overview' | 'campaigns' | 'inbox' | 'bot' | 'templates';
+type HubTab = 'overview' | 'inbox' | 'campaigns' | 'bot' | 'templates';
 
 @Component({
   selector: 'app-whatsapp-hub',
@@ -29,12 +34,19 @@ type HubTab = 'overview' | 'campaigns' | 'inbox' | 'bot' | 'templates';
     <div class="wa-page">
       <!-- TOP HEADER -->
       <div class="wa-header">
-        <div>
-          <span class="wa-kicker">Meta WhatsApp Cloud API</span>
-          <h1 class="wa-title">WhatsApp Studio &amp; Automation Hub</h1>
-          <p class="wa-subtitle">
-            Bulk campaigns, 2-way customer inbox, AI auto-reply chatbot, and Meta message templates for 2Nomad Studio.
-          </p>
+        <div class="wa-title-wrap">
+          <div class="wa-brand-icon" aria-hidden="true">
+            <svg width="22" height="22" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/>
+            </svg>
+          </div>
+          <div>
+            <span class="wa-kicker">Customer Messaging</span>
+            <h1 class="wa-title">WhatsApp Studio</h1>
+            <p class="wa-subtitle">
+              Manage customer conversations, broadcast campaigns, message templates, and automated replies.
+            </p>
+          </div>
         </div>
 
         <div class="wa-header-actions">
@@ -45,53 +57,86 @@ type HubTab = 'overview' | 'campaigns' | 'inbox' | 'bot' | 'templates';
               [class.is-warn]="!st.meta.connected">
               <span class="wa-dot" [class.is-warn]="!st.meta.connected"></span>
               <span>
-                {{ st.meta.mockMode ? 'MOCK MODE' : (st.meta.phone?.['status'] || 'CHECKING') }}
-                · {{ st.meta.phone?.['display_phone_number'] || '+91 73859 33321' }}
+                {{ channelStatusLabel(st) }} · {{ st.meta.phone?.['display_phone_number'] || '+91 73859 33321' }}
               </span>
             </span>
           }
           <button type="button" (click)="loadAll()" class="wa-btn-secondary">
-            {{ isLoading() ? 'Syncing...' : 'Refresh Hub' }}
+            <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+            </svg>
+            <span>{{ isLoading() ? 'Syncing...' : 'Refresh' }}</span>
           </button>
         </div>
       </div>
 
-      <!-- KPI STRIP -->
+      <!-- KPI SUMMARY -->
       @if (status(); as st) {
         <div class="wa-kpi-grid">
           <div class="wa-kpi-card">
-            <div class="wa-kpi-label">Active Threads</div>
+            <div class="wa-kpi-top">
+              <span class="wa-kpi-label">Active Conversations</span>
+              <span class="wa-kpi-icon is-green">
+                <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+                </svg>
+              </span>
+            </div>
             <div class="wa-kpi-value">{{ st.stats.distinctThreads }}</div>
-            <div class="wa-kpi-sub">{{ st.stats.inboundMessages }} inbound messages</div>
+            <div class="wa-kpi-sub">{{ st.stats.inboundMessages }} customer replies received</div>
           </div>
+
           <div class="wa-kpi-card">
-            <div class="wa-kpi-label">Bulk Campaigns</div>
-            <div class="wa-kpi-value">{{ st.stats.totalCampaigns }}</div>
-            <div class="wa-kpi-sub">{{ st.stats.sentCampaignDeliveries }} messages dispatched</div>
+            <div class="wa-kpi-top">
+              <span class="wa-kpi-label">Campaign Outreach</span>
+              <span class="wa-kpi-icon is-orange">
+                <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/>
+                </svg>
+              </span>
+            </div>
+            <div class="wa-kpi-value">{{ st.stats.sentCampaignDeliveries }}</div>
+            <div class="wa-kpi-sub">Across {{ st.stats.totalCampaigns }} campaign(s)</div>
           </div>
+
           <div class="wa-kpi-card">
-            <div class="wa-kpi-label">Delivered / Read</div>
+            <div class="wa-kpi-top">
+              <span class="wa-kpi-label">Delivered &amp; Read</span>
+              <span class="wa-kpi-icon is-green">
+                <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+              </span>
+            </div>
             <div class="wa-kpi-value is-green">
               {{ st.stats.deliveredCampaignCount }}
               <span style="font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.45);">
-                / {{ st.stats.readCampaignCount }}
+                / {{ st.stats.readCampaignCount }} read
               </span>
             </div>
-            <div class="wa-kpi-sub">Meta webhook delivery tracking</div>
+            <div class="wa-kpi-sub">Confirmed delivery receipts</div>
           </div>
+
           <div class="wa-kpi-card">
-            <div class="wa-kpi-label">AI Chatbot</div>
+            <div class="wa-kpi-top">
+              <span class="wa-kpi-label">Automated Replies</span>
+              <span class="wa-kpi-icon is-blue">
+                <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                </svg>
+              </span>
+            </div>
             <div class="wa-kpi-value is-blue">{{ st.stats.aiReplies }}</div>
             <div
               class="wa-kpi-sub"
-              [style.color]="st.botConfig.isEnabled ? '#25d366' : '#fcd34d'">
-              {{ st.botConfig.isEnabled ? 'Auto-Reply ON (' + st.botConfig.provider + ')' : 'Auto-Reply OFF' }}
+              [style.color]="st.botConfig.isEnabled ? '#6ee7b7' : '#fcd34d'">
+              {{ st.botConfig.isEnabled ? 'Auto-Reply Active 24/7' : 'Auto-Reply Paused' }}
             </div>
           </div>
         </div>
       }
 
-      <!-- TABS NAVIGATION -->
+      <!-- SEGMENTED NAVIGATION -->
       <div class="wa-tabs">
         @for (t of tabs; track t.id) {
           <button
@@ -99,7 +144,14 @@ type HubTab = 'overview' | 'campaigns' | 'inbox' | 'bot' | 'templates';
             (click)="activeTab.set(t.id)"
             class="wa-tab-btn"
             [class.is-active]="activeTab() === t.id">
-            {{ t.label }}
+            <span>{{ t.label }}</span>
+            @if (t.id === 'inbox' && status()) {
+              <span class="wa-tab-count">{{ status()!.stats.distinctThreads }}</span>
+            } @else if (t.id === 'campaigns' && status()) {
+              <span class="wa-tab-count">{{ status()!.stats.totalCampaigns }}</span>
+            } @else if (t.id === 'templates' && templates().length > 0) {
+              <span class="wa-tab-count">{{ approvedTemplateCount() }}</span>
+            }
           </button>
         }
       </div>
@@ -108,80 +160,119 @@ type HubTab = 'overview' | 'campaigns' | 'inbox' | 'bot' | 'templates';
       @switch (activeTab()) {
         @case ('overview') {
           <div class="wa-grid-12">
-            <!-- Account & Meta Diagnostics -->
+            <!-- LEFT: BUSINESS CHANNEL SUMMARY -->
             <div class="wa-col-7 wa-panel">
               <div class="wa-panel-header">
                 <div>
-                  <h2 class="wa-panel-title">Meta Cloud API Diagnostics</h2>
-                  <p class="wa-panel-sub">Live status fetched directly from Meta Graph API</p>
+                  <h2 class="wa-panel-title">Business Channel Overview</h2>
+                  <p class="wa-panel-sub">Your official WhatsApp Business sender profile and daily reach limits</p>
                 </div>
-                <span class="wa-badge wa-badge-muted">Graph {{ status()?.meta?.apiVersion || 'v21.0' }}</span>
               </div>
 
               @if (status(); as st) {
+                <div class="wa-profile-card">
+                  <div class="wa-profile-left">
+                    <div class="wa-avatar">2N</div>
+                    <div>
+                      <div style="font-size: 15px; font-weight: 800; color: #ffffff;">
+                        {{ st.meta.phone?.['verified_name'] || '2Nomad Studio' }}
+                      </div>
+                      <div style="font-size: 12.5px; color: rgba(255,255,255,0.65); margin-top: 2px;">
+                        {{ st.meta.phone?.['display_phone_number'] || '+91 73859 33321' }} · Official Business Account
+                      </div>
+                    </div>
+                  </div>
+                  <span
+                    class="wa-badge"
+                    [class.wa-badge-green]="st.meta.connected"
+                    [class.wa-badge-amber]="!st.meta.connected">
+                    {{ channelStatusLabel(st) }}
+                  </span>
+                </div>
+
                 <div class="wa-diag-grid">
                   <div class="wa-diag-box">
-                    <div class="wa-diag-label">Business Number</div>
-                    <div class="wa-diag-val">{{ st.meta.phone?.['display_phone_number'] || '+91 73859 33321' }}</div>
-                    <div class="wa-diag-sub">Verified Name: {{ st.meta.phone?.['verified_name'] || '2Nomad Studio' }}</div>
-                  </div>
-                  <div class="wa-diag-box">
-                    <div class="wa-diag-label">Messaging Tier &amp; Currency</div>
-                    <div class="wa-diag-val">{{ st.meta.phone?.['messaging_limit_tier'] || 'TIER_250' }}</div>
-                    <div class="wa-diag-sub">WABA: {{ st.meta.wabaId }} ({{ st.meta.waba?.['currency'] || 'INR' }})</div>
-                  </div>
-                  <div class="wa-diag-box">
-                    <div class="wa-diag-label">Phone Number ID</div>
-                    <div class="wa-diag-val wa-mono">{{ st.meta.phoneNumberId }}</div>
-                    <div class="wa-diag-sub" style="color: #25d366;">
-                      Code Status: {{ st.meta.phone?.['code_verification_status'] || 'VERIFIED' }}
+                    <div class="wa-diag-label">Daily Reach Limit</div>
+                    <div class="wa-diag-val">
+                      {{ formatTierLabel(st.meta.phone?.['messaging_limit_tier']) }}
                     </div>
+                    <div class="wa-diag-sub">Billing currency: {{ st.meta.waba?.['currency'] || 'INR' }}</div>
                   </div>
+
                   <div class="wa-diag-box">
-                    <div class="wa-diag-label">Webhook Endpoint</div>
-                    <div class="wa-diag-val wa-mono" style="font-size: 12px;">
-                      {{ st.meta.phone?.['webhook_configuration']?.['application'] || 'https://2nomadstudio.com/api/v1/webhooks/whatsapp' }}
+                    <div class="wa-diag-label">Account Verification</div>
+                    <div class="wa-diag-val">
+                      {{ formatVerificationLabel(st.meta.waba?.['business_verification_status']) }}
+                    </div>
+                    <div class="wa-diag-sub">OTP &amp; number ownership verified</div>
+                  </div>
+
+                  <div class="wa-diag-box">
+                    <div class="wa-diag-label">Quality Rating</div>
+                    <div class="wa-diag-val" [style.color]="qualityColor(st.meta.phone?.['quality_rating'])">
+                      {{ formatQualityLabel(st.meta.phone?.['quality_rating']) }}
+                    </div>
+                    <div class="wa-diag-sub">Based on recent customer feedback</div>
+                  </div>
+
+                  <div class="wa-diag-box">
+                    <div class="wa-diag-label">Approved Templates</div>
+                    <div class="wa-diag-val">
+                      {{ approvedTemplateCount() }} Approved
                     </div>
                     <div class="wa-diag-sub">
-                      Business Verification: {{ st.meta.waba?.['business_verification_status'] || 'pending' }}
+                      {{ pendingTemplateCount() }} awaiting review ·
+                      <button
+                        type="button"
+                        (click)="activeTab.set('templates')"
+                        style="background:none;border:0;color:#25d366;font-weight:700;cursor:pointer;padding:0;font-size:11.5px;">
+                        View all →
+                      </button>
                     </div>
                   </div>
                 </div>
 
-                <div class="wa-alert wa-alert-warn">
-                  <strong>Why a "Text (24h Window)" test may not arrive on WhatsApp:</strong>
-                  Meta only delivers freeform text messages if that phone number messaged
-                  <strong>+91 73859 33321</strong> within the last 24 hours (otherwise Meta accepts the API call and drops delivery asynchronously with error <code>#131047</code>).
-                  To initiate a brand-new message to any customer, use an <strong>APPROVED Meta Template</strong>.
+                <div class="wa-guide-grid">
+                  <div class="wa-guide-card">
+                    <div class="wa-guide-title">
+                      <span class="wa-dot"></span>
+                      <span>Starting a New Chat</span>
+                    </div>
+                    <p class="wa-guide-text">
+                      Use an <strong>Approved Template</strong> whenever messaging a lead for the first time or running bulk campaigns.
+                    </p>
+                  </div>
+                  <div class="wa-guide-card">
+                    <div class="wa-guide-title">
+                      <span class="wa-dot" style="background:#38bdf8;box-shadow:0 0 8px rgba(56,189,248,0.6);"></span>
+                      <span>Replying to Customers</span>
+                    </div>
+                    <p class="wa-guide-text">
+                      Once a customer messages you, freeform replies and AI auto-replies work openly for <strong>24 hours</strong>.
+                    </p>
+                  </div>
                 </div>
 
-                <div class="wa-checklist-box">
-                  <div class="wa-panel-title" style="font-size: 13.5px;">Quick Launch Checklist</div>
-                  <ul class="wa-checklist-list">
-                    <li>
-                      <strong>Templates ({{ approvedTemplateCount() }} approved / {{ templates().length }} total):</strong>
-                      Manage or submit templates in
-                      <button type="button" (click)="activeTab.set('templates')" style="background:none;border:0;color:#25d366;text-decoration:underline;cursor:pointer;font-weight:700;">Meta Templates</button>.
-                    </li>
-                    <li>
-                      <strong>Bulk Messages &amp; Campaigns:</strong> Target Students, Inquiries, or CSV lists in
-                      <button type="button" (click)="activeTab.set('campaigns')" style="background:none;border:0;color:#25d366;text-decoration:underline;cursor:pointer;font-weight:700;">Bulk Campaigns</button>.
-                    </li>
-                    <li>
-                      <strong>24/7 AI Chatbot:</strong> Configure Gemini/OpenAI or instant FAQ rules in
-                      <button type="button" (click)="activeTab.set('bot')" style="background:none;border:0;color:#25d366;text-decoration:underline;cursor:pointer;font-weight:700;">AI Chatbot</button>.
-                    </li>
-                  </ul>
+                <div class="wa-flex-row" style="flex-wrap: wrap;">
+                  <button type="button" (click)="activeTab.set('inbox')" class="wa-btn-primary">
+                    Open Live Inbox →
+                  </button>
+                  <button type="button" (click)="activeTab.set('campaigns')" class="wa-btn-secondary">
+                    New Bulk Campaign
+                  </button>
+                  <button type="button" (click)="activeTab.set('bot')" class="wa-btn-secondary">
+                    Automation Settings
+                  </button>
                 </div>
               }
             </div>
 
-            <!-- Quick Test Message -->
+            <!-- RIGHT: QUICK MESSAGE SENDER -->
             <div class="wa-col-5 wa-panel">
               <div class="wa-panel-header">
                 <div>
-                  <h2 class="wa-panel-title">Quick Test WhatsApp Send</h2>
-                  <p class="wa-panel-sub">Verify Meta Cloud API delivery directly from Admin Portal.</p>
+                  <h2 class="wa-panel-title">Quick Send Message</h2>
+                  <p class="wa-panel-sub">Send a single message or approved template to any contact</p>
                 </div>
               </div>
 
@@ -196,7 +287,7 @@ type HubTab = 'overview' | 'campaigns' | 'inbox' | 'bot' | 'templates';
                 <input
                   type="text"
                   [(ngModel)]="testPhone"
-                  placeholder="e.g. +91 93598 91317"
+                  placeholder="+91 98765 43210"
                   class="wa-input wa-mono" />
               </div>
 
@@ -206,29 +297,31 @@ type HubTab = 'overview' | 'campaigns' | 'inbox' | 'bot' | 'templates';
                   (click)="testMode = 'template'"
                   class="wa-choice-btn is-center"
                   [class.is-green]="testMode === 'template'">
-                  Meta Template
-                  <span class="wa-choice-hint">Starts new chats</span>
+                  Template Message
+                  <span class="wa-choice-hint">Start any new chat</span>
                 </button>
                 <button
                   type="button"
                   (click)="testMode = 'text'"
                   class="wa-choice-btn is-center"
                   [class.is-orange]="testMode === 'text'">
-                  Text (24h Window)
-                  <span class="wa-choice-hint">Replies only</span>
+                  Direct Text
+                  <span class="wa-choice-hint">24h active chats only</span>
                 </button>
               </div>
 
               @if (testMode === 'template') {
                 <div class="wa-field">
-                  <label class="wa-label">Select Meta Template</label>
+                  <label class="wa-label">Choose Template</label>
                   <select
                     [(ngModel)]="testTemplateName"
                     (ngModelChange)="onTestTemplateChange()"
                     class="wa-select">
-                    <option value="">-- Select Meta template --</option>
+                    <option value="">-- Select a message template --</option>
                     @for (tpl of templates(); track tpl.id) {
-                      <option [value]="tpl.name">{{ tpl.name }} ({{ tpl.status }} · {{ tpl.language }})</option>
+                      <option [value]="tpl.name">
+                        {{ formatTemplateTitle(tpl.name) }} ({{ formatStatusLabel(tpl.status) }})
+                      </option>
                     }
                   </select>
                 </div>
@@ -236,22 +329,24 @@ type HubTab = 'overview' | 'campaigns' | 'inbox' | 'bot' | 'templates';
                 @if (selectedTestTemplate(); as tpl) {
                   @if (tpl.status !== 'APPROVED') {
                     <div class="wa-alert wa-alert-warn">
-                      Template <strong>{{ tpl.name }}</strong> is currently <strong>{{ tpl.status }}</strong> on Meta. Sending will fail until Meta marks it <strong>APPROVED</strong> (click Refresh Hub in a minute to check).
+                      <strong>{{ formatTemplateTitle(tpl.name) }}</strong> is currently <strong>{{ formatStatusLabel(tpl.status) }}</strong>. Please pick an Approved template to send immediately.
                     </div>
                   }
                 } @else if (templates().length === 0) {
-                  <div class="wa-alert wa-alert-warn">
-                    No templates on WABA yet — create one in the Meta Templates tab.
+                  <div class="wa-alert wa-alert-info">
+                    No templates found yet — create your first template in the <strong>Templates</strong> tab.
                   </div>
                 }
 
                 @if (testTemplateParams.length > 0) {
                   <div class="wa-subbox">
-                    <label class="wa-label">Template Variables</label>
+                    <label class="wa-label">Personalize Message Fields</label>
                     <div class="wa-stack-sm">
                       @for (p of testTemplateParams; track $index) {
                         <div class="wa-flex-row">
-                          <span class="wa-mono" style="font-size: 11px; color: rgba(255,255,255,0.45); width: 42px;">{{ '{{' + ($index + 1) + '}}' }}</span>
+                          <span style="font-size: 11.5px; color: rgba(255,255,255,0.55); width: 64px; flex-shrink: 0;">
+                            Field {{ $index + 1 }}
+                          </span>
                           <input
                             type="text"
                             [(ngModel)]="testTemplateParams[$index]"
@@ -262,8 +357,8 @@ type HubTab = 'overview' | 'campaigns' | 'inbox' | 'bot' | 'templates';
                   </div>
                 }
               } @else {
-                <div class="wa-alert wa-alert-warn">
-                  To test <strong>Text (24h Window)</strong>, first send a WhatsApp message like "Hi" from <strong>{{ testPhone || 'your phone' }}</strong> to <strong>+91 73859 33321</strong> so Meta opens the 24h window.
+                <div class="wa-alert wa-alert-info">
+                  Direct text only delivers if <strong>{{ testPhone || 'this contact' }}</strong> has messaged your WhatsApp number within the last 24 hours.
                 </div>
                 <div class="wa-field">
                   <label class="wa-label">Message</label>
@@ -276,18 +371,18 @@ type HubTab = 'overview' | 'campaigns' | 'inbox' | 'bot' | 'templates';
                 [disabled]="isSendingTest()"
                 (click)="sendQuickTest()"
                 class="wa-btn-primary wa-btn-full">
-                {{ isSendingTest() ? 'Sending...' : 'Send Test WhatsApp Message' }}
+                {{ isSendingTest() ? 'Sending...' : 'Send WhatsApp Message' }}
               </button>
             </div>
           </div>
         }
 
-        @case ('campaigns') {
-          <app-whatsapp-campaigns-tab [templates]="templates()"></app-whatsapp-campaigns-tab>
-        }
-
         @case ('inbox') {
           <app-whatsapp-inbox-tab [templates]="templates()"></app-whatsapp-inbox-tab>
+        }
+
+        @case ('campaigns') {
+          <app-whatsapp-campaigns-tab [templates]="templates()"></app-whatsapp-campaigns-tab>
         }
 
         @case ('bot') {
@@ -308,11 +403,11 @@ export class WhatsAppHubComponent implements OnInit {
   private adminApi = inject(AdminApiService);
 
   tabs: Array<{ id: HubTab; label: string }> = [
-    { id: 'overview', label: 'Overview & Quick Send' },
-    { id: 'campaigns', label: 'Bulk Messages & Campaigns' },
-    { id: 'inbox', label: 'Live 2-Way Inbox' },
-    { id: 'bot', label: 'AI Chatbot & FAQ' },
-    { id: 'templates', label: 'Meta Templates' },
+    { id: 'overview', label: 'Overview' },
+    { id: 'inbox', label: 'Inbox' },
+    { id: 'campaigns', label: 'Campaigns' },
+    { id: 'bot', label: 'Automation' },
+    { id: 'templates', label: 'Templates' },
   ];
 
   activeTab = signal<HubTab>('overview');
@@ -324,6 +419,10 @@ export class WhatsAppHubComponent implements OnInit {
     () => this.templates().filter((t) => t.status === 'APPROVED').length
   );
 
+  pendingTemplateCount = computed(
+    () => this.templates().filter((t) => t.status === 'PENDING').length
+  );
+
   selectedTestTemplate = computed(
     () => this.templates().find((t) => t.name === this.testTemplateName) || null
   );
@@ -331,7 +430,7 @@ export class WhatsAppHubComponent implements OnInit {
   testPhone = '';
   testMode: 'text' | 'template' = 'template';
   testMessage =
-    'Hello from 2NOMADS Transportation Design Studio & Academy! WhatsApp Cloud API is live.';
+    'Hello from 2NOMADS Transportation Design Studio & Academy! How can we assist you today?';
   testTemplateName = '';
   testTemplateLanguage = 'en';
   testTemplateParams: string[] = [];
@@ -342,6 +441,53 @@ export class WhatsAppHubComponent implements OnInit {
   ngOnInit(): void {
     this.loadAll();
   }
+
+  channelStatusLabel(st: WhatsAppHubStatusResponse): string {
+    if (st.meta.connected) return 'Connected';
+    if (st.meta.mockMode) return 'Sandbox Preview';
+    return 'Disconnected';
+  }
+
+  formatTierLabel(tier?: string): string {
+    switch (tier) {
+      case 'TIER_250':
+        return '250 new chats / day';
+      case 'TIER_1K':
+        return '1,000 new chats / day';
+      case 'TIER_10K':
+        return '10,000 new chats / day';
+      case 'TIER_100K':
+        return '100,000 new chats / day';
+      case 'TIER_UNLIMITED':
+        return 'Unlimited daily chats';
+      default:
+        return 'Standard Tier (250/day)';
+    }
+  }
+
+  formatVerificationLabel(raw?: string): string {
+    if (raw === 'verified') return 'Verified Business';
+    if (raw === 'pending_submission' || raw === 'pending') return 'Verification in Progress';
+    if (raw === 'rejected') return 'Needs Attention';
+    return 'Active Account';
+  }
+
+  formatQualityLabel(rating?: string): string {
+    if (rating === 'GREEN') return 'High Quality';
+    if (rating === 'YELLOW') return 'Medium Quality';
+    if (rating === 'RED') return 'Low Quality';
+    return 'Healthy';
+  }
+
+  qualityColor(rating?: string): string {
+    if (rating === 'GREEN') return '#25d366';
+    if (rating === 'YELLOW') return '#fbbf24';
+    if (rating === 'RED') return '#f87171';
+    return '#ffffff';
+  }
+
+  readonly formatTemplateTitle = formatTemplateTitle;
+  readonly formatStatusLabel = formatTemplateStatusLabel;
 
   loadAll(): void {
     this.isLoading.set(true);
@@ -378,12 +524,7 @@ export class WhatsAppHubComponent implements OnInit {
       return;
     }
     this.testTemplateLanguage = tpl.language || 'en';
-    const bodyText = tpl.components?.find((c) => c.type === 'BODY')?.text || '';
-    const matches = bodyText.match(/\{\{\d+\}\}/g) || [];
-    const maxIdx = matches.reduce((max, token) => {
-      const num = parseInt(token.replace(/\D/g, ''), 10);
-      return Number.isFinite(num) ? Math.max(max, num) : max;
-    }, 0);
+    const maxIdx = countTemplateVariables(tpl.components);
     const defaults = ['Designer', 'Transportation Design', 'Pune Studio'];
     this.testTemplateParams = Array.from({ length: maxIdx }, (_, i) => defaults[i] || `Value ${i + 1}`);
   }
@@ -392,12 +533,12 @@ export class WhatsAppHubComponent implements OnInit {
     this.testFeedback.set('');
     if (!this.testPhone.trim()) {
       this.testError.set(true);
-      this.testFeedback.set('Please enter a destination phone number.');
+      this.testFeedback.set('Please enter a recipient mobile number.');
       return;
     }
     if (this.testMode === 'template' && !this.testTemplateName) {
       this.testError.set(true);
-      this.testFeedback.set('Please select a Meta template.');
+      this.testFeedback.set('Please select a message template.');
       return;
     }
 
@@ -415,22 +556,21 @@ export class WhatsAppHubComponent implements OnInit {
         next: (res) => {
           this.isSendingTest.set(false);
           this.testError.set(!res.success);
-          const wamid = res.data?.waMessageId ? ` (WAMID: ${res.data.waMessageId})` : '';
           if (res.success) {
             this.testFeedback.set(
               this.testMode === 'text'
-                ? `Accepted by Meta${wamid}. Delivery requires the recipient to have messaged +91 73859 33321 within the last 24h.`
-                : `Template accepted by Meta${wamid}.`
+                ? 'Message dispatched. Delivery works when the contact replied within the last 24h.'
+                : 'Template message dispatched successfully.'
             );
           } else {
-            this.testFeedback.set(res.message || 'Failed to send test message.');
+            this.testFeedback.set(res.message || 'Could not send message.');
           }
           this.loadAll();
         },
         error: (err) => {
           this.isSendingTest.set(false);
           this.testError.set(true);
-          this.testFeedback.set(err?.error?.message || 'Failed to send test message.');
+          this.testFeedback.set(err?.error?.message || 'Could not send message.');
         },
       });
   }
