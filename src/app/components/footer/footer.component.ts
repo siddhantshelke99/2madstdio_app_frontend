@@ -28,11 +28,12 @@ import { RouterModule } from '@angular/router';
           <a routerLink="/register">Master Classes · Season 01</a>
           <a routerLink="/gallery">Full 70+ Archive</a>
           <a routerLink="/careers">Careers &amp; Apprenticeships</a>
+          <a routerLink="/privacy-policy">Privacy Policy</a>
         </div>
 
         <div class="footer-col footer-col--contact">
           <span class="footer-col-label">Studio Desk</span>
-          <a href="mailto:donnykoren@gmail.com">donnykoren&#64;gmail.com</a>
+          <a href="mailto:dkoren@2nomadstudio.com">dkoren&#64;2nomadstudio.com</a>
           <a href="tel:+917385933321">+91 73859 33321</a>
           <a href="tel:+912027128267">020-2712 8267 (Landline)</a>
           <a href="https://wa.me/917385933321" target="_blank" rel="noopener">WhatsApp Desk</a>

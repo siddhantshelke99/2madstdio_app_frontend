@@ -1,13 +1,14 @@
 import { Component, AfterViewInit, OnDestroy, inject, PLATFORM_ID, signal } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { RouterModule, Router } from '@angular/router';
+import { RouterModule, Router, NavigationEnd } from '@angular/router';
+import { filter } from 'rxjs';
 
 @Component({
   selector: 'app-header',
   standalone: true,
   imports: [CommonModule, RouterModule],
   template: `
-    <header id="hdr" [class.solid]="isScrolled()">
+    <header id="hdr" [class.solid]="isScrolled() || isSubPage()">
       <a class="logo" (click)="scrollTo('#home')" [routerLink]="['/']" style="cursor: pointer;">2<b>NOMADS</b></a>
 
       <nav class="top">
@@ -135,7 +136,7 @@ import { RouterModule, Router } from '@angular/router';
         <h4>Studio</h4>
         <p>MSEI, Plot No. T-153/1<br>Bhosari, Pune 411026</p>
         <h4>Email</h4>
-        <p><a href="mailto:donnykoren@gmail.com">donnykoren&#64;gmail.com</a></p>
+        <p><a href="mailto:dkoren@2nomadstudio.com">dkoren&#64;2nomadstudio.com</a></p>
         <h4>Phone &amp; Landline</h4>
         <p><a href="tel:+917385933321">+91 73859 33321</a><br><a href="tel:+912027128267">020-2712 8267</a></p>
         <h4>Studio Hours</h4>
@@ -300,6 +301,7 @@ export class HeaderComponent implements AfterViewInit, OnDestroy {
   private router = inject(Router);
 
   isScrolled = signal(false);
+  isSubPage = signal(false);
   isMenuOpen = signal(false);
   openDropdown = signal<string | null>(null);
   subMenuOpen = signal<string | null>(null);
@@ -307,11 +309,26 @@ export class HeaderComponent implements AfterViewInit, OnDestroy {
   private cleanupListeners: Array<() => void> = [];
 
   ngAfterViewInit(): void {
+    const syncRoute = (url: string) => {
+      const path = url.split('#')[0].split('?')[0];
+      this.isSubPage.set(path !== '' && path !== '/' && path !== '/academy');
+    };
+    syncRoute(this.router.url);
+    const navSub = this.router.events
+      .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
+      .subscribe((e) => syncRoute(e.urlAfterRedirects));
+    this.cleanupListeners.push(() => navSub.unsubscribe());
+
     if (!this.isBrowser) return;
 
     const mainEl = document.getElementById('main');
     const onScroll = () => {
-      const top = mainEl ? mainEl.scrollTop : window.scrollY;
+      const top = Math.max(
+        mainEl ? mainEl.scrollTop : 0,
+        window.scrollY || 0,
+        document.documentElement?.scrollTop || 0,
+        document.body?.scrollTop || 0
+      );
       this.isScrolled.set(top > 30);
     };
 
@@ -320,7 +337,12 @@ export class HeaderComponent implements AfterViewInit, OnDestroy {
       this.cleanupListeners.push(() => mainEl.removeEventListener('scroll', onScroll));
     }
     window.addEventListener('scroll', onScroll, { passive: true });
-    this.cleanupListeners.push(() => window.removeEventListener('scroll', onScroll));
+    document.body.addEventListener('scroll', onScroll, { passive: true });
+    this.cleanupListeners.push(() => {
+      window.removeEventListener('scroll', onScroll);
+      document.body.removeEventListener('scroll', onScroll);
+    });
+    onScroll();
 
     const onDocClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement;

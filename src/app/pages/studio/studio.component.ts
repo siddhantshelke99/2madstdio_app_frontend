@@ -299,12 +299,12 @@ export interface StudioService {
                     </svg>
                     <span>020-2712 8267 (Landline)</span>
                   </a>
-                  <a href="mailto:donnykoren@gmail.com" class="direct-link-mail">
+                  <a href="mailto:dkoren@2nomadstudio.com" class="direct-link-mail">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">
                       <path d="M4 4h16v16H4z"></path>
                       <polyline points="22,6 12,13 2,6"></polyline>
                     </svg>
-                    <span>donnykoren&#64;gmail.com</span>
+                    <span>dkoren&#64;2nomadstudio.com</span>
                   </a>
                   <a href="https://wa.me/917385933321" target="_blank" rel="noopener" class="direct-link-wa">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">

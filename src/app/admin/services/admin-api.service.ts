@@ -92,6 +92,140 @@ export interface SendMessagePayload {
   templateName?: string;
 }
 
+export interface WhatsAppHubStatusResponse {
+  meta: {
+    mockMode: boolean;
+    connected: boolean;
+    phoneNumberId: string | null;
+    wabaId: string | null;
+    apiVersion: string;
+    phone?: Record<string, any> | null;
+    waba?: Record<string, any> | null;
+  };
+  stats: {
+    totalCampaigns: number;
+    totalMessages: number;
+    inboundMessages: number;
+    aiReplies: number;
+    distinctThreads: number;
+    sentCampaignDeliveries: number;
+    deliveredCampaignCount: number;
+    readCampaignCount: number;
+  };
+  botConfig: WhatsAppBotConfigRecord;
+}
+
+export interface WhatsAppTemplateRecord {
+  id: string;
+  name: string;
+  status: string;
+  category: string;
+  language: string;
+  components: Array<{
+    type: string;
+    format?: string;
+    text?: string;
+    buttons?: Array<{ type: string; text: string; url?: string }>;
+  }>;
+  rejected_reason?: string;
+}
+
+export interface AudienceRecipientCandidate {
+  recipientName: string;
+  phoneNumber: string;
+  sourceType: 'student' | 'inquiry' | 'custom';
+  sourceId: string | null;
+  courseTitle?: string;
+}
+
+export interface WhatsAppCampaignRecord {
+  id: string;
+  name: string;
+  description?: string | null;
+  audienceSource: 'students' | 'inquiries' | 'all_crm' | 'custom_numbers';
+  audienceFilters: Record<string, any>;
+  messageMode: 'template' | 'text';
+  templateName?: string | null;
+  languageCode: string;
+  templateParams: string[];
+  messageBody?: string | null;
+  status: 'draft' | 'running' | 'completed' | 'partial' | 'failed';
+  totalRecipients: number;
+  sentCount: number;
+  deliveredCount: number;
+  readCount: number;
+  failedCount: number;
+  createdBy?: string | null;
+  launchedAt?: string | null;
+  completedAt?: string | null;
+  createdAt: string;
+}
+
+export interface WhatsAppCampaignRecipientRecord {
+  id: string;
+  campaignId: string;
+  recipientName?: string | null;
+  phoneNumber: string;
+  sourceType: 'student' | 'inquiry' | 'custom';
+  resolvedParams: string[];
+  waMessageId?: string | null;
+  status: 'pending' | 'sent' | 'delivered' | 'read' | 'failed';
+  errorMessage?: string | null;
+  sentAt?: string | null;
+}
+
+export interface WhatsAppConversationSummary {
+  phoneNumber: string;
+  contactName: string;
+  crmType: 'student' | 'inquiry' | null;
+  crmDetail: string | null;
+  lastMessage: string;
+  lastDirection: 'inbound' | 'outbound';
+  lastStatus: string;
+  lastIsAi: boolean;
+  lastTimestamp: string;
+  messageCount: number;
+  isAiPaused: boolean;
+}
+
+export interface WhatsAppMessageRecord {
+  id: string;
+  waMessageId?: string | null;
+  phoneNumber: string;
+  contactName?: string | null;
+  direction: 'inbound' | 'outbound';
+  messageType: string;
+  body: string;
+  templateName?: string | null;
+  isAiGenerated: boolean;
+  status: 'received' | 'queued' | 'sent' | 'delivered' | 'read' | 'failed';
+  errorMessage?: string | null;
+  timestamp: string;
+}
+
+export interface WaQuickReplyRule {
+  label?: string;
+  keywords: string[];
+  reply: string;
+}
+
+export interface WhatsAppBotConfigRecord {
+  id: string;
+  isEnabled: boolean;
+  provider: 'gemini' | 'openai' | 'rule_based';
+  hasApiKey: boolean;
+  apiKeyMasked: string | null;
+  modelName: string;
+  systemPrompt: string;
+  includeCourseCatalog: boolean;
+  fallbackMessage: string;
+  maxContextMessages: number;
+  handoffKeywords: string[];
+  pausedPhones: string[];
+  quickReplies: WaQuickReplyRule[];
+  updatedAt?: string;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -229,5 +363,225 @@ export class AdminApiService {
     limit?: number;
   }): Observable<ApiResponse<CommunicationLogRecord[]>> {
     return this.getCommunicationLogs(filters);
+  }
+
+  // --- WhatsApp Studio (Bulk Campaigns, Inbox, Templates, AI Chatbot) ---
+
+  getWhatsAppStatus(): Observable<ApiResponse<WhatsAppHubStatusResponse>> {
+    return this.http.get<ApiResponse<WhatsAppHubStatusResponse>>(
+      `${this.baseUrl}/admin/whatsapp/status`
+    );
+  }
+
+  sendQuickWhatsAppTest(payload: {
+    phoneNumber: string;
+    mode: 'text' | 'template';
+    message?: string;
+    templateName?: string;
+    languageCode?: string;
+    templateParams?: string[];
+  }): Observable<ApiResponse<WhatsAppMessageRecord>> {
+    return this.http.post<ApiResponse<WhatsAppMessageRecord>>(
+      `${this.baseUrl}/admin/whatsapp/test-send`,
+      payload
+    );
+  }
+
+  getWhatsAppTemplates(): Observable<ApiResponse<WhatsAppTemplateRecord[]>> {
+    return this.http.get<ApiResponse<WhatsAppTemplateRecord[]>>(
+      `${this.baseUrl}/admin/whatsapp/templates`
+    );
+  }
+
+  createWhatsAppTemplate(payload: {
+    name: string;
+    category: 'UTILITY' | 'MARKETING' | 'AUTHENTICATION';
+    language: string;
+    headerText?: string;
+    bodyText: string;
+    bodyExamples?: string[];
+    footerText?: string;
+    buttonText?: string;
+    buttonUrl?: string;
+  }): Observable<ApiResponse<any>> {
+    return this.http.post<ApiResponse<any>>(
+      `${this.baseUrl}/admin/whatsapp/templates`,
+      payload
+    );
+  }
+
+  deleteWhatsAppTemplate(name: string): Observable<ApiResponse<void>> {
+    return this.http.delete<ApiResponse<void>>(
+      `${this.baseUrl}/admin/whatsapp/templates/${encodeURIComponent(name)}`
+    );
+  }
+
+  previewWhatsAppAudience(payload: {
+    audienceSource: 'students' | 'inquiries' | 'all_crm' | 'custom_numbers';
+    audienceFilters?: Record<string, any>;
+    customNumbersText?: string;
+  }): Observable<ApiResponse<{ total: number; recipients: AudienceRecipientCandidate[] }>> {
+    return this.http.post<ApiResponse<{ total: number; recipients: AudienceRecipientCandidate[] }>>(
+      `${this.baseUrl}/admin/whatsapp/audience-preview`,
+      payload
+    );
+  }
+
+  getWhatsAppCampaigns(page = 1, limit = 20): Observable<ApiResponse<WhatsAppCampaignRecord[]>> {
+    const params = new HttpParams().set('page', page.toString()).set('limit', limit.toString());
+    return this.http.get<ApiResponse<WhatsAppCampaignRecord[]>>(
+      `${this.baseUrl}/admin/whatsapp/campaigns`,
+      { params }
+    );
+  }
+
+  createWhatsAppCampaign(payload: {
+    name: string;
+    description?: string;
+    audienceSource: 'students' | 'inquiries' | 'all_crm' | 'custom_numbers';
+    audienceFilters?: Record<string, any>;
+    customNumbersText?: string;
+    messageMode: 'template' | 'text';
+    templateName?: string;
+    languageCode?: string;
+    templateParams?: string[];
+    messageBody?: string;
+    launchNow?: boolean;
+  }): Observable<ApiResponse<WhatsAppCampaignRecord>> {
+    return this.http.post<ApiResponse<WhatsAppCampaignRecord>>(
+      `${this.baseUrl}/admin/whatsapp/campaigns`,
+      payload
+    );
+  }
+
+  getWhatsAppCampaignDetails(
+    id: string
+  ): Observable<
+    ApiResponse<{
+      campaign: WhatsAppCampaignRecord;
+      recipients: WhatsAppCampaignRecipientRecord[];
+    }>
+  > {
+    return this.http.get<
+      ApiResponse<{
+        campaign: WhatsAppCampaignRecord;
+        recipients: WhatsAppCampaignRecipientRecord[];
+      }>
+    >(`${this.baseUrl}/admin/whatsapp/campaigns/${id}`);
+  }
+
+  launchWhatsAppCampaign(
+    id: string,
+    retryFailed = false
+  ): Observable<ApiResponse<WhatsAppCampaignRecord>> {
+    return this.http.post<ApiResponse<WhatsAppCampaignRecord>>(
+      `${this.baseUrl}/admin/whatsapp/campaigns/${id}/launch`,
+      { retryFailed }
+    );
+  }
+
+  getWhatsAppConversations(search?: string): Observable<ApiResponse<WhatsAppConversationSummary[]>> {
+    let params = new HttpParams();
+    if (search) params = params.set('search', search);
+    return this.http.get<ApiResponse<WhatsAppConversationSummary[]>>(
+      `${this.baseUrl}/admin/whatsapp/conversations`,
+      { params }
+    );
+  }
+
+  getWhatsAppThread(phone: string): Observable<
+    ApiResponse<{
+      phoneNumber: string;
+      contactName: string;
+      crmType: 'student' | 'inquiry' | null;
+      crmDetail: string | null;
+      isAiPaused: boolean;
+      messages: WhatsAppMessageRecord[];
+    }>
+  > {
+    return this.http.get<
+      ApiResponse<{
+        phoneNumber: string;
+        contactName: string;
+        crmType: 'student' | 'inquiry' | null;
+        crmDetail: string | null;
+        isAiPaused: boolean;
+        messages: WhatsAppMessageRecord[];
+      }>
+    >(`${this.baseUrl}/admin/whatsapp/conversations/${encodeURIComponent(phone)}/messages`);
+  }
+
+  sendWhatsAppReply(
+    phone: string,
+    payload: {
+      mode: 'text' | 'template';
+      message?: string;
+      templateName?: string;
+      languageCode?: string;
+      templateParams?: string[];
+      contactName?: string;
+    }
+  ): Observable<ApiResponse<WhatsAppMessageRecord>> {
+    return this.http.post<ApiResponse<WhatsAppMessageRecord>>(
+      `${this.baseUrl}/admin/whatsapp/conversations/${encodeURIComponent(phone)}/send`,
+      payload
+    );
+  }
+
+  toggleWhatsAppAiPause(
+    phone: string,
+    paused: boolean
+  ): Observable<ApiResponse<{ paused: boolean; pausedPhones: string[] }>> {
+    return this.http.patch<ApiResponse<{ paused: boolean; pausedPhones: string[] }>>(
+      `${this.baseUrl}/admin/whatsapp/conversations/${encodeURIComponent(phone)}/ai-pause`,
+      { paused }
+    );
+  }
+
+  getWhatsAppBotConfig(): Observable<ApiResponse<WhatsAppBotConfigRecord>> {
+    return this.http.get<ApiResponse<WhatsAppBotConfigRecord>>(
+      `${this.baseUrl}/admin/whatsapp/bot-config`
+    );
+  }
+
+  updateWhatsAppBotConfig(payload: {
+    isEnabled?: boolean;
+    provider?: 'gemini' | 'openai' | 'rule_based';
+    apiKey?: string;
+    clearApiKey?: boolean;
+    modelName?: string;
+    systemPrompt?: string;
+    includeCourseCatalog?: boolean;
+    fallbackMessage?: string;
+    maxContextMessages?: number;
+    handoffKeywords?: string[];
+    quickReplies?: WaQuickReplyRule[];
+  }): Observable<ApiResponse<WhatsAppBotConfigRecord>> {
+    return this.http.put<ApiResponse<WhatsAppBotConfigRecord>>(
+      `${this.baseUrl}/admin/whatsapp/bot-config`,
+      payload
+    );
+  }
+
+  testWhatsAppBotReply(payload: {
+    message: string;
+    history?: Array<{ direction: 'inbound' | 'outbound'; body: string }>;
+    configOverride?: Record<string, any>;
+  }): Observable<
+    ApiResponse<{
+      reply: string;
+      source: string;
+      handoffTriggered: boolean;
+      error?: string;
+    }>
+  > {
+    return this.http.post<
+      ApiResponse<{
+        reply: string;
+        source: string;
+        handoffTriggered: boolean;
+        error?: string;
+      }>
+    >(`${this.baseUrl}/admin/whatsapp/bot-config/test`, payload);
   }
 }

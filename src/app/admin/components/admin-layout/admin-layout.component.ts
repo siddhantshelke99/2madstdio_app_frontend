@@ -14,7 +14,7 @@ import { AuthService } from '../../services/auth.service';
       <aside class="hidden lg:flex flex-col w-64 shrink-0 bg-[#0b0c0f] border-r border-[#1a1c24] select-none sticky top-0 h-screen z-30">
         
         <!-- Brand Header -->
-        <div class="h-20 flex items-center px-6 border-b border-[#1a1c24] gap-3">
+        <div class="sidebar-brand">
           <div class="w-9 h-9 rounded-lg bg-[#14151a] border border-[#272935] flex items-center justify-center font-bold text-white text-base shadow-sm">
             <span class="text-[#ff4d1c]">2</span>N
           </div>
@@ -29,7 +29,7 @@ import { AuthService } from '../../services/auth.service';
         </div>
 
         <!-- Navigation Links -->
-        <nav class="flex-1 px-3 py-6 space-y-1 overflow-y-auto">
+        <nav class="sidebar-nav">
           
           <a
             routerLink="/admin/dashboard"
@@ -81,12 +81,22 @@ import { AuthService } from '../../services/auth.service';
             <span>Comms Logs</span>
           </a>
 
+          <a
+            routerLink="/admin/whatsapp"
+            routerLinkActive="active-nav"
+            class="nav-link">
+            <svg class="w-4 h-4 shrink-0 text-[#25D366]" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/>
+            </svg>
+            <span>WhatsApp Studio</span>
+          </a>
+
         </nav>
 
         <!-- Admin Profile Footer -->
-        <div class="p-4 border-t border-[#1a1c24] bg-[#090a0d]">
-          <div class="flex items-center justify-between mb-3">
-            <div class="overflow-hidden">
+        <div class="sidebar-footer">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div class="overflow-hidden min-w-0">
               <div class="text-xs font-bold text-white truncate">
                 {{ user()?.name || 'Administrator' }}
               </div>
@@ -94,12 +104,12 @@ import { AuthService } from '../../services/auth.service';
                 {{ user()?.email || 'admin@2nomads.design' }}
               </div>
             </div>
-            <span class="text-[9px] font-mono px-2 py-0.5 rounded bg-[#ff4d1c]/15 text-[#ff4d1c] border border-[#ff4d1c]/30 uppercase font-bold">
+            <span class="sidebar-role-badge">
               {{ user()?.role || 'admin' }}
             </span>
           </div>
 
-          <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#161820]">
+          <div class="sidebar-footer-links">
             <a
               routerLink="/"
               target="_blank"
@@ -171,6 +181,9 @@ import { AuthService } from '../../services/auth.service';
                 <a routerLink="/admin/logs" (click)="closeMobileMenu()" routerLinkActive="active-nav" class="nav-link">
                   Comms Logs
                 </a>
+                <a routerLink="/admin/whatsapp" (click)="closeMobileMenu()" routerLinkActive="active-nav" class="nav-link">
+                  WhatsApp Studio
+                </a>
               </nav>
             </div>
 
@@ -196,6 +209,48 @@ import { AuthService } from '../../services/auth.service';
     </div>
   `,
   styles: [`
+    .sidebar-brand {
+      height: 80px;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+      border-bottom: 1px solid #1a1c24;
+      gap: 12px;
+    }
+    .sidebar-nav {
+      flex: 1;
+      padding: 20px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      overflow-y: auto;
+    }
+    .sidebar-footer {
+      padding: 16px;
+      border-top: 1px solid #1a1c24;
+      background: #090a0d;
+    }
+    .sidebar-role-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      padding: 3px 7px;
+      border-radius: 5px;
+      background: rgba(255, 77, 28, 0.15);
+      color: #ff4d1c;
+      border: 1px solid rgba(255, 77, 28, 0.3);
+      text-transform: uppercase;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .sidebar-footer-links {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 10px;
+      margin-top: 10px;
+      border-top: 1px solid #161820;
+    }
     .nav-link {
       display: flex;
       align-items: center;

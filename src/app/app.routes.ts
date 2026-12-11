@@ -54,6 +54,11 @@ export const routes: Routes = [
     title: 'Contact & Inquiries — 2NOMADS',
   },
   {
+    path: 'privacy-policy',
+    loadComponent: () => import('./pages/legal/privacy-policy.component').then((m) => m.PrivacyPolicyPageComponent),
+    title: 'Privacy Policy & Data Deletion — 2NOMADS',
+  },
+  {
     path: 'admin',
     loadChildren: () => import('./admin/admin.routes').then((m) => m.ADMIN_ROUTES),
   },

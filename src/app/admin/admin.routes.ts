@@ -6,6 +6,7 @@ import { StudentsComponent } from './pages/students/students.component';
 import { CoursesComponent } from './pages/courses/courses.component';
 import { InquiriesComponent } from './pages/inquiries/inquiries.component';
 import { LogsComponent } from './pages/logs/logs.component';
+import { WhatsAppHubComponent } from './pages/whatsapp/whatsapp-hub.component';
 import { authGuard, guestGuard } from './guards/auth.guard';
 
 export const ADMIN_ROUTES: Routes = [
@@ -49,6 +50,11 @@ export const ADMIN_ROUTES: Routes = [
         path: 'logs',
         component: LogsComponent,
         title: 'Communication Audit Logs | 2NOMADS Admin',
+      },
+      {
+        path: 'whatsapp',
+        component: WhatsAppHubComponent,
+        title: 'WhatsApp Studio & AI Chatbot | 2NOMADS Admin',
       },
     ],
   },

@@ -41,7 +41,7 @@ import { InquiryComponent } from '../../components/inquiry/inquiry.component';
             <div class="cp-ledger">
               <div class="cp-row">
                 <span class="cp-key">01 / DIRECT EMAIL</span>
-                <a href="mailto:donnykoren@gmail.com" class="cp-val cp-link">donnykoren&#64;gmail.com</a>
+                <a href="mailto:dkoren@2nomadstudio.com" class="cp-val cp-link">dkoren&#64;2nomadstudio.com</a>
               </div>
               <div class="cp-row">
                 <span class="cp-key">02 / HOTLINE &amp; WHATSAPP</span>

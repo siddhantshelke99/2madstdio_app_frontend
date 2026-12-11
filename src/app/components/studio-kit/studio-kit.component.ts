@@ -17,7 +17,7 @@ interface Equipment {
 const IMG = '/images/equipment/';
 /** WhatsApp number (country code, digits only) and email that receive enquiries. */
 const WHATSAPP = '917385933321';
-const EMAIL = 'donnykoren@gmail.com';
+const EMAIL = 'dkoren@2nomadstudio.com';
 
 const item = (id: number, category: Category, name: string, file: string, info: string, use: string): Equipment => ({
   id, category, name, info, use,
