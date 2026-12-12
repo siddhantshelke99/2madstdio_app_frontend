@@ -121,11 +121,13 @@ export interface WhatsAppTemplateRecord {
   status: string;
   category: string;
   language: string;
+  parameter_format?: 'POSITIONAL' | 'NAMED' | string;
   components: Array<{
     type: string;
     format?: string;
     text?: string;
-    buttons?: Array<{ type: string; text: string; url?: string }>;
+    example?: Record<string, any>;
+    buttons?: Array<{ type: string; text: string; url?: string; example?: string[] }>;
   }>;
   rejected_reason?: string;
 }
@@ -380,6 +382,7 @@ export class AdminApiService {
     templateName?: string;
     languageCode?: string;
     templateParams?: string[];
+    headerImageUrl?: string;
   }): Observable<ApiResponse<WhatsAppMessageRecord>> {
     return this.http.post<ApiResponse<WhatsAppMessageRecord>>(
       `${this.baseUrl}/admin/whatsapp/test-send`,
@@ -445,6 +448,7 @@ export class AdminApiService {
     templateName?: string;
     languageCode?: string;
     templateParams?: string[];
+    headerImageUrl?: string;
     messageBody?: string;
     launchNow?: boolean;
   }): Observable<ApiResponse<WhatsAppCampaignRecord>> {
@@ -519,6 +523,7 @@ export class AdminApiService {
       templateName?: string;
       languageCode?: string;
       templateParams?: string[];
+      headerImageUrl?: string;
       contactName?: string;
     }
   ): Observable<ApiResponse<WhatsAppMessageRecord>> {

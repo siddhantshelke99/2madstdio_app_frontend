@@ -2,7 +2,24 @@ import { Component, EventEmitter, Input, Output, computed, inject, signal } from
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AdminApiService, WhatsAppTemplateRecord } from '../../services/admin-api.service';
-import { formatTemplateStatusLabel, formatTemplateTitle } from './whatsapp-format.utils';
+import {
+  countTemplateVariables,
+  formatBodyAsStructuredTemplate,
+  formatTemplateStatusLabel,
+  formatTemplateTitle,
+  getDefaultTemplateHeaderImage,
+  hasTemplateImageHeader,
+} from './whatsapp-format.utils';
+
+type TemplatePresetKey =
+  | 'christmas'
+  | 'newyear'
+  | 'admission'
+  | 'oem'
+  | 'seat'
+  | 'tour'
+  | 'batch'
+  | 'welcome';
 
 @Component({
   selector: 'app-whatsapp-templates-tab',
@@ -17,17 +34,22 @@ import { formatTemplateStatusLabel, formatTemplateTitle } from './whatsapp-forma
           <div>
             <h2 class="wa-panel-title">Create Message Template</h2>
             <p class="wa-panel-sub">
-              Pre-approved templates let you initiate new conversations and bulk campaigns anytime.
+              Pre-approved structured templates let you initiate conversations and seasonal broadcasts anytime.
             </p>
           </div>
         </div>
 
         <div class="wa-field">
-          <span class="wa-label">Starter Presets</span>
+          <span class="wa-label">Starter Presets (Structured)</span>
           <div class="wa-chip-row" style="margin-top: 4px;">
-            <button type="button" (click)="applyPreset('welcome')" class="wa-chip-btn">+ Course Welcome</button>
-            <button type="button" (click)="applyPreset('studio')" class="wa-chip-btn">+ Studio Follow-Up</button>
-            <button type="button" (click)="applyPreset('promo')" class="wa-chip-btn">+ Batch Announcement</button>
+            <button type="button" (click)="applyPreset('christmas')" class="wa-chip-btn">+ Christmas</button>
+            <button type="button" (click)="applyPreset('newyear')" class="wa-chip-btn">+ New Year</button>
+            <button type="button" (click)="applyPreset('admission')" class="wa-chip-btn">+ Admission</button>
+            <button type="button" (click)="applyPreset('oem')" class="wa-chip-btn">+ OEM Inquiry</button>
+            <button type="button" (click)="applyPreset('seat')" class="wa-chip-btn">+ Seat Hold</button>
+            <button type="button" (click)="applyPreset('tour')" class="wa-chip-btn">+ Studio Tour</button>
+            <button type="button" (click)="applyPreset('batch')" class="wa-chip-btn">+ New Batch</button>
+            <button type="button" (click)="applyPreset('welcome')" class="wa-chip-btn">+ Welcome</button>
           </div>
         </div>
 
@@ -39,7 +61,7 @@ import { formatTemplateStatusLabel, formatTemplateTitle } from './whatsapp-forma
 
         <div class="wa-field">
           <label class="wa-label">Template Name</label>
-          <input type="text" [(ngModel)]="name" placeholder="e.g. nomads_course_welcome" class="wa-input wa-mono" />
+          <input type="text" [(ngModel)]="name" placeholder="e.g. nomads_christmas_greetings" class="wa-input wa-mono" />
         </div>
 
         <div class="wa-field-row">
@@ -47,7 +69,7 @@ import { formatTemplateStatusLabel, formatTemplateTitle } from './whatsapp-forma
             <label class="wa-label">Category</label>
             <select [(ngModel)]="category" class="wa-select">
               <option value="UTILITY">Utility (Updates &amp; Alerts)</option>
-              <option value="MARKETING">Marketing (Promotions)</option>
+              <option value="MARKETING">Marketing (Seasonal &amp; Promos)</option>
             </select>
           </div>
           <div>
@@ -61,18 +83,82 @@ import { formatTemplateStatusLabel, formatTemplateTitle } from './whatsapp-forma
         </div>
 
         <div class="wa-field">
-          <label class="wa-label">Header (Optional)</label>
-          <input type="text" [(ngModel)]="headerText" placeholder="2NOMADS Studio & Academy" class="wa-input" />
+          <label class="wa-label">Header Format</label>
+          <div class="wa-chip-row" style="margin-top: 4px;">
+            <button
+              type="button"
+              (click)="headerType = 'TEXT'"
+              class="wa-chip-btn"
+              [class.is-active]="headerType === 'TEXT'">
+              Text Header
+            </button>
+            <button
+              type="button"
+              (click)="headerType = 'IMAGE'"
+              class="wa-chip-btn"
+              [class.is-active]="headerType === 'IMAGE'">
+              Image Banner
+            </button>
+            <button
+              type="button"
+              (click)="headerType = 'NONE'"
+              class="wa-chip-btn"
+              [class.is-active]="headerType === 'NONE'">
+              No Header
+            </button>
+          </div>
         </div>
 
+        @if (headerType === 'TEXT') {
+          <div class="wa-field">
+            <label class="wa-label">Header Text (Optional)</label>
+            <input type="text" [(ngModel)]="headerText" placeholder="2NOMADS Studio & Academy" class="wa-input" />
+          </div>
+        } @else if (headerType === 'IMAGE') {
+          <div class="wa-subbox wa-stack-sm">
+            <label class="wa-label" style="margin: 0;">Banner Image Preview</label>
+            @if (headerImageUrl) {
+              <img
+                [src]="headerImageUrl"
+                alt="Template header banner preview"
+                style="width: 100%; max-height: 150px; object-fit: cover; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);" />
+            }
+            <input
+              type="text"
+              [(ngModel)]="headerImageUrl"
+              placeholder="/images/whatsapp/2nomad_crismistmas.png"
+              class="wa-input wa-mono" />
+            <div class="wa-alert wa-alert-info" style="margin: 0; font-size: 11.5px;">
+              Meta requires Image-header templates to be submitted with a media upload inside
+              <a
+                href="https://business.facebook.com/wa/manage/message-templates/"
+                target="_blank"
+                rel="noopener"
+                style="color: #7dd3fc; font-weight: 700; text-decoration: underline;">
+                Meta WhatsApp Manager ↗
+              </a>
+              — or switch Header Format to <strong>Text</strong> to submit directly here.
+            </div>
+          </div>
+        }
+
         <div class="wa-field">
-          <label class="wa-label">
-            Message Body (use <span ngNonBindable>{{1}}, {{2}}</span> for dynamic values)
-          </label>
+          <div class="wa-flex-between" style="margin-bottom: 6px;">
+            <label class="wa-label" style="margin: 0;">
+              Message Body (<span ngNonBindable>{{1}}, {{2}}</span> for dynamic values)
+            </label>
+            <button
+              type="button"
+              (click)="formatBodyStructure()"
+              class="wa-chip-btn"
+              style="padding: 3px 9px; font-size: 11px;">
+              Format Structure
+            </button>
+          </div>
           <textarea
-            rows="4"
+            rows="6"
             [(ngModel)]="bodyText"
-            [placeholder]="'Hello {{1}}, thank you for contacting 2NOMADS Studio...'"
+            [placeholder]="'Hello {{1}},\n\nThank you for contacting *2NOMADS Studio*...\n\n• Detail 1\n• Detail 2'"
             class="wa-textarea"></textarea>
         </div>
 
@@ -83,7 +169,7 @@ import { formatTemplateStatusLabel, formatTemplateTitle } from './whatsapp-forma
 
         <div class="wa-field">
           <label class="wa-label">Footer Note (Optional)</label>
-          <input type="text" [(ngModel)]="footerText" placeholder="2NOMADS Studio · Pune" class="wa-input" />
+          <input type="text" [(ngModel)]="footerText" placeholder="2NOMADS Studio & Academy · Pune" class="wa-input" />
         </div>
 
         <div class="wa-field-row">
@@ -99,10 +185,16 @@ import { formatTemplateStatusLabel, formatTemplateTitle } from './whatsapp-forma
 
         <button
           type="button"
-          [disabled]="isSubmitting()"
+          [disabled]="isSubmitting() || headerType === 'IMAGE'"
           (click)="submitTemplate()"
           class="wa-btn-primary wa-btn-full">
-          {{ isSubmitting() ? 'Submitting...' : 'Submit for Approval' }}
+          {{
+            headerType === 'IMAGE'
+              ? 'Submit Image Templates via Meta WhatsApp Manager'
+              : isSubmitting()
+                ? 'Submitting...'
+                : 'Submit for Approval'
+          }}
         </button>
       </div>
 
@@ -111,7 +203,7 @@ import { formatTemplateStatusLabel, formatTemplateTitle } from './whatsapp-forma
         <div class="wa-panel-header">
           <div>
             <h3 class="wa-panel-title">Message Templates</h3>
-            <p class="wa-panel-sub">Approved templates are ready to use in Inbox and Campaigns.</p>
+            <p class="wa-panel-sub">Approved templates are ready to use in Inbox, Quick Send, and Campaigns.</p>
           </div>
           <button type="button" (click)="syncRequested.emit()" class="wa-btn-secondary">Sync Status</button>
         </div>
@@ -128,16 +220,21 @@ import { formatTemplateStatusLabel, formatTemplateTitle } from './whatsapp-forma
           }
         </div>
 
-        <div class="wa-stack-sm" style="max-height: 620px; overflow-y: auto;">
+        <div class="wa-stack-sm" style="max-height: 760px; overflow-y: auto;">
           @for (tpl of filteredTemplates(); track tpl.id) {
             <div class="wa-subbox wa-stack-sm" style="margin: 0;">
               <div class="wa-flex-between" style="flex-wrap: wrap;">
                 <div>
-                  <div style="font-size: 13.5px; font-weight: 700; color: #ffffff;">
-                    {{ formatTemplateTitle(tpl.name) }}
+                  <div class="wa-flex-row" style="flex-wrap: wrap; gap: 6px;">
+                    <span style="font-size: 13.5px; font-weight: 700; color: #ffffff;">
+                      {{ formatTemplateTitle(tpl.name) }}
+                    </span>
+                    @if (hasImageHeader(tpl)) {
+                      <span class="wa-badge wa-badge-blue" style="font-size: 9.5px; padding: 1px 6px;">Image Header</span>
+                    }
                   </div>
                   <div style="font-size: 11px; color: rgba(255,255,255,0.48); margin-top: 2px;">
-                    {{ tpl.category | titlecase }} · {{ tpl.language }}
+                    <span class="wa-mono">{{ tpl.name }}</span> · {{ tpl.category | titlecase }} · {{ tpl.language }}
                   </div>
                 </div>
 
@@ -150,6 +247,10 @@ import { formatTemplateStatusLabel, formatTemplateTitle } from './whatsapp-forma
                     {{ formatStatusLabel(tpl.status) }}
                   </span>
 
+                  <button type="button" (click)="loadTemplateIntoEditor(tpl)" class="wa-btn-secondary" style="padding: 6px 10px; font-size: 11px;">
+                    Load
+                  </button>
+
                   @if (confirmDeleteName() === tpl.name) {
                     <button type="button" (click)="deleteTemplate(tpl.name)" class="wa-btn-danger">Confirm Delete</button>
                     <button type="button" (click)="confirmDeleteName.set(null)" class="wa-btn-secondary">Cancel</button>
@@ -160,22 +261,38 @@ import { formatTemplateStatusLabel, formatTemplateTitle } from './whatsapp-forma
               </div>
 
               <!-- WHATSAPP BUBBLE PREVIEW -->
-              <div style="background: #0b141a; border: 1px solid rgba(255,255,255,0.07); border-radius: 10px; padding: 12px 14px;">
-                @for (c of tpl.components; track $index) {
-                  @if (c.type === 'HEADER' && c.text) {
-                    <div style="font-size: 12.5px; font-weight: 700; color: #ffffff; margin-bottom: 5px;">
-                      {{ c.text }}
-                    </div>
-                  } @else if (c.type === 'BODY' && c.text) {
-                    <div style="font-size: 12.5px; color: rgba(255,255,255,0.86); white-space: pre-wrap; line-height: 1.5;">
-                      {{ c.text }}
-                    </div>
-                  } @else if (c.type === 'FOOTER' && c.text) {
-                    <div style="font-size: 11px; color: rgba(255,255,255,0.45); margin-top: 6px;">
-                      {{ c.text }}
-                    </div>
-                  }
+              <div style="background: #0b141a; border: 1px solid rgba(255,255,255,0.07); border-radius: 10px; overflow: hidden;">
+                @if (getHeaderImage(tpl); as imgUrl) {
+                  <img
+                    [src]="imgUrl"
+                    [alt]="tpl.name + ' banner'"
+                    style="width: 100%; max-height: 170px; object-fit: cover; display: block; border-bottom: 1px solid rgba(255,255,255,0.07);" />
                 }
+                <div style="padding: 12px 14px;">
+                  @for (c of tpl.components; track $index) {
+                    @if (c.type === 'HEADER' && c.text) {
+                      <div style="font-size: 12.5px; font-weight: 700; color: #ffffff; margin-bottom: 6px;">
+                        {{ c.text }}
+                      </div>
+                    } @else if (c.type === 'BODY' && c.text) {
+                      <div style="font-size: 12.5px; color: rgba(255,255,255,0.88); white-space: pre-wrap; line-height: 1.55;">
+                        {{ c.text }}
+                      </div>
+                    } @else if (c.type === 'FOOTER' && c.text) {
+                      <div style="font-size: 11px; color: rgba(255,255,255,0.45); margin-top: 8px;">
+                        {{ c.text }}
+                      </div>
+                    } @else if (c.type === 'BUTTONS' && c.buttons?.length) {
+                      <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.08);">
+                        @for (btn of c.buttons; track $index) {
+                          <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 6px; background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.28); color: #7dd3fc; font-size: 11px; font-weight: 600;">
+                            {{ btn.type === 'URL' ? '↗ ' : '↩ ' }}{{ btn.text }}
+                          </span>
+                        }
+                      </div>
+                    }
+                  }
+                </div>
               </div>
 
               @if (tpl.rejected_reason && tpl.rejected_reason !== 'NONE') {
@@ -227,7 +344,9 @@ export class WhatsAppTemplatesTabComponent {
   name = '';
   category: 'UTILITY' | 'MARKETING' = 'UTILITY';
   language = 'en';
+  headerType: 'NONE' | 'TEXT' | 'IMAGE' = 'TEXT';
   headerText = '';
+  headerImageUrl = '';
   bodyText = '';
   bodyExamplesText = '';
   footerText = '';
@@ -240,46 +359,176 @@ export class WhatsAppTemplatesTabComponent {
 
   readonly formatTemplateTitle = formatTemplateTitle;
   readonly formatStatusLabel = formatTemplateStatusLabel;
+  readonly hasImageHeader = hasTemplateImageHeader;
+  readonly getHeaderImage = getDefaultTemplateHeaderImage;
 
-  applyPreset(kind: 'welcome' | 'studio' | 'promo'): void {
-    if (kind === 'welcome') {
-      this.name = 'nomads_course_welcome';
-      this.category = 'UTILITY';
-      this.language = 'en';
-      this.headerText = '2NOMADS Academy Admissions';
-      this.bodyText =
-        'Hello {{1}}, thank you for applying to {{2}} at 2NOMADS Transportation Design Academy, Pune. Our senior design mentor will contact you shortly for orientation.';
-      this.bodyExamplesText = 'Aarav, Transportation Design';
-      this.footerText = '2NOMADS Studio & Academy · Pune';
-      this.buttonText = 'View Courses';
-      this.buttonUrl = 'https://2nomadstudio.com/register';
-    } else if (kind === 'studio') {
-      this.name = 'nomads_studio_followup';
-      this.category = 'UTILITY';
-      this.language = 'en';
-      this.headerText = '2NOMADS Design Studio';
-      this.bodyText =
-        'Hello {{1}}, we have reviewed your studio inquiry regarding {{2}} and would love to schedule a brief design & engineering discussion.';
-      this.bodyExamplesText = 'Rohan, EV Scooter Clay Model';
-      this.footerText = 'Bhosari MIDC, Pune';
-      this.buttonText = 'Studio Details';
-      this.buttonUrl = 'https://2nomadstudio.com/studio';
-    } else {
-      this.name = 'nomads_batch_announcement';
+  applyPreset(kind: TemplatePresetKey): void {
+    this.statusMsg.set('');
+    if (kind === 'christmas') {
+      this.name = 'nomads_christmas_greetings';
       this.category = 'MARKETING';
       this.language = 'en';
-      this.headerText = 'New Studio Cohort Open';
+      this.headerType = 'IMAGE';
+      this.headerText = '';
+      this.headerImageUrl = '/images/whatsapp/2nomad_crismistmas.png';
       this.bodyText =
-        'Hi {{1}}, registrations are now open for the upcoming {{2}} cohort at 2NOMADS Design Academy, Pune. Limited studio bay seats available!';
-      this.bodyExamplesText = 'Siddharth, Master Classes Season 01';
+        '🎄 *Merry Christmas, {{1}}!*\n\nWishing you a joyful holiday season filled with bold ideas, creativity, and craftsmanship from the *2NOMADS Transportation Design Studio & Academy* team.\n\n✨ *Craft & Design at 2NOMADS:*\n• 1:1 & Scale Automotive Clay Modeling\n• Blue-Light 3D Scanning & Class-A CAD\n• Hands-On Transportation Design Masterclasses\n\nThank you for being part of our design community. Have a wonderful Christmas! 🎅🚗';
+      this.bodyExamplesText = 'Aarav';
+      this.footerText = '2NOMADS Studio & Academy · Pune';
+      this.buttonText = 'Explore 2NOMADS';
+      this.buttonUrl = 'https://2nomadstudio.com';
+    } else if (kind === 'newyear') {
+      this.name = 'nomads_new_year_greetings';
+      this.category = 'MARKETING';
+      this.language = 'en';
+      this.headerType = 'IMAGE';
+      this.headerText = '';
+      this.headerImageUrl = '/images/whatsapp/2nomad_newyear.png';
+      this.bodyText =
+        '🎆 *Happy New Year, {{1}}!*\n\nHere is to a bold new year of groundbreaking mobility concepts, precision clay sculpting, and hands-on design mastery.\n\n🚀 *What’s Ahead at 2NOMADS:*\n• New Academy Cohorts & Live Masterclasses\n• End-to-End OEM Clay & Prototype Engineering\n• Turnkey Design Studio Setups\n\nWishing you creativity, success, and momentum in the year ahead — from *2NOMADS Studio & Academy*, Pune. ✨';
+      this.bodyExamplesText = 'Aarav';
+      this.footerText = '2NOMADS Studio & Academy · Pune';
+      this.buttonText = 'Visit 2NOMADS';
+      this.buttonUrl = 'https://2nomadstudio.com';
+    } else if (kind === 'admission') {
+      this.name = 'nomads_admission_confirmed';
+      this.category = 'UTILITY';
+      this.language = 'en';
+      this.headerType = 'TEXT';
+      this.headerText = '2NOMADS Academy Admissions';
+      this.headerImageUrl = '';
+      this.bodyText =
+        'Hello {{1}},\n\nThank you for applying to *2NOMADS Academy, Pune*.\n\n✅ *Application Summary:*\n• Course: {{2}}\n• Duration: {{3}}\n• Status: Application Received\n\nOur senior design mentors will contact you shortly to schedule your portfolio review and studio orientation.';
+      this.bodyExamplesText = 'Aarav, Transportation Design, 12 Weeks';
+      this.footerText = '2NOMADS Studio & Academy · Pune';
+      this.buttonText = '';
+      this.buttonUrl = '';
+    } else if (kind === 'oem') {
+      this.name = 'nomads_oem_inquiry_reply';
+      this.category = 'UTILITY';
+      this.language = 'en';
+      this.headerType = 'TEXT';
+      this.headerText = '2NOMADS Design Studio';
+      this.headerImageUrl = '';
+      this.bodyText =
+        'Hello {{1}},\n\nThank you for contacting *2NOMADS Design Studio* regarding *{{2}}*.\n\n📋 *Inquiry Status:*\n• Brief reviewed by our clay modeling & prototyping leads\n• Ready for a 15-minute technical scoping call\n\nPlease reply with your preferred date and time slot so we can confirm your call.';
+      this.bodyExamplesText = 'Rohan, EV Scooter Clay Model';
+      this.footerText = '2NOMADS Studio · Pune';
+      this.buttonText = '';
+      this.buttonUrl = '';
+    } else if (kind === 'seat') {
+      this.name = 'nomads_seat_lock_reminder';
+      this.category = 'UTILITY';
+      this.language = 'en';
+      this.headerType = 'TEXT';
+      this.headerText = 'Seat Reservation Update';
+      this.headerImageUrl = '';
+      this.bodyText =
+        'Hello {{1}},\n\nYour seat reservation at *2NOMADS Academy* is currently on hold.\n\n🎓 *Reservation Details:*\n• Program: {{2}}\n• Status: Seat on Hold\n\nReply to this message if you would like the tuition breakdown or installment schedule.';
+      this.bodyExamplesText = 'Aarav, Transportation Design';
+      this.footerText = '2NOMADS Admissions Desk';
+      this.buttonText = '';
+      this.buttonUrl = '';
+    } else if (kind === 'tour') {
+      this.name = 'nomads_studio_tour_invite';
+      this.category = 'MARKETING';
+      this.language = 'en';
+      this.headerType = 'TEXT';
+      this.headerText = '2NOMADS Studio Walkthrough';
+      this.headerImageUrl = '';
+      this.bodyText =
+        'Hello {{1}},\n\nYou are invited to visit the *2NOMADS Studio & Prototyping Bay* in Pune.\n\n🏎️ *Studio Walkthrough Highlights:*\n• Live 1:1 scale clay sculpting & studio tour\n• Featured Cohort: {{2}}\n• Location: Bhosari MIDC, Pune\n\nReply with your preferred *Saturday* or *Sunday* time slot to confirm your visit.';
+      this.bodyExamplesText = 'Aarav, Season 01 Masterclass';
+      this.footerText = 'Bhosari MIDC, Pune · +91 73859 33321';
+      this.buttonText = '';
+      this.buttonUrl = '';
+    } else if (kind === 'batch') {
+      this.name = 'nomads_batch_campaign';
+      this.category = 'MARKETING';
+      this.language = 'en';
+      this.headerType = 'TEXT';
+      this.headerText = '2NOMADS New Cohort';
+      this.headerImageUrl = '';
+      this.bodyText =
+        'Hello {{1}},\n\nRegistrations are now open at *2NOMADS Transportation Design Academy, Pune*.\n\n🎨 *Batch Highlights:*\n• Program: {{2}}\n• Format: Hands-on Studio & Clay Bench Training\n• Availability: Limited bench seats this season\n\nTap *Enroll Now* below or reply here to reserve your spot.';
+      this.bodyExamplesText = 'Designer, Master Classes Season 01';
       this.footerText = 'Reply STOP to opt out';
       this.buttonText = 'Enroll Now';
       this.buttonUrl = 'https://2nomadstudio.com/register';
+    } else {
+      this.name = 'nomads_studio_welcome';
+      this.category = 'MARKETING';
+      this.language = 'en';
+      this.headerType = 'NONE';
+      this.headerText = '';
+      this.headerImageUrl = '';
+      this.bodyText =
+        'Hello {{1}},\n\nWelcome to *2NOMADS Transportation Design Studio & Academy*, Pune!\n\n👋 *How We Can Help:*\n• Topic: {{2}}\n• Desk: Senior Design & Admissions Team\n\nReply to this message with your questions or preferred callback time and we will assist you right away.';
+      this.bodyExamplesText = 'Aarav, Transportation Design';
+      this.footerText = '2NOMADS Studio & Academy · Pune';
+      this.buttonText = '';
+      this.buttonUrl = '';
     }
+  }
+
+  formatBodyStructure(): void {
+    this.bodyText = formatBodyAsStructuredTemplate(this.bodyText);
+  }
+
+  loadTemplateIntoEditor(tpl: WhatsAppTemplateRecord): void {
+    this.statusMsg.set('');
+    this.name = tpl.name;
+    this.category = tpl.category === 'MARKETING' ? 'MARKETING' : 'UTILITY';
+    this.language = tpl.language || 'en';
+
+    const headerComp = tpl.components?.find((c) => c.type === 'HEADER');
+    const bodyComp = tpl.components?.find((c) => c.type === 'BODY');
+    const footerComp = tpl.components?.find((c) => c.type === 'FOOTER');
+    const buttonComp = tpl.components?.find((c) => c.type === 'BUTTONS');
+
+    if (headerComp?.format === 'IMAGE') {
+      this.headerType = 'IMAGE';
+      this.headerText = '';
+      this.headerImageUrl = getDefaultTemplateHeaderImage(tpl);
+    } else if (headerComp?.text) {
+      this.headerType = 'TEXT';
+      this.headerText = headerComp.text;
+      this.headerImageUrl = '';
+    } else {
+      this.headerType = 'NONE';
+      this.headerText = '';
+      this.headerImageUrl = '';
+    }
+
+    this.bodyText = bodyComp?.text || '';
+    const sampleArr = bodyComp?.example?.['body_text']?.[0];
+    const namedSampleArr = bodyComp?.example?.['body_text_named_params'];
+    if (Array.isArray(sampleArr)) {
+      this.bodyExamplesText = sampleArr.join(', ');
+    } else if (Array.isArray(namedSampleArr)) {
+      this.bodyExamplesText = namedSampleArr
+        .map((item: any) => item?.example || '')
+        .filter(Boolean)
+        .join(', ');
+    } else {
+      this.bodyExamplesText = '';
+    }
+    this.footerText = footerComp?.text || '';
+    const firstBtn = buttonComp?.buttons?.[0];
+    this.buttonText = firstBtn?.text || '';
+    this.buttonUrl = firstBtn?.url || '';
   }
 
   submitTemplate(): void {
     this.statusMsg.set('');
+    if (this.headerType === 'IMAGE') {
+      this.statusErr.set(true);
+      this.statusMsg.set(
+        'Please submit Image-header templates directly in Meta WhatsApp Manager, or switch Header Format to Text.'
+      );
+      return;
+    }
+
     if (!this.name.trim() || !this.bodyText.trim()) {
       this.statusErr.set(true);
       this.statusMsg.set('Template name and message body are required.');
@@ -291,13 +540,22 @@ export class WhatsAppTemplatesTabComponent {
       .map((s) => s.trim())
       .filter(Boolean);
 
+    const expectedVars = countTemplateVariables([{ type: 'BODY', text: this.bodyText }]);
+    if (expectedVars > 0 && examples.length < expectedVars) {
+      this.statusErr.set(true);
+      this.statusMsg.set(
+        `Your message body has ${expectedVars} dynamic field(s) — please enter ${expectedVars} comma-separated sample value(s) so Meta can review it.`
+      );
+      return;
+    }
+
     this.isSubmitting.set(true);
     this.adminApi
       .createWhatsAppTemplate({
         name: this.name.trim().toLowerCase().replace(/[^a-z0-9_]/g, '_'),
         category: this.category,
         language: this.language.trim() || 'en',
-        headerText: this.headerText.trim() || undefined,
+        headerText: this.headerType === 'TEXT' ? this.headerText.trim() || undefined : undefined,
         bodyText: this.bodyText.trim(),
         bodyExamples: examples.length > 0 ? examples : undefined,
         footerText: this.footerText.trim() || undefined,

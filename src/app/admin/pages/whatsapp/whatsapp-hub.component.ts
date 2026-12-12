@@ -11,9 +11,13 @@ import { WhatsAppInboxTabComponent } from './whatsapp-inbox-tab.component';
 import { WhatsAppBotTabComponent } from './whatsapp-bot-tab.component';
 import { WhatsAppTemplatesTabComponent } from './whatsapp-templates-tab.component';
 import {
-  countTemplateVariables,
+  TemplateVariableSpec,
   formatTemplateStatusLabel,
   formatTemplateTitle,
+  formatWhatsAppErrorMessage,
+  getDefaultTemplateHeaderImage,
+  getTemplateBodyVariableSpecs,
+  hasTemplateImageHeader,
 } from './whatsapp-format.utils';
 
 type HubTab = 'overview' | 'inbox' | 'campaigns' | 'bot' | 'templates';
@@ -332,6 +336,22 @@ type HubTab = 'overview' | 'inbox' | 'campaigns' | 'bot' | 'templates';
                       <strong>{{ formatTemplateTitle(tpl.name) }}</strong> is currently <strong>{{ formatStatusLabel(tpl.status) }}</strong>. Please pick an Approved template to send immediately.
                     </div>
                   }
+                  @if (hasTemplateImageHeader(tpl)) {
+                    <div class="wa-subbox wa-stack-sm">
+                      <label class="wa-label" style="margin: 0;">Header Banner Image</label>
+                      @if (testHeaderImageUrl) {
+                        <img
+                          [src]="testHeaderImageUrl"
+                          alt="Template banner preview"
+                          style="width: 100%; max-height: 120px; object-fit: cover; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);" />
+                      }
+                      <input
+                        type="text"
+                        [(ngModel)]="testHeaderImageUrl"
+                        placeholder="https://... or /images/whatsapp/2nomad_crismistmas.png"
+                        class="wa-input wa-mono" />
+                    </div>
+                  }
                 } @else if (templates().length === 0) {
                   <div class="wa-alert wa-alert-info">
                     No templates found yet — create your first template in the <strong>Templates</strong> tab.
@@ -344,12 +364,13 @@ type HubTab = 'overview' | 'inbox' | 'campaigns' | 'bot' | 'templates';
                     <div class="wa-stack-sm">
                       @for (p of testTemplateParams; track $index) {
                         <div class="wa-flex-row">
-                          <span style="font-size: 11.5px; color: rgba(255,255,255,0.55); width: 64px; flex-shrink: 0;">
-                            Field {{ $index + 1 }}
+                          <span style="font-size: 11.5px; color: rgba(255,255,255,0.55); width: 96px; flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                            {{ testTemplateParamSpecs[$index]?.label || ('Field ' + ($index + 1)) }}
                           </span>
                           <input
                             type="text"
                             [(ngModel)]="testTemplateParams[$index]"
+                            [placeholder]="testTemplateParamSpecs[$index]?.example || ('Field ' + ($index + 1))"
                             class="wa-input" />
                         </div>
                       }
@@ -434,6 +455,8 @@ export class WhatsAppHubComponent implements OnInit {
   testTemplateName = '';
   testTemplateLanguage = 'en';
   testTemplateParams: string[] = [];
+  testTemplateParamSpecs: TemplateVariableSpec[] = [];
+  testHeaderImageUrl = '';
   isSendingTest = signal(false);
   testFeedback = signal('');
   testError = signal(false);
@@ -488,6 +511,7 @@ export class WhatsAppHubComponent implements OnInit {
 
   readonly formatTemplateTitle = formatTemplateTitle;
   readonly formatStatusLabel = formatTemplateStatusLabel;
+  readonly hasTemplateImageHeader = hasTemplateImageHeader;
 
   loadAll(): void {
     this.isLoading.set(true);
@@ -521,12 +545,18 @@ export class WhatsAppHubComponent implements OnInit {
     const tpl = this.templates().find((t) => t.name === this.testTemplateName);
     if (!tpl) {
       this.testTemplateParams = [];
+      this.testTemplateParamSpecs = [];
+      this.testHeaderImageUrl = '';
       return;
     }
     this.testTemplateLanguage = tpl.language || 'en';
-    const maxIdx = countTemplateVariables(tpl.components);
+    this.testHeaderImageUrl = hasTemplateImageHeader(tpl)
+      ? getDefaultTemplateHeaderImage(tpl)
+      : '';
+    const specs = getTemplateBodyVariableSpecs(tpl);
+    this.testTemplateParamSpecs = specs;
     const defaults = ['Designer', 'Transportation Design', 'Pune Studio'];
-    this.testTemplateParams = Array.from({ length: maxIdx }, (_, i) => defaults[i] || `Value ${i + 1}`);
+    this.testTemplateParams = specs.map((spec, i) => spec.example || defaults[i] || `Value ${i + 1}`);
   }
 
   sendQuickTest(): void {
@@ -536,12 +566,33 @@ export class WhatsAppHubComponent implements OnInit {
       this.testFeedback.set('Please enter a recipient mobile number.');
       return;
     }
-    if (this.testMode === 'template' && !this.testTemplateName) {
-      this.testError.set(true);
-      this.testFeedback.set('Please select a message template.');
-      return;
+    const tpl = this.testMode === 'template' ? this.selectedTestTemplate() : null;
+    if (this.testMode === 'template') {
+      if (!this.testTemplateName) {
+        this.testError.set(true);
+        this.testFeedback.set('Please select a message template.');
+        return;
+      }
+      if (tpl && tpl.status !== 'APPROVED') {
+        this.testError.set(true);
+        this.testFeedback.set(
+          `"${this.formatTemplateTitle(tpl.name)}" is ${this.formatStatusLabel(tpl.status)}. Only Approved templates can be sent.`
+        );
+        return;
+      }
+      if (tpl && hasTemplateImageHeader(tpl) && !this.testHeaderImageUrl.trim()) {
+        this.testError.set(true);
+        this.testFeedback.set('Please provide a valid HTTPS Header Image URL for this template.');
+        return;
+      }
+      if (this.testTemplateParams.some((p) => !p.trim())) {
+        this.testError.set(true);
+        this.testFeedback.set('Please fill in all dynamic template fields before sending.');
+        return;
+      }
     }
 
+    const resolvedLanguage = tpl?.language || this.testTemplateLanguage || 'en';
     this.isSendingTest.set(true);
     this.adminApi
       .sendQuickWhatsAppTest({
@@ -549,8 +600,13 @@ export class WhatsAppHubComponent implements OnInit {
         mode: this.testMode,
         message: this.testMode === 'text' ? this.testMessage : undefined,
         templateName: this.testMode === 'template' ? this.testTemplateName : undefined,
-        languageCode: this.testTemplateLanguage,
-        templateParams: this.testMode === 'template' ? this.testTemplateParams : undefined,
+        languageCode: resolvedLanguage,
+        templateParams:
+          this.testMode === 'template' ? this.testTemplateParams.map((p) => p.trim()) : undefined,
+        headerImageUrl:
+          this.testMode === 'template' && this.testHeaderImageUrl.trim()
+            ? this.testHeaderImageUrl.trim()
+            : undefined,
       })
       .subscribe({
         next: (res) => {
@@ -563,14 +619,16 @@ export class WhatsAppHubComponent implements OnInit {
                 : 'Template message dispatched successfully.'
             );
           } else {
-            this.testFeedback.set(res.message || 'Could not send message.');
+            this.testFeedback.set(formatWhatsAppErrorMessage(res.message || 'Could not send message.'));
           }
           this.loadAll();
         },
         error: (err) => {
           this.isSendingTest.set(false);
           this.testError.set(true);
-          this.testFeedback.set(err?.error?.message || 'Could not send message.');
+          this.testFeedback.set(
+            formatWhatsAppErrorMessage(err?.error?.message || 'Could not send message.')
+          );
         },
       });
   }

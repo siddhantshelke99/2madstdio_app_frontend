@@ -10,9 +10,14 @@ import {
 } from '../../services/admin-api.service';
 import { Course } from '../../../models/course.model';
 import {
-  countTemplateVariables,
+  TemplateVariableSpec,
+  buildTemplatePreview,
   formatTemplateTitle,
+  formatWhatsAppErrorMessage,
   getContactInitials,
+  getDefaultTemplateHeaderImage,
+  getTemplateBodyVariableSpecs,
+  hasTemplateImageHeader,
 } from './whatsapp-format.utils';
 
 @Component({
@@ -186,6 +191,31 @@ import {
                 </div>
               }
 
+              @if (selectedTemplateHasImageHeader()) {
+                <div class="wa-field" style="margin-top: 10px;">
+                  <label class="wa-label">Header Banner Image</label>
+                  <div class="wa-flex-row" style="margin-bottom: 6px; flex-wrap: wrap;">
+                    <button
+                      type="button"
+                      (click)="headerImageUrl = '/images/whatsapp/2nomad_crismistmas.png'"
+                      class="wa-chip-btn">
+                      Use Christmas Banner
+                    </button>
+                    <button
+                      type="button"
+                      (click)="headerImageUrl = '/images/whatsapp/2nomad_newyear.png'"
+                      class="wa-chip-btn">
+                      Use New Year Banner
+                    </button>
+                  </div>
+                  <input
+                    type="text"
+                    [(ngModel)]="headerImageUrl"
+                    placeholder="https://... or /images/whatsapp/2nomad_crismistmas.png"
+                    class="wa-input wa-mono" />
+                </div>
+              }
+
               @if (templateParams.length > 0 || selectedTemplateName) {
                 <div>
                   <div class="wa-flex-between" style="margin-bottom: 8px;">
@@ -202,13 +232,13 @@ import {
                   <div class="wa-stack-sm">
                     @for (param of templateParams; track $index) {
                       <div class="wa-flex-row">
-                        <span style="font-size: 11.5px; color: rgba(255,255,255,0.55); width: 58px; flex-shrink: 0;">
-                          Field {{ $index + 1 }}
+                        <span style="font-size: 11.5px; color: rgba(255,255,255,0.55); width: 92px; flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                          {{ templateParamSpecs[$index]?.label || ('Field ' + ($index + 1)) }}
                         </span>
                         <input
                           type="text"
                           [(ngModel)]="templateParams[$index]"
-                          [placeholder]="'e.g. {{name}} or {{course}}'"
+                          [placeholder]="templateParamSpecs[$index]?.example || 'e.g. {{name}} or {{course}}'"
                           class="wa-input" />
                         <button type="button" (click)="removeTemplateParam($index)" class="wa-btn-danger">✕</button>
                       </div>
@@ -267,9 +297,36 @@ import {
                 </div>
               </div>
               <div class="wa-phone-canvas">
-                <div class="wa-bubble-out">
-                  {{ livePreviewText() }}
-                  <div style="font-size: 10px; color: rgba(255,255,255,0.65); text-align: right; margin-top: 6px;">12:00 PM ✓✓</div>
+                <div class="wa-bubble-out" style="padding: 0; overflow: hidden;">
+                  @if (livePreview().headerImage; as headerImg) {
+                    <img
+                      [src]="headerImg"
+                      alt="Template header preview"
+                      style="width: 100%; max-height: 155px; object-fit: cover; display: block;" />
+                  }
+                  <div style="padding: 10px 14px;">
+                    @if (livePreview().headerText) {
+                      <div style="font-size: 12.5px; font-weight: 700; color: #ffffff; margin-bottom: 5px;">
+                        {{ livePreview().headerText }}
+                      </div>
+                    }
+                    <div>{{ livePreview().bodyText }}</div>
+                    @if (livePreview().footerText) {
+                      <div style="font-size: 10.5px; color: rgba(255,255,255,0.62); margin-top: 6px;">
+                        {{ livePreview().footerText }}
+                      </div>
+                    }
+                    @if (livePreview().buttons.length > 0) {
+                      <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; padding-top: 7px; border-top: 1px solid rgba(255,255,255,0.16);">
+                        @for (btn of livePreview().buttons; track $index) {
+                          <span style="font-size: 11px; font-weight: 700; color: #93c5fd;">
+                            {{ btn.type === 'URL' ? '↗ ' : '↩ ' }}{{ btn.text }}
+                          </span>
+                        }
+                      </div>
+                    }
+                    <div style="font-size: 10px; color: rgba(255,255,255,0.65); text-align: right; margin-top: 6px;">12:00 PM ✓✓</div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -415,7 +472,7 @@ import {
                     <div style="font-weight: 700; color: #ffffff;">{{ r.recipientName || 'Contact' }}</div>
                     <div class="wa-mono" style="font-size: 11px; color: rgba(255,255,255,0.5);">+{{ r.phoneNumber }}</div>
                     @if (r.errorMessage) {
-                      <div style="font-size: 11px; color: #fca5a5; margin-top: 4px;">{{ r.errorMessage }}</div>
+                      <div style="font-size: 11px; color: #fca5a5; margin-top: 4px;">{{ formatFriendlyError(r.errorMessage) }}</div>
                     }
                   </div>
                   <span
@@ -469,36 +526,51 @@ export class WhatsAppCampaignsTabComponent implements OnInit {
   selectedTemplateName = '';
   languageCode = 'en';
   templateParams: string[] = [];
+  templateParamSpecs: TemplateVariableSpec[] = [];
+  headerImageUrl = '';
   messageBody = '';
 
   approvedTemplates = computed(() =>
     (this.templates || []).filter((t) => t.status === 'APPROVED')
   );
 
-  livePreviewText = computed(() => {
+  selectedTemplateHasImageHeader(): boolean {
+    const tpl = this.templates.find((t) => t.name === this.selectedTemplateName);
+    return hasTemplateImageHeader(tpl);
+  }
+
+  livePreview() {
     const sampleName = this.previewRecipients()[0]?.recipientName || 'Aarav Sharma';
     const sampleCourse = this.previewRecipients()[0]?.courseTitle || 'Transportation Design';
     if (this.messageMode === 'text') {
-      return (this.messageBody || 'Write your broadcast message on the left to preview it here...')
-        .replace(/\{\{\s*name\s*\}\}/gi, sampleName)
-        .replace(/\{\{\s*course\s*\}\}/gi, sampleCourse);
+      return {
+        headerImage: '',
+        headerText: '',
+        bodyText: (this.messageBody || 'Write your broadcast message on the left to preview it here...')
+          .replace(/\{\{\s*name\s*\}\}/gi, sampleName)
+          .replace(/\{\{\s*course\s*\}\}/gi, sampleCourse),
+        footerText: '',
+        buttons: [] as Array<{ type: string; text: string; url?: string }>,
+      };
     }
     const tpl = this.templates.find((t) => t.name === this.selectedTemplateName);
-    const bodyComp = tpl?.components?.find((c) => c.type === 'BODY');
-    if (!bodyComp?.text) {
-      return this.selectedTemplateName
-        ? this.formatTemplateTitle(this.selectedTemplateName)
-        : 'Select an approved template on the left to preview.';
+    if (!tpl) {
+      return {
+        headerImage: '',
+        headerText: '',
+        bodyText: this.selectedTemplateName
+          ? this.formatTemplateTitle(this.selectedTemplateName)
+          : 'Select an approved template on the left to preview.',
+        footerText: '',
+        buttons: [] as Array<{ type: string; text: string; url?: string }>,
+      };
     }
-    let rendered = bodyComp.text;
-    this.templateParams.forEach((p, idx) => {
-      const val = (p || `Field ${idx + 1}`)
-        .replace(/\{\{\s*name\s*\}\}/gi, sampleName)
-        .replace(/\{\{\s*course\s*\}\}/gi, sampleCourse);
-      rendered = rendered.replace(new RegExp(`\\{\\{${idx + 1}\\}\\}`, 'g'), val);
+    return buildTemplatePreview(tpl, this.templateParams, {
+      name: sampleName,
+      course: sampleCourse,
+      headerImageOverride: this.headerImageUrl,
     });
-    return rendered;
-  });
+  }
 
   ngOnInit(): void {
     this.loadCourses();
@@ -508,6 +580,7 @@ export class WhatsAppCampaignsTabComponent implements OnInit {
 
   readonly getInitials = getContactInitials;
   readonly formatTemplateTitle = formatTemplateTitle;
+  readonly formatFriendlyError = formatWhatsAppErrorMessage;
 
   formatAudienceLabel(src: string): string {
     switch (src) {
@@ -586,11 +659,22 @@ export class WhatsAppCampaignsTabComponent implements OnInit {
 
   onTemplateSelected(): void {
     const tpl = this.templates.find((t) => t.name === this.selectedTemplateName);
-    if (!tpl) return;
+    if (!tpl) {
+      this.headerImageUrl = '';
+      this.templateParams = [];
+      this.templateParamSpecs = [];
+      return;
+    }
     this.languageCode = tpl.language || 'en';
+    this.headerImageUrl = hasTemplateImageHeader(tpl)
+      ? getDefaultTemplateHeaderImage(tpl)
+      : '';
     const bodyText = tpl.components?.find((c) => c.type === 'BODY')?.text || '';
-    const maxIdx = countTemplateVariables(tpl.components);
-    this.templateParams = Array.from({ length: maxIdx }, (_, i) => (i === 0 ? '{{name}}' : ''));
+    const specs = getTemplateBodyVariableSpecs(tpl);
+    this.templateParamSpecs = specs;
+    this.templateParams = specs.map((spec, i) =>
+      i === 0 ? '{{name}}' : spec.example || '{{course}}'
+    );
     this.messageBody = bodyText;
   }
 
@@ -600,6 +684,7 @@ export class WhatsAppCampaignsTabComponent implements OnInit {
 
   removeTemplateParam(index: number): void {
     this.templateParams = this.templateParams.filter((_, i) => i !== index);
+    this.templateParamSpecs = this.templateParamSpecs.filter((_, i) => i !== index);
   }
 
   appendToken(token: string): void {
@@ -613,9 +698,23 @@ export class WhatsAppCampaignsTabComponent implements OnInit {
       this.bannerMessage.set('Please enter a campaign title.');
       return;
     }
+    const tpl =
+      this.messageMode === 'template'
+        ? this.templates.find((t) => t.name === this.selectedTemplateName) || null
+        : null;
     if (this.messageMode === 'template' && !this.selectedTemplateName) {
       this.bannerError.set(true);
       this.bannerMessage.set('Please select an approved template or switch to Custom Text.');
+      return;
+    }
+    if (this.messageMode === 'template' && tpl && hasTemplateImageHeader(tpl) && !this.headerImageUrl.trim()) {
+      this.bannerError.set(true);
+      this.bannerMessage.set('Please provide a valid HTTPS Header Image URL for this template.');
+      return;
+    }
+    if (this.messageMode === 'template' && this.templateParams.some((p) => !p.trim())) {
+      this.bannerError.set(true);
+      this.bannerMessage.set('Please fill in all dynamic template fields before launching.');
       return;
     }
     if (this.messageMode === 'text' && !this.messageBody.trim()) {
@@ -624,6 +723,7 @@ export class WhatsAppCampaignsTabComponent implements OnInit {
       return;
     }
 
+    const resolvedLanguage = tpl?.language || this.languageCode || 'en';
     this.isSubmitting.set(true);
     this.adminApi
       .createWhatsAppCampaign({
@@ -638,8 +738,12 @@ export class WhatsAppCampaignsTabComponent implements OnInit {
         customNumbersText: this.customNumbersText || undefined,
         messageMode: this.messageMode,
         templateName: this.messageMode === 'template' ? this.selectedTemplateName : undefined,
-        languageCode: this.languageCode || 'en',
-        templateParams: this.templateParams,
+        languageCode: resolvedLanguage,
+        templateParams: this.templateParams.map((p) => p.trim()),
+        headerImageUrl:
+          this.messageMode === 'template' && this.headerImageUrl.trim()
+            ? this.headerImageUrl.trim()
+            : undefined,
         messageBody: this.messageBody,
         launchNow,
       })

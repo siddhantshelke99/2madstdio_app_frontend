@@ -8,9 +8,14 @@ import {
   WhatsAppTemplateRecord,
 } from '../../services/admin-api.service';
 import {
-  countTemplateVariables,
+  TemplateVariableSpec,
+  formatTemplateStatusLabel,
   formatTemplateTitle,
+  formatWhatsAppErrorMessage,
   getContactInitials,
+  getDefaultTemplateHeaderImage,
+  getTemplateBodyVariableSpecs,
+  hasTemplateImageHeader,
 } from './whatsapp-format.utils';
 
 @Component({
@@ -240,7 +245,7 @@ import {
                     <option value="">-- Select a template --</option>
                     @for (t of templates; track t.id) {
                       <option [value]="t.name">
-                        {{ formatTemplateTitle(t.name) }} ({{ t.status === 'APPROVED' ? 'Approved' : 'In Review' }})
+                        {{ formatTemplateTitle(t.name) }} ({{ formatStatusLabel(t.status) }})
                       </option>
                     }
                   </select>
@@ -252,13 +257,37 @@ import {
                     {{ isSending() ? 'Sending...' : 'Send Template' }}
                   </button>
                 </div>
+                @if (selectedReplyTemplate(); as selectedTpl) {
+                  @if (selectedTpl.status !== 'APPROVED') {
+                    <div class="wa-alert wa-alert-warn" style="margin: 0; padding: 8px 12px; font-size: 11.5px;">
+                      <strong>{{ formatTemplateTitle(selectedTpl.name) }}</strong> is currently
+                      <strong>{{ formatStatusLabel(selectedTpl.status) }}</strong>. Meta only delivers Approved templates.
+                    </div>
+                  }
+                }
+                @if (replyHeaderImageUrl || selectedReplyTemplateHasImageHeader()) {
+                  <div class="wa-flex-row" style="gap: 10px;">
+                    @if (replyHeaderImageUrl) {
+                      <img
+                        [src]="replyHeaderImageUrl"
+                        alt="Header banner"
+                        style="width: 56px; height: 32px; object-fit: cover; border-radius: 5px; border: 1px solid rgba(255,255,255,0.12); flex-shrink: 0;" />
+                    }
+                    <input
+                      type="text"
+                      [(ngModel)]="replyHeaderImageUrl"
+                      placeholder="Header image URL or /images/whatsapp/..."
+                      class="wa-input wa-mono"
+                      style="flex: 1;" />
+                  </div>
+                }
                 @if (replyTemplateParams.length > 0) {
                   <div class="wa-flex-row" style="flex-wrap: wrap;">
                     @for (p of replyTemplateParams; track $index) {
                       <input
                         type="text"
                         [(ngModel)]="replyTemplateParams[$index]"
-                        [placeholder]="'Field ' + ($index + 1)"
+                        [placeholder]="replyTemplateParamSpecs[$index]?.label || ('Field ' + ($index + 1))"
                         class="wa-input"
                         style="flex: 1; min-width: 120px;" />
                     }
@@ -314,6 +343,8 @@ export class WhatsAppInboxTabComponent implements OnInit, OnDestroy {
   replyTemplateName = '';
   replyTemplateLanguage = 'en';
   replyTemplateParams: string[] = [];
+  replyTemplateParamSpecs: TemplateVariableSpec[] = [];
+  replyHeaderImageUrl = '';
   isSending = signal(false);
   sendError = signal('');
 
@@ -340,12 +371,18 @@ export class WhatsAppInboxTabComponent implements OnInit, OnDestroy {
 
   readonly getInitials = getContactInitials;
   readonly formatTemplateTitle = formatTemplateTitle;
+  readonly formatStatusLabel = formatTemplateStatusLabel;
+
+  selectedReplyTemplate(): WhatsAppTemplateRecord | null {
+    return this.templates.find((t) => t.name === this.replyTemplateName) || null;
+  }
+
+  selectedReplyTemplateHasImageHeader(): boolean {
+    return hasTemplateImageHeader(this.selectedReplyTemplate());
+  }
 
   formatFriendlyError(msg: string): string {
-    if (/re-engagement|131047|24\s*hour/i.test(msg)) {
-      return 'Outside 24-hour customer care window — send an Approved Template below to message this contact.';
-    }
-    return msg;
+    return formatWhatsAppErrorMessage(msg);
   }
 
   loadConversations(): void {
@@ -375,22 +412,32 @@ export class WhatsAppInboxTabComponent implements OnInit, OnDestroy {
         if (res.data) {
           this.activeThread.set(res.data);
           this.replyMode = this.hasRecentInbound() ? 'text' : 'template';
+          if (this.replyTemplateName) {
+            this.onReplyTemplateChange();
+          }
         }
       },
     });
   }
 
   onReplyTemplateChange(): void {
-    const tpl = this.templates.find((t) => t.name === this.replyTemplateName);
+    const tpl = this.selectedReplyTemplate();
     if (!tpl) {
       this.replyTemplateParams = [];
+      this.replyTemplateParamSpecs = [];
+      this.replyHeaderImageUrl = '';
       return;
     }
     this.replyTemplateLanguage = tpl.language || 'en';
-    const maxIdx = countTemplateVariables(tpl.components);
-    const contact = this.activeThread()?.contactName || 'Designer';
-    this.replyTemplateParams = Array.from({ length: maxIdx }, (_, i) =>
-      i === 0 ? contact : '2NOMADS Program'
+    this.replyHeaderImageUrl = hasTemplateImageHeader(tpl)
+      ? getDefaultTemplateHeaderImage(tpl)
+      : '';
+    const specs = getTemplateBodyVariableSpecs(tpl);
+    this.replyTemplateParamSpecs = specs;
+    const rawContact = this.activeThread()?.contactName?.trim() || '';
+    const contactName = rawContact && !rawContact.startsWith('+') ? rawContact : '';
+    this.replyTemplateParams = specs.map((spec, i) =>
+      i === 0 ? contactName || spec.example || 'Designer' : spec.example || '2NOMADS Program'
     );
   }
 
@@ -407,6 +454,30 @@ export class WhatsAppInboxTabComponent implements OnInit, OnDestroy {
     const thread = this.activeThread();
     if (!thread) return;
     this.sendError.set('');
+
+    const tpl = this.replyMode === 'template' ? this.selectedReplyTemplate() : null;
+    if (this.replyMode === 'template') {
+      if (!this.replyTemplateName) {
+        this.sendError.set('Please select a template.');
+        return;
+      }
+      if (tpl && tpl.status !== 'APPROVED') {
+        this.sendError.set(
+          `"${this.formatTemplateTitle(tpl.name)}" is ${this.formatStatusLabel(tpl.status)}. Only Approved templates can be sent.`
+        );
+        return;
+      }
+      if (tpl && hasTemplateImageHeader(tpl) && !this.replyHeaderImageUrl.trim()) {
+        this.sendError.set('Please provide a valid HTTPS Header Image URL for this template.');
+        return;
+      }
+      if (this.replyTemplateParams.some((p) => !p.trim())) {
+        this.sendError.set('Please fill in all dynamic template fields before sending.');
+        return;
+      }
+    }
+
+    const resolvedLanguage = tpl?.language || this.replyTemplateLanguage || 'en';
     this.isSending.set(true);
 
     this.adminApi
@@ -414,8 +485,13 @@ export class WhatsAppInboxTabComponent implements OnInit, OnDestroy {
         mode: this.replyMode,
         message: this.replyMode === 'text' ? this.replyText : undefined,
         templateName: this.replyMode === 'template' ? this.replyTemplateName : undefined,
-        languageCode: this.replyTemplateLanguage,
-        templateParams: this.replyMode === 'template' ? this.replyTemplateParams : undefined,
+        languageCode: resolvedLanguage,
+        templateParams:
+          this.replyMode === 'template' ? this.replyTemplateParams.map((p) => p.trim()) : undefined,
+        headerImageUrl:
+          this.replyMode === 'template' && this.replyHeaderImageUrl.trim()
+            ? this.replyHeaderImageUrl.trim()
+            : undefined,
         contactName: thread.contactName,
       })
       .subscribe({
