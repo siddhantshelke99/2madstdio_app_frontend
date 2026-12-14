@@ -10,15 +10,12 @@
   <div class="bg bg-hero"></div>
   <div class="wrap">
     <div class="kicker r">Transportation Design · Pune, India</div>
-    <h1 class="r r2">2NOMADS</h1>
+    <h1 class="r r2">2NOMADS<span class="sr-only"> — Transportation Design Studio &amp; Academy in Pune, India</span></h1>
     <p class="lead r r3">We design, sculpt and build machines that move — and we train the people who will design the next ones.</p>
     <div class="btns r r3">
       <a class="btn" href="#enroll">Enroll — Season 01</a>
       <a class="btn ghost" href="#academy">Explore Academy</a>
-      <a class="btn ghost" routerLink="/gallery" style="display: inline-flex; align-items: center; gap: 6px;">
-        <span>Gallery</span>
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
-      </a>
+      <a class="btn ghost" routerLink="/build-your-studio">Build Your Studio</a>
     </div>
   </div>
   <div class="scroll-hint" (click)="scrollToShowcase()" style="cursor: pointer;">Scroll ↓</div>
@@ -79,7 +76,7 @@
         <li><span>01</span>OEM clay modelling — scale and full-size</li>
         <li><span>02</span>Show and working prototypes, EV and ICE</li>
         <li><span>03</span>Hands-on design education</li>
-        <li><span>04</span>In-house EV projects — Oneaxi Scooter</li>
+        <li><span>04</span>In-house EV projects — Maxi Scooter</li>
       </ul>
     </div>
   </div>
@@ -153,7 +150,10 @@
 <!-- =========================================================================
      01 — ACADEMY: Sticky Split-Screen Discipline Index (01 - 05)
      ========================================================================= -->
-<section id="academy" class="atelier-academy-section">
+<section
+  id="academy"
+  class="atelier-academy-section"
+  [attr.data-direction]="disciplineDirection()">
   <!-- Zero-footprint anchor hooks for dropdown deep-links -->
   <span id="transportation-design" class="discipline-anchor-hook" aria-hidden="true"></span>
   <span id="clay-modelling" class="discipline-anchor-hook" aria-hidden="true"></span>
@@ -161,76 +161,67 @@
   <span id="scanning" class="discipline-anchor-hook" aria-hidden="true"></span>
   <span id="prototype" class="discipline-anchor-hook" aria-hidden="true"></span>
 
-  <div class="aca-split">
-    <!-- Left Column: Clean Typographic Index -->
-    <div class="aca-index">
-      <div class="aca-header">
-        <div class="atelier-kicker">
-          <span class="atelier-kicker-rule"></span>
-          <span>ACADEMY · 01 — 05 CURRICULUM</span>
-        </div>
-        <h2 class="aca-headline">Learn from<br>those who build.</h2>
-        <p class="aca-subhead">Concept to prototype — taught by industry-hardened designers in an active working studio. Evening batches so you never miss college or daytime work.</p>
-      </div>
-
-      <nav class="aca-nav" aria-label="Academy Disciplines">
-        @for (d of disciplines; track d.id; let i = $index) {
-          <div class="aca-nav-row" [class.is-active]="activeDiscipline() === i">
-            <button
-              type="button"
-              class="aca-nav-item"
-              [class.active]="activeDiscipline() === i"
-              [attr.aria-expanded]="activeDiscipline() === i"
-              (click)="setDiscipline(i)">
-              <span class="aca-nav-main">
-                <span class="atelier-idx">{{ d.index }}</span>
-                <span class="aca-nav-label">{{ d.title }}</span>
-              </span>
-              <span class="aca-nav-meta">
-                <span class="aca-nav-code">{{ d.code }}</span>
-                <svg class="aca-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="square">
-                  <line x1="5" y1="12" x2="19" y2="12"></line>
-                  <polyline points="13 6 19 12 13 18"></polyline>
-                </svg>
-              </span>
-            </button>
-
-            <!-- Responsive Inline Detail for Mobile (< 980px) -->
-            <div class="aca-mobile-detail">
-              <div class="aca-mobile-img">
-                <img [src]="d.image" [alt]="d.title" loading="lazy">
-              </div>
-              <p class="aca-panel-desc">{{ d.brief }}</p>
-              <ul class="aca-syllabus">
-                @for (item of d.syllabus; track item; let si = $index) {
-                  <li>
-                    <span class="syl-idx">0{{ si + 1 }}</span>
-                    <span>{{ item }}</span>
-                  </li>
-                }
-              </ul>
-            </div>
+  <div class="aca-scroll-pin">
+    <div class="aca-split">
+      <!-- Left Column: Clean Typographic Index -->
+      <div class="aca-index">
+        <div class="aca-header">
+          <div class="atelier-kicker">
+            <span class="atelier-kicker-rule"></span>
+            <span>ACADEMY · 01 — 05 CURRICULUM</span>
           </div>
-        }
-      </nav>
-    </div>
+          <h2 class="aca-headline">Learn from<br>those who build.</h2>
+          <p class="aca-subhead">Concept to prototype — taught by industry-hardened designers in an active working studio. Evening batches so you never miss college or daytime work.</p>
+        </div>
 
-    <!-- Right Column (Sticky): Smooth Cross-Fade Photography, Brief & Technical Syllabus -->
-    <div class="aca-panel-wrap">
-      <div class="aca-sticky-panel">
-        <div class="aca-panel-stage">
+        <nav class="aca-nav" aria-label="Academy Disciplines">
           @for (d of disciplines; track d.id; let i = $index) {
-            <article class="aca-panel-slide" [class.active]="activeDiscipline() === i">
-              <div class="aca-panel-img">
-                <img [src]="d.image" [alt]="d.alt" loading="lazy">
-                <span class="aca-panel-img-meta">{{ d.captionTag }}</span>
-              </div>
-              <div class="aca-panel-content">
-                <div class="aca-panel-top">
-                  <span class="aca-phase-tag">{{ d.phaseLabel }}</span>
-                  <span class="aca-phase-spec">{{ d.specBadge }}</span>
+            <div
+              class="aca-nav-row"
+              [class.is-active]="activeDiscipline() === i"
+              [attr.data-discipline-idx]="i">
+              <button
+                type="button"
+                class="aca-nav-item"
+                [class.active]="activeDiscipline() === i"
+                [attr.aria-expanded]="activeDiscipline() === i"
+                (click)="setDiscipline(i)">
+                <span class="aca-nav-main">
+                  <span class="atelier-idx">{{ d.index }}</span>
+                  <span class="aca-nav-label">{{ d.title }}</span>
+                </span>
+                <span class="aca-nav-meta">
+                  <span class="aca-nav-code">{{ d.code }}</span>
+                  <svg class="aca-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="square">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="13 6 19 12 13 18"></polyline>
+                  </svg>
+                </span>
+              </button>
+
+              <!-- Responsive Inline Detail for Mobile (< 980px) -->
+              <div class="aca-mobile-detail">
+                <div class="aca-mobile-img" [class.has-video]="hasDisciplineVideo(d)">
+                  @if (hasDisciplineVideo(d)) {
+                    <img class="aca-panel-video-backdrop" [src]="d.image" alt="" aria-hidden="true" loading="lazy">
+                    <video
+                      class="aca-panel-video"
+                      [src]="d.video"
+                      [poster]="d.image"
+                      muted
+                      [muted]="true"
+                      loop
+                      playsinline
+                      webkit-playsinline
+                      autoplay
+                      preload="auto"
+                      [attr.aria-label]="d.alt"
+                      (error)="onDisciplineVideoError(d.id)">
+                    </video>
+                  } @else {
+                    <img [src]="d.image" [alt]="d.alt" loading="lazy" decoding="async">
+                  }
                 </div>
-                <h3 class="aca-panel-title">{{ d.title }}</h3>
                 <p class="aca-panel-desc">{{ d.brief }}</p>
                 <ul class="aca-syllabus">
                   @for (item of d.syllabus; track item; let si = $index) {
@@ -241,8 +232,68 @@
                   }
                 </ul>
               </div>
-            </article>
+            </div>
           }
+        </nav>
+      </div>
+
+      <!-- Right Column (Sticky): Motion Cross-Fade Media, Brief & Technical Syllabus -->
+      <div class="aca-panel-wrap">
+        <div class="aca-sticky-panel">
+          <div class="aca-panel-stage">
+            @for (d of disciplines; track d.id; let i = $index) {
+              <article
+                class="aca-panel-slide"
+                [class.active]="activeDiscipline() === i"
+                [attr.data-discipline-idx]="i">
+                <div class="aca-panel-img" [class.has-video]="hasDisciplineVideo(d)">
+                  <div class="aca-panel-media-inner">
+                    @if (hasDisciplineVideo(d)) {
+                      <img class="aca-panel-video-backdrop" [src]="d.image" alt="" aria-hidden="true" loading="lazy">
+                      <video
+                        class="aca-panel-video"
+                        [src]="d.video"
+                        [poster]="d.image"
+                        muted
+                        [muted]="true"
+                        loop
+                        playsinline
+                        webkit-playsinline
+                        autoplay
+                        preload="auto"
+                        [attr.aria-label]="d.alt"
+                        (error)="onDisciplineVideoError(d.id)">
+                      </video>
+                    } @else {
+                      <img [src]="d.image" [alt]="d.alt" loading="eager" decoding="async">
+                    }
+                  </div>
+                  <span class="aca-panel-img-meta" [class.is-live-video]="hasDisciplineVideo(d)">
+                    @if (hasDisciplineVideo(d)) {
+                      <span class="aca-live-dot" aria-hidden="true"></span>
+                    }
+                    <span>{{ d.captionTag }}</span>
+                  </span>
+                </div>
+                <div class="aca-panel-content">
+                  <div class="aca-panel-top">
+                    <span class="aca-phase-tag">{{ d.phaseLabel }}</span>
+                    <span class="aca-phase-spec">{{ d.specBadge }}</span>
+                  </div>
+                  <h3 class="aca-panel-title">{{ d.title }}</h3>
+                  <p class="aca-panel-desc">{{ d.brief }}</p>
+                  <ul class="aca-syllabus">
+                    @for (item of d.syllabus; track item; let si = $index) {
+                      <li [style.--stagger-idx]="si">
+                        <span class="syl-idx">0{{ si + 1 }}</span>
+                        <span>{{ item }}</span>
+                      </li>
+                    }
+                  </ul>
+                </div>
+              </article>
+            }
+          </div>
         </div>
       </div>
     </div>
@@ -431,17 +482,6 @@
             </div>
           </div>
         </div>
-
-        <div class="oem-scrub-bar-wrap" aria-hidden="true">
-          <div class="oem-scrub-track">
-            <div class="oem-scrub-fill" id="oemScrubFill"></div>
-          </div>
-          <div class="oem-scrub-steps" id="oemScrubSteps">
-            <span class="is-active" data-step="0">01 CLAY</span>
-            <span data-step="1">02 SCAN LOOP</span>
-            <span data-step="2">03 PROTOTYPE</span>
-          </div>
-        </div>
       </div>
     </div>
   </div>
@@ -575,9 +615,9 @@
     <div class="gallery-grid" id="galleryGrid">
 
       <!-- 01: BSA Bobber 350 Video Reel (Featured 8-col) -->
-      <article class="gallery-card bento-wide is-video-card" data-category="work" data-tags="work prototype reels" data-media-type="video" data-video-src="images/gallery/bsa-bobber-showcase.mp4" tabindex="0" role="button" aria-label="Play BSA Bobber 350 Show Prototype reel video in lightbox">
+      <article class="gallery-card bento-wide is-video-card" data-category="work" data-tags="work prototype reels" data-media-type="video" data-video-src="/images/gallery/bsa-bobber-showcase.mp4" tabindex="0" role="button" aria-label="Play BSA Bobber 350 Show Prototype reel video in lightbox">
         <div class="gallery-thumb">
-          <img src="images/gallery/bsa-bobber-350-show.jpg" alt="BSA Bobber 350 Show Prototype built for Classic Legends" loading="lazy">
+          <img src="/images/gallery/bsa-bobber-350-show.jpg" decoding="async" alt="BSA Bobber 350 Show Prototype built for Classic Legends" loading="lazy">
           <div class="gallery-video-badge">VIDEO REEL · 08 SEC</div>
           <div class="gallery-overlay">
             <span class="gallery-meta-line">01 / PROTOTYPE REEL · CLASSIC LEGENDS</span>
@@ -598,13 +638,12 @@
       <!-- 02: Kapil Dev Studio Clay Review (4-col) -->
       <article class="gallery-card" data-category="clay" data-tags="clay studio milestone" tabindex="0" role="button" aria-label="View Automotive Clay Review with Kapil Dev">
         <div class="gallery-thumb">
-          <img src="images/gallery/kapil-dev-clay-car-review.jpg" alt="Kapil Dev and automotive styling directors inspecting clay car model" loading="lazy">
+          <img src="/images/gallery/kapil-dev-clay-car-review.jpg" alt="Kapil Dev and automotive styling directors inspecting clay car model" loading="lazy" decoding="async">
           <div class="gallery-overlay">
             <span class="gallery-meta-line">02 / STUDIO MILESTONE · CLAY REVIEW</span>
             <h3 class="gallery-card-title">Kapil Dev Visit</h3>
-            <p class="gallery-card-desc">Indian cricket icon Kapil Dev reviewing physical passenger car proportions on the studio coordinate inspection bench.</p>
-          </div>  
-          <div claNss="gallery-expand-btn" aria-hidden="true">
+            <p class="gallery-card-desc">Indian cricket icon Kapil Dev visits the studio to inspect physical passenger car proportions on the coordinate measuring bench.</p>         </div>  
+          <div class="gallery-expand-btn" aria-hidden="true">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square">
               <polyline points="15 3 21 3 21 9"></polyline>
               <polyline points="9 21 3 21 3 15"></polyline>
@@ -618,7 +657,7 @@
       <!-- 03: Full-Scale Clay Sports Coupe (6-col) -->
       <article class="gallery-card bento-half" data-category="clay" data-tags="clay craft studio coupe" tabindex="0" role="button" aria-label="View Full-Scale Clay Sports Coupe">
         <div class="gallery-thumb">
-          <img src="images/gallery/full-scale-clay-coupe-studio.jpg" alt="Automotive styling modellers hand-sculpting full-scale clay sports coupe" loading="lazy">
+          <img src="/images/gallery/full-scale-clay-coupe-studio.jpg" alt="Automotive styling modellers hand-sculpting full-scale clay sports coupe" loading="lazy" decoding="async">
           <div class="gallery-overlay">
             <span class="gallery-meta-line">03 / CLAY SURFACING · 1:1 SCALE</span>
             <h3 class="gallery-card-title">Full-Scale Clay Model DB11</h3>
@@ -638,7 +677,7 @@
       <!-- 04: 1:1 Shelby Cobra 427 (6-col) -->
       <article class="gallery-card bento-half" data-category="work" data-tags="work prototype classic 1:1" tabindex="0" role="button" aria-label="View 1:1 Shelby Cobra 427 Build">
         <div class="gallery-thumb">
-          <img src="images/gallery/shelby-cobra-assembly-team.jpg" alt="1:1 Shelby Cobra 427 physical build and team assembly at 2NOMADS" loading="lazy">
+          <img src="/images/gallery/shelby-cobra-assembly-team.jpg" alt="1:1 Shelby Cobra 427 physical build and team assembly at 2NOMADS" loading="lazy" decoding="async">
           <div class="gallery-overlay">
             <span class="gallery-meta-line">04 / CAPSTONE PROTOTYPE · 1:1</span>
             <h3 class="gallery-card-title">1:1 Shelby Cobra 427</h3>
@@ -656,12 +695,12 @@
       </article>
 
       <!-- 05: Oneaxi EV Scooter (4-col) -->
-      <article class="gallery-card" data-category="work" data-tags="work prototype ev scooter" tabindex="0" role="button" aria-label="View Oneaxi EV Scooter Studio Prototype">
+      <article class="gallery-card" data-category="work" data-tags="work prototype ev scooter" tabindex="0" role="button" aria-label="View Maxi EV Scooter Studio Prototype">
         <div class="gallery-thumb">
-          <img src="images/gallery/oneaxi-electric-scooter-studio.jpg" alt="Oneaxi electric scooter in-house studio prototype" loading="lazy">
+          <img src="/images/gallery/oneaxi-electric-scooter-studio.jpg" alt="Maxi electric scooter in-house studio prototype" loading="lazy" decoding="async">
           <div class="gallery-overlay">
-            <span class="gallery-meta-line">05 / IN-HOUSE EV · ONEAXI</span>
-            <h3 class="gallery-card-title">Oneaxi EV Scooter</h3>
+            <span class="gallery-meta-line">05 / IN-HOUSE EV · Maxi</span>
+            <h3 class="gallery-card-title">Maxi EV Scooter</h3>
             <p class="gallery-card-desc">In-house electric maxi-scooter featuring sculpted front aero fairing, trellis subframe, and Season 01 student build architecture.</p>
           </div>
           <div class="gallery-expand-btn" aria-hidden="true">
@@ -678,10 +717,10 @@
       <!-- 06: JAWA 42 Custom (8-col) -->
       <article class="gallery-card bento-wide" data-category="work" data-tags="work prototype custom motorcycle" tabindex="0" role="button" aria-label="View JAWA 42 Custom Motorcycle Build">
         <div class="gallery-thumb">
-          <img src="images/gallery/jawa42-custom-profile.jpg" alt="JAWA 42  military theme side elevation" loading="lazy">
+          <img src="/images/gallery/jawa42-custom-profile.jpg" alt="JAWA 42 military theme side elevation" loading="lazy" decoding="async">
           <div class="gallery-overlay">
             <span class="gallery-meta-line">06 / WORKING CUSTOM · CLASSIC LEGENDS</span>
-            <h3 class="gallery-card-title">New JAWA 42 </h3>
+            <h3 class="gallery-card-title">New JAWA 42</h3>
             <p class="gallery-card-desc">Hand-formed fuel tank contours, lowered suspension stance, custom AVL exhaust, and satin military green livery.</p>
           </div>
           <div class="gallery-expand-btn" aria-hidden="true">
@@ -741,7 +780,7 @@
       </button>
 
       <div class="gl-stage" id="glStage">
-        <img class="gl-image" id="glImage" src="" alt="" draggable="false">
+        <img class="gl-image" id="glImage" alt="Selected 2NOMADS studio project preview" draggable="false">
         <video class="gl-video" id="glVideo" src="" controls playsinline loop style="display:none;"></video>
       </div>
 
@@ -901,7 +940,7 @@
         <article class="cred-item">
           <span class="cred-idx">03</span>
           <h3 class="cred-title">OEM Commissions</h3>
-          <p class="cred-desc">Delivered show and running prototypes for Classic Legends (JAWA 42, BSA Bobber 350), Hindustan Motors, and Pluto Mobility alongside the in-house Oneaxi EV.</p>
+          <p class="cred-desc">Delivered show and running prototypes for Classic Legends (JAWA 42, BSA Bobber 350), Hindustan Motors, and Pluto Mobility alongside the in-house Maxi EV.</p>
         </article>
         <article class="cred-item">
           <span class="cred-idx">04</span>
@@ -1007,21 +1046,23 @@
     <div class="footer-wrap">
       <div class="footer-col footer-col--brand">
         <div class="footer-brand">2<b>NOMADS</b></div>
-        <p class="footer-tagline">Transportation Design Studio &amp; Academy<br>Mahasainik Industrial Estate Rd, opp. to Philips company,<br>T Block, MIDC, Bhosari, Pimpri-Chinchwad, Maharashtra 411026</p>
-        <p class="footer-entity">VN VIDYUT PVT. LTD.</p>
+        <p class="footer-tagline">Transportation Design Studio &amp; Academy<br>MSEI, Plot No. T-153/1, Mahasainik Industrial Estate Rd, opp. to Philips company,<br>T Block, MIDC, Bhosari, Pune, Pimpri-Chinchwad, Maharashtra 411026</p>
+        <p class="footer-entity">VN VIDYUT PRIVATE LIMITED</p>
       </div>
 
       <div class="footer-col footer-col--nav">
         <span class="footer-col-label">Index</span>
-        <a href="#who-we-are">Who We Are</a>
-        <a href="#story">The Story of 2NOMADS</a>
-        <a href="#academy">Academy Curriculum</a>
-        <a href="#enroll">Master Classes · Season 01</a>
+        <a href="/#who-we-are">Who We Are</a>
+        <a href="/#story">The Story of 2NOMADS</a>
+        <a href="/#academy">Academy Curriculum</a>
+        <a href="/#enroll">Master Classes · Season 01</a>
         <a routerLink="/studio">OEM Studio Services</a>
         <a routerLink="/build-your-studio">Build Your Studio</a>
         <a routerLink="/gallery">Full 70+ Archive</a>
         <a routerLink="/careers">Careers &amp; Apprenticeships</a>
-        <a href="#testimony">Alumni Testimony</a>
+        <a href="/#testimony">Alumni Testimony</a>
+        <a routerLink="/contact">Contact Desk</a>
+        <a routerLink="/privacy-policy">Privacy Policy</a>
       </div>
 
       <div class="footer-col footer-col--contact">

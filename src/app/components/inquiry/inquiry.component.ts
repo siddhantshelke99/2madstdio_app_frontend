@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { AnalyticsService } from '../../services/analytics.service';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ApiService } from '../../services/api.service';
@@ -373,6 +374,7 @@ import { ApiService } from '../../services/api.service';
 export class InquiryComponent {
   private fb = inject(FormBuilder);
   private api = inject(ApiService);
+  private analytics = inject(AnalyticsService);
 
   loading = signal(false);
   success = signal(false);
@@ -409,6 +411,7 @@ export class InquiryComponent {
         this.loading.set(false);
         if (res.success) {
           this.success.set(true);
+          this.analytics.trackInquirySubmit(val.type || 'studio_project', 'inquiry_form');
         } else {
           this.error.set(res.message || 'Submission failed.');
         }

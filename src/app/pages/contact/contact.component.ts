@@ -33,7 +33,7 @@ import { InquiryComponent } from '../../components/inquiry/inquiry.component';
               <span class="cp-rule"></span>
               <span>ATELIER DISPATCH · BHOSARI, PUNE</span>
             </div>
-            <h1 class="cp-title">Direct Studio<br>&amp; OEM Desk.</h1>
+            <h1 class="cp-title">Direct Studio <br>&amp; OEM Desk.</h1>
             <p class="cp-lead">
               Submit a confidential OEM clay modelling brief, exhibition showpiece RFP, or Academy admissions question directly to founder R Donshong Koren.
             </p>
@@ -63,6 +63,7 @@ import { InquiryComponent } from '../../components/inquiry/inquiry.component';
           </div>
 
           <div class="contact-page-right">
+            <h2 class="sr-only">Project Brief &amp; Studio Location</h2>
             <app-inquiry></app-inquiry>
           </div>
         </div>
@@ -102,6 +103,8 @@ import { InquiryComponent } from '../../components/inquiry/inquiry.component';
         <div>© 2026 2NOMADS Transportation Design Studio &amp; Academy · Pune, India</div>
         <div class="footer-links">
           <a routerLink="/" class="footer-home-link">Return to Website</a>
+          <span class="sep-dot">·</span>
+          <a routerLink="/privacy-policy" class="footer-home-link">Privacy Policy</a>
           <span class="sep-dot">·</span>
           <a routerLink="/admin/login" class="admin-link">Staff &amp; Admin Portal</a>
         </div>

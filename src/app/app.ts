@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Router, RouterOutlet, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs';
 import { WhatsappBtnComponent } from './components/whatsapp-btn/whatsapp-btn.component';
+import { SeoService } from './services/seo.service';
 
 @Component({
   selector: 'app-root',
@@ -21,9 +22,11 @@ import { WhatsappBtnComponent } from './components/whatsapp-btn/whatsapp-btn.com
 })
 export class App {
   private router = inject(Router);
+  private seo = inject(SeoService);
   isAdminRoute = signal(false);
 
   constructor() {
+    this.seo.init();
     this.router.events
       .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
       .subscribe((event) => {

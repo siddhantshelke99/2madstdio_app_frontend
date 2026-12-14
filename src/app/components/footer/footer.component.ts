@@ -13,10 +13,10 @@ import { RouterModule } from '@angular/router';
           <div class="footer-brand">2<b>NOMADS</b></div>
           <p class="footer-tagline">
             Transportation Design Studio &amp; Academy<br>
-            Mahasainik Industrial Estate Rd, opp. to Philips company,<br>
-            T Block, MIDC, Bhosari, Pimpri-Chinchwad, Maharashtra 411026
+            MSEI, Plot No. T-153/1, Mahasainik Industrial Estate Rd, opp. to Philips company,<br>
+            T Block, MIDC, Bhosari, Pune, Pimpri-Chinchwad, Maharashtra 411026
           </p>
-          <p class="footer-entity">VN VIDYUT PVT. LTD.</p>
+          <p class="footer-entity">VN VIDYUT PRIVATE LIMITED</p>
         </div>
 
         <div class="footer-col footer-col--nav">
@@ -28,6 +28,7 @@ import { RouterModule } from '@angular/router';
           <a routerLink="/register">Master Classes · Season 01</a>
           <a routerLink="/gallery">Full 70+ Archive</a>
           <a routerLink="/careers">Careers &amp; Apprenticeships</a>
+          <a routerLink="/contact">Contact Desk</a>
           <a routerLink="/privacy-policy">Privacy Policy</a>
         </div>
 

@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { environment } from '../../../environments/environment';
+import { AnalyticsService } from '../../services/analytics.service';
 
 @Component({
   selector: 'app-whatsapp-btn',
@@ -20,6 +21,7 @@ import { environment } from '../../../environments/environment';
       <!-- Action Button -->
       <a
         [href]="whatsappUrl"
+        (click)="onWhatsAppClick()"
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat with 2NOMADS on WhatsApp"
@@ -32,7 +34,13 @@ import { environment } from '../../../environments/environment';
   `,
 })
 export class WhatsappBtnComponent {
+  private analytics = inject(AnalyticsService);
+
   whatsappUrl = `https://wa.me/${environment.whatsappNumber}?text=${encodeURIComponent(
     environment.whatsappDefaultMessage
   )}`;
+
+  onWhatsAppClick(): void {
+    this.analytics.trackContactClick('whatsapp', 'floating_whatsapp_btn');
+  }
 }

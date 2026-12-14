@@ -21,6 +21,7 @@ interface DisciplineSpec {
   specBadge: string;
   captionTag: string;
   image: string;
+  video?: string;
   alt: string;
   brief: string;
   syllabus: string[];
@@ -76,6 +77,8 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
   isVideoMuted = signal<boolean>(true);
   activeDiscipline = signal<number>(0);
+  disciplineDirection = signal<'down' | 'up'>('down');
+  failedDisciplineVideos = signal<Record<string, boolean>>({});
   expandedTestimonials = signal<Record<string, boolean>>({});
 
   readonly storyPillars: Array<{ index: string; label: string; detail: string }> = [
@@ -317,6 +320,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       specBadge: '04 WK · ±0.02 MM',
       captionTag: 'BLUE-LIGHT LASER · POINT CLOUD',
       image: '/media/scan-poster.jpg',
+      video: '/media/scan-video.mp4',
       alt: 'Optical blue-light 3D laser scanning of a clay scooter buck',
       brief:
         'Bridge the physical buck and mathematical CAD loop. Capture full-size clay models in 3D, decimate point clouds, and reverse-engineer clean surfaces back into engineering.',
@@ -357,21 +361,27 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   };
 
   private cleanupFns: Array<() => void> = [];
+  private academyMainEl: HTMLElement | null = null;
+  private academyProgrammaticScroll: {
+    index: number;
+    targetTop: number;
+    expiresAt: number;
+  } | null = null;
+  private academyInView = true;
 
   ngOnInit(): void {}
 
   ngAfterViewInit(): void {
     if (!this.isBrowser) return;
 
+    this.initPageInteractions();
+
     this.route.fragment.subscribe((frag) => {
       if (!frag) return;
       if (frag in this.disciplineIndexByFragment) {
-        this.activeDiscipline.set(this.disciplineIndexByFragment[frag]);
-        const scrollAcademy = () => {
-          document.getElementById('academy')?.scrollIntoView({ behavior: 'smooth' });
-        };
-        setTimeout(scrollAcademy, 100);
-        setTimeout(scrollAcademy, 350);
+        const idx = this.disciplineIndexByFragment[frag];
+        setTimeout(() => this.scrollToDiscipline(idx), 120);
+        setTimeout(() => this.scrollToDiscipline(idx), 360);
         return;
       }
 
@@ -401,17 +411,117 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     const onDisciplineEvent = (e: Event) => {
       const id = (e as CustomEvent<string>).detail;
       if (id in this.disciplineIndexByFragment) {
-        this.activeDiscipline.set(this.disciplineIndexByFragment[id]);
+        this.scrollToDiscipline(this.disciplineIndexByFragment[id]);
       }
     };
     window.addEventListener('atelier:discipline', onDisciplineEvent);
     this.cleanupFns.push(() => window.removeEventListener('atelier:discipline', onDisciplineEvent));
+  }
 
-    this.initPageInteractions();
+  hasDisciplineVideo(d: DisciplineSpec): boolean {
+    return Boolean(d.video && !this.failedDisciplineVideos()[d.id]);
+  }
+
+  onDisciplineVideoError(id: string): void {
+    this.failedDisciplineVideos.update((prev) => ({ ...prev, [id]: true }));
   }
 
   setDiscipline(index: number): void {
-    this.activeDiscipline.set(index);
+    this.scrollToDiscipline(index);
+  }
+
+  private prefersReducedMotion(): boolean {
+    return (
+      this.isBrowser &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
+  }
+
+  private activateDiscipline(index: number): void {
+    const clamped = Math.max(0, Math.min(this.disciplines.length - 1, index));
+    const current = this.activeDiscipline();
+    if (clamped !== current) {
+      this.disciplineDirection.set(clamped > current ? 'down' : 'up');
+      this.activeDiscipline.set(clamped);
+    }
+    if (this.isBrowser) {
+      requestAnimationFrame(() => this.syncDisciplineVideos(clamped));
+    }
+  }
+
+  private syncDisciplineVideos(activeIdx: number): void {
+    const academy = document.getElementById('academy');
+    if (!academy) return;
+
+    const isDesktop = window.innerWidth > 980;
+    const videos = [...academy.querySelectorAll('video.aca-panel-video')] as HTMLVideoElement[];
+
+    videos.forEach((video) => {
+      const inMobileSlot = Boolean(video.closest('.aca-mobile-detail'));
+      const slotVisible = isDesktop ? !inMobileSlot : inMobileSlot;
+      const slide = video.closest('[data-discipline-idx]');
+      const idx = slide ? Number(slide.getAttribute('data-discipline-idx')) : -1;
+
+      video.muted = true;
+      video.defaultMuted = true;
+      video.playsInline = true;
+      video.loop = true;
+
+      if (slotVisible && idx === activeIdx && (this.academyInView || !isDesktop)) {
+        if (video.paused) {
+          video.play().catch(() => {});
+        }
+      } else if (!video.paused) {
+        video.pause();
+      }
+    });
+  }
+
+  private scrollToDiscipline(index: number): void {
+    const clamped = Math.max(0, Math.min(this.disciplines.length - 1, index));
+    this.activateDiscipline(clamped);
+
+    const section = document.getElementById('academy');
+    if (!section) return;
+
+    if (window.innerWidth <= 980 || this.prefersReducedMotion()) {
+      const targetEl =
+        (section.querySelector(`.aca-nav-row[data-discipline-idx="${clamped}"]`) as HTMLElement | null) ||
+        section;
+      targetEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      return;
+    }
+
+    const main = this.academyMainEl || document.getElementById('main');
+    const useMain = Boolean(main && main.scrollHeight > main.clientHeight + 2);
+    const viewportHeight = useMain && main ? main.clientHeight : window.innerHeight;
+    const rect = section.getBoundingClientRect();
+    const totalDist = rect.height - viewportHeight;
+
+    if (totalDist <= 20) {
+      section.scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+
+    const total = this.disciplines.length;
+    const stepCenterProgress = clamped === 0 ? 0.04 : (clamped + 0.5) / total;
+    const currentScrollTop = useMain && main ? main.scrollTop : window.scrollY;
+    const targetTop = Math.max(0, currentScrollTop + rect.top + stepCenterProgress * totalDist);
+
+    section.style.setProperty('--aca-progress', stepCenterProgress.toFixed(4));
+    section.style.setProperty('--aca-step-progress', '0.5');
+
+    this.academyProgrammaticScroll = {
+      index: clamped,
+      targetTop,
+      expiresAt: performance.now() + 950,
+    };
+
+    if (useMain && main) {
+      main.scrollTo({ top: targetTop, behavior: 'smooth' });
+    } else {
+      window.scrollTo({ top: targetTop, behavior: 'smooth' });
+    }
   }
 
   isTestimonialExpanded(id: string): boolean {
@@ -496,9 +606,102 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     }
     revealSections();
 
+    this.initAcademyScrollShowcase(main);
     this.initGallerySystem(main);
     this.initShowcaseVideoScrubber(main);
     this.initClayScrollShowcase(main);
+  }
+
+  /**
+   * Scroll-driven Academy Curriculum stepper:
+   * - Pins the split-screen curriculum showcase on desktop viewports while
+   *   scrubbing cleanly forward and backward across 01..05 as #main scrolls.
+   * - Coordinates programmatic click/deep-link scrolls without intermediate flash
+   *   and keeps scanning video playback synced to the active slide.
+   */
+  private initAcademyScrollShowcase(main: HTMLElement): void {
+    const section = document.getElementById('academy');
+    if (!section) return;
+
+    this.academyMainEl = main;
+
+    if ('IntersectionObserver' in window) {
+      const obs = new IntersectionObserver(
+        (entries) => {
+          this.academyInView = entries.some((entry) => entry.isIntersecting);
+          this.syncDisciplineVideos(this.activeDiscipline());
+        },
+        { root: main, threshold: 0.02 }
+      );
+      obs.observe(section);
+      this.cleanupFns.push(() => obs.disconnect());
+    }
+
+    const cancelProgrammatic = () => {
+      this.academyProgrammaticScroll = null;
+    };
+    window.addEventListener('wheel', cancelProgrammatic, { passive: true });
+    window.addEventListener('touchstart', cancelProgrammatic, { passive: true });
+    this.cleanupFns.push(() => {
+      window.removeEventListener('wheel', cancelProgrammatic);
+      window.removeEventListener('touchstart', cancelProgrammatic);
+    });
+
+    let rafPending = false;
+    const updateFromScroll = () => {
+      rafPending = false;
+
+      if (window.innerWidth <= 980 || this.prefersReducedMotion()) {
+        section.style.removeProperty('--aca-progress');
+        section.style.setProperty('--aca-step-progress', '1');
+        this.syncDisciplineVideos(this.activeDiscipline());
+        return;
+      }
+
+      const useMain = main.scrollHeight > main.clientHeight + 2;
+      const viewportHeight = useMain ? main.clientHeight : window.innerHeight;
+      const currentTop = useMain ? main.scrollTop : window.scrollY;
+      const rect = section.getBoundingClientRect();
+      const totalDist = rect.height - viewportHeight;
+      if (totalDist <= 20) return;
+
+      const rawProgress = Math.max(0, Math.min(1, -rect.top / totalDist));
+      section.style.setProperty('--aca-progress', rawProgress.toFixed(4));
+
+      const prog = this.academyProgrammaticScroll;
+      if (prog) {
+        if (performance.now() < prog.expiresAt && Math.abs(currentTop - prog.targetTop) > 6) {
+          this.activateDiscipline(prog.index);
+          return;
+        }
+        this.academyProgrammaticScroll = null;
+      }
+
+      const total = this.disciplines.length;
+      const scaled = rawProgress * total;
+      const nextIdx = Math.min(total - 1, Math.max(0, Math.floor(scaled)));
+      const stepProgress = rawProgress >= 1 ? 1 : Math.max(0, Math.min(1, scaled - nextIdx));
+
+      section.style.setProperty('--aca-step-progress', stepProgress.toFixed(4));
+      this.activateDiscipline(nextIdx);
+    };
+
+    const scheduleUpdate = () => {
+      if (rafPending) return;
+      rafPending = true;
+      requestAnimationFrame(updateFromScroll);
+    };
+
+    main.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate, { passive: true });
+    this.cleanupFns.push(() => {
+      main.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
+    });
+
+    updateFromScroll();
   }
 
   /**
@@ -511,9 +714,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   private initClayScrollShowcase(main: HTMLElement): void {
     const showcase = document.getElementById('oem-scroll-showcase');
     const videoEl = document.getElementById('clayScrollVideo') as HTMLVideoElement | null;
-    const fillEl = document.getElementById('oemScrubFill');
     const callouts = [...document.querySelectorAll('.oem-callout-item')] as HTMLElement[];
-    const stepLabels = [...document.querySelectorAll('#oemScrubSteps span')] as HTMLElement[];
 
     if (!showcase) return;
 
@@ -573,12 +774,8 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
     const updateUI = (progress: number) => {
       showcase.style.setProperty('--scrub-progress', progress.toFixed(4));
-      if (fillEl) {
-        fillEl.style.width = `${(progress * 100).toFixed(1)}%`;
-      }
       const activeIdx = progress < 0.34 ? 0 : progress < 0.68 ? 1 : 2;
       callouts.forEach((el, idx) => el.classList.toggle('is-active', idx === activeIdx));
-      stepLabels.forEach((el, idx) => el.classList.toggle('is-active', idx === activeIdx));
     };
 
     updateUI(0);

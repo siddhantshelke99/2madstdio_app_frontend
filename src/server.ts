@@ -10,6 +10,14 @@ import { join } from 'node:path';
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
 const app = express();
+app.disable('x-powered-by');
+
+app.use((req, res, next) => {
+  if (req.path === '/admin' || req.path.startsWith('/admin/')) {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
+  }
+  next();
+});
 const angularApp = new AngularNodeAppEngine();
 
 /**

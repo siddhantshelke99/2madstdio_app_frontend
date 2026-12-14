@@ -2,6 +2,7 @@ import { Component, AfterViewInit, OnDestroy, inject, PLATFORM_ID, signal } from
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { RouterModule, Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs';
+import { AnalyticsService } from '../../services/analytics.service';
 
 @Component({
   selector: 'app-header',
@@ -9,11 +10,11 @@ import { filter } from 'rxjs';
   imports: [CommonModule, RouterModule],
   template: `
     <header id="hdr" [class.solid]="isScrolled() || isSubPage()">
-      <a class="logo" (click)="scrollTo('#home')" [routerLink]="['/']" style="cursor: pointer;">2<b>NOMADS</b></a>
+      <a class="logo" (click)="scrollTo('#home', $event)" [routerLink]="['/']" style="cursor: pointer;">2<b>NOMADS</b></a>
 
       <nav class="top">
         <div class="item" data-nav="who-we-are">
-          <a (click)="scrollTo('#who-we-are')" style="cursor: pointer;">Who We Are</a>
+          <a href="/#who-we-are" (click)="scrollTo('#who-we-are', $event)" style="cursor: pointer;">Who We Are</a>
         </div>
         <i class="sep"></i>
 
@@ -22,11 +23,11 @@ import { filter } from 'rxjs';
             Academy <i class="caret"></i>
           </button>
           <div class="drop">
-            <a (click)="scrollTo('#transportation-design')" style="cursor: pointer;">Transportation Design</a>
-            <a (click)="scrollTo('#clay-modelling')" style="cursor: pointer;">Clay Modelling</a>
-            <a (click)="scrollTo('#digital-sculpting')" style="cursor: pointer;">Digital Sculpting</a>
-            <a (click)="scrollTo('#scanning')" style="cursor: pointer;">Scanning</a>
-            <a (click)="scrollTo('#prototype')" style="cursor: pointer;">Prototype — Show &amp; Working</a>
+            <a href="/#transportation-design" (click)="scrollTo('#transportation-design', $event)" style="cursor: pointer;">Transportation Design</a>
+            <a href="/#clay-modelling" (click)="scrollTo('#clay-modelling', $event)" style="cursor: pointer;">Clay Modelling</a>
+            <a href="/#digital-sculpting" (click)="scrollTo('#digital-sculpting', $event)" style="cursor: pointer;">Digital Sculpting</a>
+            <a href="/#scanning" (click)="scrollTo('#scanning', $event)" style="cursor: pointer;">Scanning</a>
+            <a href="/#prototype" (click)="scrollTo('#prototype', $event)" style="cursor: pointer;">Prototype — Show &amp; Working</a>
             <a routerLink="/register" (click)="openDropdown.set(null)" class="drop-cta">Register Online — Season 01 →</a>
           </div>
         </div>
@@ -37,8 +38,9 @@ import { filter } from 'rxjs';
             Studio <i class="caret"></i>
           </button>
           <div class="drop">
-            <a (click)="scrollTo('#clay-service')" style="cursor: pointer;">Clay Service (Home)</a>
-            <a (click)="scrollTo('#prototype-service')" style="cursor: pointer;">Prototype Service (Home)</a>
+            <a routerLink="/studio" (click)="openDropdown.set(null)" style="cursor: pointer;">OEM Studio Services</a>
+            <a href="/#clay-service" (click)="scrollTo('#clay-service', $event)" style="cursor: pointer;">Clay Service (Home)</a>
+            <a href="/#prototype-service" (click)="scrollTo('#prototype-service', $event)" style="cursor: pointer;">Prototype Service (Home)</a>
             <a routerLink="/build-your-studio" (click)="openDropdown.set(null)" class="drop-cta" style="margin-top: 4px; font-weight: 700;">
               Build Your Studio →
             </a>
@@ -57,7 +59,7 @@ import { filter } from 'rxjs';
         <i class="sep"></i>
 
         <div class="item" data-nav="testimony">
-          <a (click)="scrollTo('#testimony')" style="cursor: pointer;">Testimony</a>
+          <a href="/#testimony" (click)="scrollTo('#testimony', $event)" style="cursor: pointer;">Testimony</a>
         </div>
 
         <!-- REGISTER BUTTON ROUTING DIRECTLY TO /register -->
@@ -96,30 +98,31 @@ import { filter } from 'rxjs';
     <!-- FULLSCREEN MOBILE MENU DRAWER -->
     <div class="overlay" id="overlay" [class.on]="isMenuOpen()">
       <div class="big">
-        <a (click)="menuNavigate('#who-we-are')">Who We Are</a>
-        <a (click)="menuNavigate('#story')">Our Story</a>
+        <a href="/#who-we-are" (click)="menuNavigate('#who-we-are', $event)">Who We Are</a>
+        <a href="/#story" (click)="menuNavigate('#story', $event)">Our Story</a>
         
         <button type="button" (click)="toggleSubMenu('m-academy')">Academy {{ subMenuOpen() === 'm-academy' ? '−' : '+' }}</button>
         <div class="sub" [class.on]="subMenuOpen() === 'm-academy'">
-          <a (click)="menuNavigate('#transportation-design')">Transportation Design</a><br>
-          <a (click)="menuNavigate('#clay-modelling')">Clay Modelling</a><br>
-          <a (click)="menuNavigate('#digital-sculpting')">Digital Sculpting</a><br>
-          <a (click)="menuNavigate('#scanning')">Scanning</a><br>
-          <a (click)="menuNavigate('#prototype')">Prototype — Show &amp; Working</a>
+          <a href="/#transportation-design" (click)="menuNavigate('#transportation-design', $event)">Transportation Design</a><br>
+          <a href="/#clay-modelling" (click)="menuNavigate('#clay-modelling', $event)">Clay Modelling</a><br>
+          <a href="/#digital-sculpting" (click)="menuNavigate('#digital-sculpting', $event)">Digital Sculpting</a><br>
+          <a href="/#scanning" (click)="menuNavigate('#scanning', $event)">Scanning</a><br>
+          <a href="/#prototype" (click)="menuNavigate('#prototype', $event)">Prototype — Show &amp; Working</a>
         </div>
 
         <button type="button" (click)="toggleSubMenu('m-studio')">Studio {{ subMenuOpen() === 'm-studio' ? '−' : '+' }}</button>
         <div class="sub" [class.on]="subMenuOpen() === 'm-studio'">
-          <a (click)="menuNavigate('#clay-service')">Clay Service (Home)</a><br>
-          <a (click)="menuNavigate('#prototype-service')">Prototype Service (Home)</a><br>
+          <a routerLink="/studio" (click)="closeMenu()">OEM Studio Services</a><br>
+          <a href="/#clay-service" (click)="menuNavigate('#clay-service', $event)">Clay Service (Home)</a><br>
+          <a href="/#prototype-service" (click)="menuNavigate('#prototype-service', $event)">Prototype Service (Home)</a><br>
           <a routerLink="/build-your-studio" (click)="closeMenu()" style="color: var(--accent); font-weight: 700;">Build Your Studio →</a>
         </div>
 
         <a routerLink="/gallery" (click)="isMenuOpen.set(false)">Gallery</a>
         <a routerLink="/careers" (click)="isMenuOpen.set(false)">Careers</a>
         <a routerLink="/register" (click)="isMenuOpen.set(false)" style="color: var(--accent); font-weight: 800;">Register Online →</a>
-        <a (click)="menuNavigate('#testimony')">Testimony</a>
-        <a (click)="menuNavigate('#contact')">Contact</a>
+        <a href="/#testimony" (click)="menuNavigate('#testimony', $event)">Testimony</a>
+        <a routerLink="/contact" (click)="isMenuOpen.set(false)">Contact</a>
 
         <!-- PROVISION FOR ADMIN LOGIN IN MOBILE MENU -->
         <div class="mobile-admin-wrap">
@@ -133,13 +136,13 @@ import { filter } from 'rxjs';
       </div>
 
       <div class="side">
-        <h4>Studio</h4>
+        <div class="side-heading">Studio</div>
         <p>MSEI, Plot No. T-153/1<br>Bhosari, Pune 411026</p>
-        <h4>Email</h4>
-        <p><a href="mailto:dkoren@2nomadstudio.com">dkoren&#64;2nomadstudio.com</a></p>
-        <h4>Phone &amp; Landline</h4>
-        <p><a href="tel:+917385933321">+91 73859 33321</a><br><a href="tel:+912027128267">020-2712 8267</a></p>
-        <h4>Studio Hours</h4>
+        <div class="side-heading">Email</div>
+        <p><a href="mailto:dkoren@2nomadstudio.com" (click)="trackContact('email')">dkoren&#64;2nomadstudio.com</a></p>
+        <div class="side-heading">Phone &amp; Landline</div>
+        <p><a href="tel:+917385933321" (click)="trackContact('phone')">+91 73859 33321</a><br><a href="tel:+912027128267" (click)="trackContact('landline')">020-2712 8267</a></p>
+        <div class="side-heading">Studio Hours</div>
         <p>Mon – Fri · from 11:00 AM<br>Classes: Mon – Fri 6:30–10 PM, Sun 11 AM–8 PM<br>Saturday closed</p>
 
         <div class="side-admin-footer">
@@ -371,7 +374,14 @@ export class HeaderComponent implements AfterViewInit, OnDestroy {
     this.subMenuOpen.update((cur) => (cur === id ? null : id));
   }
 
-  scrollTo(targetId: string): void {
+  private readonly analytics = inject(AnalyticsService);
+
+  trackContact(channel: 'email' | 'phone' | 'landline'): void {
+    this.analytics.trackContactClick(channel, 'mobile_menu_drawer');
+  }
+
+  scrollTo(targetId: string, event?: Event): void {
+    event?.preventDefault();
     this.openDropdown.set(null);
     this.isMenuOpen.set(false);
 
@@ -398,16 +408,28 @@ export class HeaderComponent implements AfterViewInit, OnDestroy {
       return;
     }
 
-    const el = document.getElementById(cleanId);
-    if (el) {
+    const disciplineIds = new Set([
+      'transportation-design',
+      'clay-modelling',
+      'digital-sculpting',
+      'scanning',
+      'prototype',
+    ]);
+    if (disciplineIds.has(cleanId)) {
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new CustomEvent('atelier:discipline', { detail: cleanId }));
       }
+      return;
+    }
+
+    const el = document.getElementById(cleanId);
+    if (el) {
       el.scrollIntoView({ behavior: 'smooth' });
     }
   }
 
-  menuNavigate(targetId: string): void {
+  menuNavigate(targetId: string, event?: Event): void {
+    event?.preventDefault();
     this.isMenuOpen.set(false);
     this.scrollTo(targetId);
   }

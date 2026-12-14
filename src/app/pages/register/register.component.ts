@@ -74,6 +74,7 @@ import { RegistrationComponent } from '../../components/registration/registratio
         </section>
 
         <main class="form-wrapper reg-rise" style="--rise-delay: 160ms;">
+          <h2 class="sr-only">Academy Course Application Form</h2>
           <app-registration></app-registration>
         </main>
       </div>
@@ -82,6 +83,8 @@ import { RegistrationComponent } from '../../components/registration/registratio
         <div>© 2026 2NOMADS Transportation Design Studio &amp; Academy · Pune, India</div>
         <div class="footer-links">
           <a routerLink="/" class="footer-home-link">Return to Website</a>
+          <span class="sep-dot">·</span>
+          <a routerLink="/privacy-policy" class="footer-home-link">Privacy Policy</a>
           <span class="sep-dot">·</span>
           <a routerLink="/admin/login" class="admin-link">Staff &amp; Admin Portal</a>
         </div>

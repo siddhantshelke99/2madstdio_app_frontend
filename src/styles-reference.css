@@ -79,7 +79,7 @@ nav.top .sep{width:1px;height:14px;background:var(--line)}
 .overlay .sub.on{display:block}
 .overlay .sub a{font:300 18px/2 var(--body);color:var(--muted);letter-spacing:0}
 .overlay .side{border-left:1px solid var(--line);padding-left:4vw;align-self:end}
-.overlay .side h4{font:500 11px/1 var(--body);letter-spacing:.3em;text-transform:uppercase;color:var(--accent);margin:26px 0 10px}
+.overlay .side h4,.overlay .side .side-heading{font:500 11px/1 var(--body);letter-spacing:.3em;text-transform:uppercase;color:var(--accent);margin:26px 0 10px}
 .overlay .side p{font-size:16px;line-height:1.6;color:var(--muted);font-weight:300}
 
 /* ---------- SECTIONS ---------- */
@@ -284,7 +284,7 @@ section.in .r4{transition-delay:.46s}
   .contact-grid h4{font-size:15px}
   .contact-grid p,.contact-grid a{font-size:26px}
   .btn{font-size:17px;padding:24px 46px}
-  .overlay .side p{font-size:22px}.overlay .side h4{font-size:15px}
+  .overlay .side p{font-size:22px}.overlay .side h4,.overlay .side .side-heading{font-size:15px}
   .overlay .sub a{font-size:26px}
   footer{font-size:16px}
 }
@@ -1570,7 +1570,7 @@ nav.top>.item.active>a.nav-cta,nav.top>.item.active>button.nav-cta{background:va
 .overlay .big a:hover,.overlay .big button:hover{color:var(--accent);transform:translateX(6px)}
 .overlay .sub a{font:400 16px/2.1 var(--body);color:var(--silver)}
 .overlay .sub a:hover{color:#fff}
-.overlay .side h4{color:var(--accent);font:600 10px/1 var(--body);letter-spacing:0.24em}
+.overlay .side h4,.overlay .side .side-heading{color:var(--accent);font:600 10px/1 var(--body);letter-spacing:0.24em}
 .overlay .side p{font:400 15px/1.65 var(--body);color:var(--silver)}
 
 /* ------------------------------------------------------------------

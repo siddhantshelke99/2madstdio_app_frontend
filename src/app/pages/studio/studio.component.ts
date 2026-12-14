@@ -249,6 +249,7 @@ export interface StudioService {
               </p>
 
               <div class="inquiry-highlights">
+                <h3 class="sr-only">Studio Project Engagement Guarantees</h3>
                 <div class="inquiry-highlight-item">
                   <svg class="inq-hi-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">
                     <rect x="3" y="11" width="18" height="11" rx="1"></rect>
@@ -400,7 +401,7 @@ export class StudioPageComponent implements OnInit {
       category: 'clay',
       categoryLabel: 'Clay Modelling & Surfacing',
       model: '2NOMADS 1:1 Full-Scale Bridge Bench',
-      image: '/images/gallery/clay-bike-surfacing-grid.jpg',
+      image: '/images/gallery/studio-07.jpg',
       specs: '3800mm x 1600mm Bed · Dual Vernier Height Towers · ±0.05mm Datum Tolerance',
       description: 'Heavy ground-steel coordinate datum fixture designed for two-wheeler and vehicle scale clay blockouts with precision horizontal/vertical measuring calipers.',
       utility: 'Establishes symmetric reference points from centerline and verifies package hardpoints across clay surface sweeps.'

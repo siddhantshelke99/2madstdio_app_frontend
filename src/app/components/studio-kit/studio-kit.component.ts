@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, computed, effect, signal, viewChild, viewChildren, OnDestroy } from '@angular/core';
+import { Component, ElementRef, computed, effect, inject, signal, viewChild, viewChildren, OnDestroy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AnalyticsService } from '../../services/analytics.service';
 
 type Category = 'Furniture & Storage' | 'Tools & Measuring' | 'Clay & Materials' | 'Workshop & Safety' | 'Demo Models' | 'Digital & Scanning' | 'Fabrication & Finishing';
 
@@ -114,6 +115,7 @@ export class StudioKitComponent implements OnDestroy {
   private formObserver?: IntersectionObserver;
   readonly enquiryInView = signal(false);
 
+  private readonly analytics = inject(AnalyticsService);
   readonly form;
 
   constructor(fb: FormBuilder) {
@@ -247,6 +249,7 @@ export class StudioKitComponent implements OnDestroy {
     } else {
       window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent('Studio Equipment Enquiry - ' + v.name)}&body=${encodeURIComponent(body)}`;
     }
+    this.analytics.trackStudioKitInquiry(this.selected().length);
     this.status.set(`Your enquiry is ready. Press send in ${via === 'whatsapp' ? 'WhatsApp' : 'your email app'} to deliver it.`);
   }
 }

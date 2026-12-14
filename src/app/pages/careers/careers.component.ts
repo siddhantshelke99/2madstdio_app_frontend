@@ -10,7 +10,11 @@ import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { HeaderComponent } from '../../components/header/header.component';
+import { FooterComponent } from '../../components/footer/footer.component';
 import { ApiService } from '../../services/api.service';
+import { AnalyticsService } from '../../services/analytics.service';
+import { SeoService } from '../../services/seo.service';
+import { SITE_ORIGIN } from '../../services/seo.config';
 
 export interface JobPosition {
   id: string;
@@ -30,7 +34,7 @@ export interface JobPosition {
 @Component({
   selector: 'app-careers-page',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, HeaderComponent],
+  imports: [CommonModule, RouterModule, FormsModule, HeaderComponent, FooterComponent],
   template: `
     <app-header></app-header>
 
@@ -63,6 +67,7 @@ export interface JobPosition {
           </div>
 
           <!-- Position Cards Grid -->
+          <h2 class="sr-only">Current Studio &amp; Engineering Openings</h2>
           <div class="positions-list">
             @for (pos of filteredPositions(); track pos.id) {
               <article class="position-card">
@@ -163,7 +168,7 @@ export interface JobPosition {
               <button type="button" class="btn-primary" (click)="openApplyModal(null)">
                 <span>Submit Open Application</span>
               </button>
-              <a href="mailto:dkoren@2nomadstudio.com" class="direct-email-link">
+              <a href="mailto:dkoren@2nomadstudio.com" (click)="trackEmailClick()" class="direct-email-link">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
                 <span>dkoren&#64;2nomadstudio.com</span>
               </a>
@@ -331,6 +336,7 @@ export interface JobPosition {
         </div>
       }
     </main>
+    <app-footer></app-footer>
   `,
   styles: [`
     :host {
@@ -1001,6 +1007,8 @@ export interface JobPosition {
 })
 export class CareersComponent implements OnInit {
   private api = inject(ApiService);
+  private analytics = inject(AnalyticsService);
+  private seo = inject(SeoService);
   private platformId = inject(PLATFORM_ID);
   private isBrowser = isPlatformBrowser(this.platformId);
 
@@ -1160,12 +1168,12 @@ export class CareersComponent implements OnInit {
       id: 'ev-packaging-engineer',
       title: 'EV Powertrain & Mechanical Packaging Engineer',
       department: 'prototype',
-      departmentLabel: 'IN-HOUSE EV · ONEAXI',
+      departmentLabel: 'IN-HOUSE EV · Maxi',
       location: 'Pune Studio (On-Site)',
       type: 'Full-Time',
       experience: '2–5 Years',
-      tagline: 'Engineer electric powertrain packaging, battery enclosures, and chassis kinematics for Oneaxi EV.',
-      description: 'Support the development of our in-house indigenous electric scooter (Oneaxi). You will package battery modules, hub drive systems, suspension linkages, and ergonomic rider triangles into compact, production-viable frames.',
+      tagline: 'Engineer electric powertrain packaging, battery enclosures, and chassis kinematics for Maxi EV.',
+      description: 'Support the development of our in-house indigenous electric scooter (Maxi). You will package battery modules, hub drive systems, suspension linkages, and ergonomic rider triangles into compact, production-viable frames.',
       responsibilities: [
         'Package battery packs, controllers, and wiring harnesses into lightweight tubular or monocoque frames.',
         'Perform CAD packaging in SolidWorks/CATIA with attention to center of gravity and vehicle dynamics.',
@@ -1199,6 +1207,25 @@ export class CareersComponent implements OnInit {
     if (this.isBrowser) {
       window.scrollTo(0, 0);
     }
+    this.seo.setRouteExtraSchemas('/careers', [
+      {
+        '@type': 'ItemList',
+        '@id': `${SITE_ORIGIN}/careers#openings`,
+        name: '2NOMADS Studio Open Positions in Pune',
+        numberOfItems: this.positions.length,
+        itemListElement: this.positions.map((pos, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: pos.title,
+          description: `${pos.departmentLabel} · ${pos.location} · ${pos.type} (${pos.experience}) — ${pos.tagline}`,
+          url: `${SITE_ORIGIN}/careers`,
+        })),
+      },
+    ]);
+  }
+
+  trackEmailClick(): void {
+    this.analytics.trackContactClick('email', 'careers_open_application');
   }
 
   openApplyModal(pos: JobPosition | null): void {
@@ -1250,12 +1277,14 @@ export class CareersComponent implements OnInit {
       next: () => {
         this.isSubmitting.set(false);
         this.isSubmitted.set(true);
+        this.analytics.trackCareerApplication(this.candidateForm.role || 'General Open Portfolio');
       },
       error: (err) => {
         console.warn('Career application inquiry fallback:', err);
         // Fallback smooth confirmation even if backend network is offline
         this.isSubmitting.set(false);
         this.isSubmitted.set(true);
+        this.analytics.trackCareerApplication(this.candidateForm.role || 'General Open Portfolio');
       },
     });
   }

@@ -4,6 +4,7 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { ApiService } from '../../services/api.service';
+import { AnalyticsService } from '../../services/analytics.service';
 import { Course } from '../../models/course.model';
 import { StudentRegistrationPayload } from '../../models/student.model';
 
@@ -12,7 +13,7 @@ const DEFAULT_COURSES: Course[] = [
     id: '484296ae-092f-4095-844f-afd6b915d644',
     title: 'Master Classes Season 01: Concept to Prototype',
     slug: 'masterclasses-season-01',
-    description: '1:1 scale clay model, Class-A digital surfaces, and running Oneaxi EV prototype.',
+    description: '1:1 scale clay model, Class-A digital surfaces, and running Maxi EV prototype.',
     duration: '16 Weeks',
     mode: 'hybrid',
     fee: 120000,
@@ -1589,6 +1590,7 @@ const DEFAULT_COURSES: Course[] = [
 export class RegistrationComponent implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
   private api = inject(ApiService);
+  private analytics = inject(AnalyticsService);
   private route = inject(ActivatedRoute);
   private platformId = inject(PLATFORM_ID);
   private isBrowser = isPlatformBrowser(this.platformId);
@@ -1822,6 +1824,10 @@ export class RegistrationComponent implements OnInit, OnDestroy {
           this.successName.set(val.fullName);
           this.successCourse.set(selectedCourse?.title || 'Selected Course');
           this.successBatch.set(val.preferredBatch);
+          this.analytics.trackCourseRegistration(
+            selectedCourse?.title || 'Selected Course',
+            val.preferredBatch
+          );
           const randNum = Math.floor(1000 + Math.random() * 9000);
           this.confirmationRef.set(`2NOMADS-S01-${randNum}`);
           if (this.isBrowser) window.scrollTo({ top: 0, behavior: 'smooth' });

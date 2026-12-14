@@ -11,6 +11,9 @@ import {
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { HeaderComponent } from '../../components/header/header.component';
+import { FooterComponent } from '../../components/footer/footer.component';
+import { SeoService } from '../../services/seo.service';
+import { SITE_ORIGIN } from '../../services/seo.config';
 
 export interface AccordionItem {
   id: string | number;
@@ -25,7 +28,7 @@ export interface AccordionItem {
 @Component({
   selector: 'app-gallery-page',
   standalone: true,
-  imports: [CommonModule, RouterModule, HeaderComponent],
+  imports: [CommonModule, RouterModule, HeaderComponent, FooterComponent],
   template: `
     <app-header></app-header>
 
@@ -50,7 +53,7 @@ export interface AccordionItem {
                   class="batch-btn"
                   role="tab"
                   [attr.aria-selected]="currentBatch() === $index">
-                  <span>0{{ $index + 1 }} ({{ $index * pageSize + 1 }}–{{ ($index + 1) * pageSize }})</span>
+                  <span>0{{ $index + 1 }} ({{ $index * pageSize + 1 }}–{{ getBatchEnd($index) }})</span>
                 </button>
               }
             </div>
@@ -63,6 +66,7 @@ export interface AccordionItem {
         class="cont"
         [class.s--inactive]="contInactive()"
         [class.s--el-active]="activeColIndex() !== null"
+        [attr.data-cols]="visibleItems().length"
         aria-label="Interactive Studio Curtain Gallery">
         <div class="cont__inner">
           @for (item of visibleItems(); track item.id; let idx = $index) {
@@ -73,7 +77,7 @@ export interface AccordionItem {
               (click)="activateColumn(idx)">
               <div class="el__overflow">
                 <div class="el__inner">
-                  <div class="el__bg"></div>
+                  <div class="el__bg" role="img" [attr.aria-label]="item.title + ' — ' + item.subtitle"></div>
                   <div class="el__preview-cont">
                     <span class="el__preview-cat">{{ item.category }}</span>
                     <h2 class="el__heading">{{ item.title }}</h2>
@@ -242,6 +246,7 @@ export interface AccordionItem {
         </div>
       }
     </main>
+    <app-footer></app-footer>
   `,
   styles: [`
     :host {
@@ -843,6 +848,40 @@ export interface AccordionItem {
       transition-delay: 0.6s;
     }
 
+    @media (min-width: 861px) {
+      .cont[data-cols="4"] .el:not(.s--active) {
+        width: 24.25%;
+      }
+      .cont[data-cols="4"] .el:nth-child(1):not(.s--active) {
+        transform: translate3d(0%, 0, 0);
+        transform-origin: 50% 50%;
+      }
+      .cont[data-cols="4"] .el:nth-child(1):not(.s--active) .el__bg { transform: translate3d(0cqw, 0, 0); }
+
+      .cont[data-cols="4"] .el:nth-child(2):not(.s--active) {
+        transform: translate3d(104.123711%, 0, 0);
+        transform-origin: 154.123711% 50%;
+      }
+      .cont[data-cols="4"] .el:nth-child(2):not(.s--active) .el__bg { transform: translate3d(-25.25cqw, 0, 0); }
+
+      .cont[data-cols="4"] .el:nth-child(3):not(.s--active) {
+        transform: translate3d(208.247423%, 0, 0);
+        transform-origin: 258.247423% 50%;
+      }
+      .cont[data-cols="4"] .el:nth-child(3):not(.s--active) .el__bg { transform: translate3d(-50.5cqw, 0, 0); }
+
+      .cont[data-cols="4"] .el:nth-child(4):not(.s--active) {
+        transform: translate3d(312.371134%, 0, 0);
+        transform-origin: 362.371134% 50%;
+      }
+      .cont[data-cols="4"] .el:nth-child(4):not(.s--active) .el__bg { transform: translate3d(-75.75cqw, 0, 0); }
+
+      .cont[data-cols="4"].s--el-active .el:nth-child(1):not(.s--active) { transform: scale(0.5) translate3d(0%, 0, 0); }
+      .cont[data-cols="4"].s--el-active .el:nth-child(2):not(.s--active) { transform: scale(0.5) translate3d(104.123711%, 0, 0); }
+      .cont[data-cols="4"].s--el-active .el:nth-child(3):not(.s--active) { transform: scale(0.5) translate3d(208.247423%, 0, 0); }
+      .cont[data-cols="4"].s--el-active .el:nth-child(4):not(.s--active) { transform: scale(0.5) translate3d(312.371134%, 0, 0); }
+    }
+
     .gallery-nav-footer {
       display: flex;
       justify-content: space-between;
@@ -1137,6 +1176,7 @@ export interface AccordionItem {
 })
 export class GalleryComponent implements OnInit, OnDestroy {
   private platformId = inject(PLATFORM_ID);
+  private seo = inject(SeoService);
   private isBrowser = isPlatformBrowser(this.platformId);
 
   /** Starts true briefly so staggered curtain animation sweeps down on load & batch swap. */
@@ -1144,7 +1184,7 @@ export class GalleryComponent implements OnInit, OnDestroy {
   activeColIndex = signal<number | null>(null);
   private revealTimer: any = null;
 
-  /** 5 expanding curtain columns per set matching the 5-panel stage animation (30 builds = 6 sets). */
+  /** 5 expanding curtain columns per set matching the 5-panel stage animation. */
   readonly pageSize = 5;
   currentBatch = signal<number>(0);
 
@@ -1152,7 +1192,7 @@ export class GalleryComponent implements OnInit, OnDestroy {
   activeModalItem = signal<AccordionItem | null>(null);
   modalIndex = signal<number>(0);
 
-  // 18 Automotive Studio Prototypes & Clay Sculpting Projects
+  // Automotive Studio Prototypes & Clay Sculpting Projects
   studioItems: AccordionItem[] = [
     {
       id: 's1',
@@ -1162,15 +1202,6 @@ export class GalleryComponent implements OnInit, OnDestroy {
       credit: 'R Donshong Koren & 2NOMADS Workshop',
       image: '/media/gallery/jawa42-custom-profile.jpg',
       category: 'Prototype Show',
-    },
-    {
-      id: 's2',
-      title: 'Clay Surfacing Grid',
-      subtitle: '1:1 Wheelbase & Stance Blueprint',
-      quote: 'Mastering two-wheeler architecture, wheelbase stance, and physical packaging.',
-      credit: 'Automotive Clay Bench',
-      image: '/media/gallery/clay-bike-surfacing-grid.jpg',
-      category: 'Clay Design Process',
     },
     {
       id: 's3',
@@ -1186,7 +1217,7 @@ export class GalleryComponent implements OnInit, OnDestroy {
       title: 'Maxi EV Scooter',
       subtitle: 'In-House Urban EV Platform',
       quote: 'Aerodynamic crimson front fairing and exposed trellis chassis designed from scratch.',
-      credit: 'Oneaxi Studio Project',
+      credit: 'Maxi Studio Project',
       image: '/media/gallery/oneaxi-electric-scooter-studio.jpg',
       category: 'EV Mobility',
     },
@@ -1237,7 +1268,7 @@ export class GalleryComponent implements OnInit, OnDestroy {
     },
     {
       id: 's10',
-      title: 'Dukati Panigale Tharmocol Model',
+      title: 'Ducati Panigale Thermocol Model',
       subtitle: 'Mounted on Testing Turntable Jig',
       quote: 'Hand-sculpted fairing buck aligned on multi-axis coordinate tooling table.',
       credit: '2NOMADS Prototyping',
@@ -1327,7 +1358,7 @@ export class GalleryComponent implements OnInit, OnDestroy {
     },
     {
       id: 's20',
-      title: 'Full-Scale Clay Full Scale Clay Model DB11',
+      title: 'Full-Scale Clay Model DB11',
       subtitle: 'Three Modellers Hand-Surfacing',
       quote: 'Precision sweeps carving shoulder lines across a full-size automotive clay coupe.',
       credit: 'Automotive Styling Studio',
@@ -1442,6 +1473,27 @@ export class GalleryComponent implements OnInit, OnDestroy {
   });
 
   ngOnInit(): void {
+    this.seo.setRouteExtraSchemas('/gallery', [
+      {
+        '@type': 'ItemList',
+        '@id': `${SITE_ORIGIN}/gallery#archive`,
+        name: '2NOMADS Automotive Clay & Prototype Archive',
+        numberOfItems: this.currentDataset().length,
+        itemListElement: this.currentDataset().map((item, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          item: {
+            '@type': 'ImageObject',
+            name: item.title,
+            caption: `${item.subtitle} — ${item.quote}`,
+            contentUrl: item.image.startsWith('http')
+              ? item.image
+              : `${SITE_ORIGIN}${item.image.startsWith('/') ? item.image : '/' + item.image}`,
+            creator: { '@type': 'Organization', name: '2NOMADS' },
+          },
+        })),
+      },
+    ]);
     if (this.isBrowser) {
       window.scrollTo({ top: 0, behavior: 'instant' });
       this.triggerCurtainReveal();
@@ -1462,6 +1514,10 @@ export class GalleryComponent implements OnInit, OnDestroy {
 
   getDisplayIndex(idx: number): number {
     return idx + 1 + this.currentBatch() * this.pageSize;
+  }
+
+  getBatchEnd(batchIndex: number): number {
+    return Math.min((batchIndex + 1) * this.pageSize, this.currentDataset().length);
   }
 
   getGlobalNumber(idx: number): string {
