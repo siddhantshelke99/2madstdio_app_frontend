@@ -1,149 +1,332 @@
-<section id="studio-kit" class="kit relative isolate overflow-hidden px-4 py-20 sm:px-8 lg:px-12">
-  <div class="blob blob-a" aria-hidden="true"></div>
-  <div class="blob blob-b" aria-hidden="true"></div>
+<section id="studio-kit" class="turnkey-studio">
+  <div class="ts-wrap">
 
-  <div class="mx-auto max-w-7xl">
-    <!-- Heading -->
-    <header class="rise max-w-3xl">
-      <p class="eyebrow text-xs font-semibold uppercase">Studio Setup Solutions</p>
-      <h1 class="mt-3 text-4xl font-bold leading-tight sm:text-6xl">Build your own <span class="shine">design studio.</span></h1>
-      <p class="muted mt-4 text-base sm:text-lg">
-        Furniture, tools, clay, digital and fabrication equipment, safety gear and demonstration models. Pick what you need and send us one enquiry.
-      </p>
+    <!-- HERO: Finished Turnkey Studios -->
+    <header class="ts-hero">
+      <div class="ts-hero-copy">
+        <div class="atelier-kicker">
+          <span class="atelier-kicker-rule"></span>
+          <span>TURNKEY STUDIO INFRASTRUCTURE · END-TO-END</span>
+        </div>
+
+        <h1 class="ts-headline">We build studios<br><em>like this.</em></h1>
+
+        <p class="ts-lead">
+          From an empty concrete shell to a calibrated, active transportation design studio. We plan, fabricate, light, equip, and commission complete clay, CAD, and prototyping spaces for universities, OEMs, and mobility startups — so you never have to piece together dozens of equipment vendors yourself.
+        </p>
+
+        <div class="ts-hero-actions">
+          <button type="button" class="ts-btn-primary" (click)="scrollToEnquiry()">
+            <span>Plan Your Studio Build</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="13 6 19 12 13 18"></polyline>
+            </svg>
+          </button>
+          <a href="https://wa.me/917385933321?text=Hello%202NOMADS!%20We%20would%20like%20to%20discuss%20building%20a%20turnkey%20design%20studio." target="_blank" rel="noopener" class="ts-btn-secondary">
+            <span>WhatsApp Studio Desk</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Interactive Featured Built-Studio Stage -->
+      <div class="ts-hero-stage">
+        <div class="ts-stage-frame" (click)="openLightbox(activeHeroBuild())" role="button" tabindex="0" (keydown.enter)="openLightbox(activeHeroBuild())" [attr.aria-label]="'Inspect ' + activeHeroBuild().title">
+          <img
+            [src]="activeHeroBuild().image"
+            [alt]="activeHeroBuild().alt"
+            class="ts-stage-img"
+            loading="eager">
+          <div class="ts-stage-scrim"></div>
+          <div class="ts-stage-caption">
+            <span class="ts-stage-tag">{{ activeHeroBuild().tag }}</span>
+            <p class="ts-stage-title">{{ activeHeroBuild().title }}</p>
+            <span class="ts-stage-hint">Click to view full studio</span>
+          </div>
+        </div>
+
+        <div class="ts-stage-tabs" role="tablist" aria-label="Featured Completed Studios">
+          @for (b of builds.slice(0, 4); track b.id; let i = $index) {
+            <button
+              type="button"
+              role="tab"
+              class="ts-stage-tab"
+              [class.is-active]="heroPreviewIndex() === i"
+              [attr.aria-selected]="heroPreviewIndex() === i"
+              (click)="selectHeroBuild(i)">
+              <span class="ts-tab-idx">{{ b.index }}</span>
+              <span class="ts-tab-name">{{ b.category }}</span>
+            </button>
+          }
+        </div>
+      </div>
     </header>
-    <h2 class="sr-only">Studio Equipment Catalog &amp; Configuration</h2>
 
-    <!-- Filters -->
-    <div class="mt-10 flex flex-wrap items-center gap-2" role="group" aria-label="Filter equipment">
-      <button type="button" *ngFor="let c of categories" class="chip rounded-full px-4 py-2 text-sm"
-        [class.chip-on]="active() === c" [attr.aria-pressed]="active() === c" (click)="active.set(c)">
-        {{ c }}
-      </button>
-      <button type="button" class="link ml-auto text-sm" (click)="selectAllVisible()">Select all shown</button>
+    <!-- 4-Pillar Value Bar -->
+    <div class="ts-metrics-bar">
+      <div class="ts-metric">
+        <span class="ts-metric-val">END-TO-END</span>
+        <span class="ts-metric-lbl">Bare Floor to Commissioned Studio</span>
+      </div>
+      <div class="ts-metric">
+        <span class="ts-metric-val">CUSTOM BUILT</span>
+        <span class="ts-metric-lbl">Reflection Tunnels, Plates &amp; Benches</span>
+      </div>
+      <div class="ts-metric">
+        <span class="ts-metric-val">SINGLE PARTNER</span>
+        <span class="ts-metric-lbl">We Source, Install &amp; Calibrate Everything</span>
+      </div>
+      <div class="ts-metric">
+        <span class="ts-metric-val">ONBOARDING</span>
+        <span class="ts-metric-lbl">Faculty &amp; Team Training Included</span>
+      </div>
     </div>
 
-    <!-- Equipment grid -->
-    <ul class="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-      <li #card *ngFor="let e of visible(); let i = index" class="reveal" [style.--delay]="(i % 4) * 90 + 'ms'">
-        <article class="glass card flex h-full flex-col rounded-3xl p-3" [class.card-on]="isSelected(e)"
-          (pointermove)="tilt($event)" (pointerleave)="untilt($event)">
-          <!-- Photo -->
-          <button type="button" class="photo block w-full overflow-hidden rounded-2xl" (click)="open(e)"
-            [attr.aria-label]="'View details: ' + e.name">
-            <img *ngIf="!missing().has(e.id); else soon" [src]="e.image" [alt]="e.name" width="732" height="380" loading="lazy"
-              class="h-40 w-full object-contain" (error)="noPhoto(e.id)" />
-            <ng-template #soon><span class="soon flex h-40 items-center justify-center text-sm">Photo coming soon</span></ng-template>
-          </button>
-          <!-- Information -->
-          <div class="flex flex-1 flex-col px-2 pb-1 pt-4">
-            <p class="eyebrow text-[10px] font-semibold uppercase">{{ e.category }}</p>
-            <h3 class="mt-1 text-lg font-semibold leading-snug">{{ e.name }}</h3>
-            <p class="muted mt-2 text-sm">{{ e.info }}</p>
-            <div class="mt-auto flex items-center justify-between gap-2 pt-4">
-              <button type="button" class="link text-sm" (click)="open(e)">Details</button>
-              <button type="button" class="chip rounded-full px-4 py-1.5 text-sm" [class.chip-on]="isSelected(e)"
-                [attr.aria-pressed]="isSelected(e)" (click)="toggle(e)">
-                {{ isSelected(e) ? '✓ Added' : '+ Add' }}
-              </button>
-            </div>
+    <!-- SECTION 01: Post-Build Finished Studio Gallery -->
+    <div class="ts-section-block">
+      <div class="ts-section-head">
+        <div>
+          <div class="atelier-kicker">
+            <span class="atelier-kicker-rule"></span>
+            <span>COMPLETED STUDIO ENVIRONMENTS</span>
           </div>
-        </article>
-      </li>
-    </ul>
-
-    <!-- Enquiry -->
-    <div #enquiry class="mt-24 grid gap-6 lg:grid-cols-5">
-      <aside class="glass rounded-3xl p-6 lg:col-span-2">
-        <div class="flex items-center justify-between">
-          <h3 class="text-xl font-semibold">Your equipment list ({{ selected().length }})</h3>
-          <button type="button" class="link text-sm" *ngIf="selected().length" (click)="clear()">Clear</button>
+          <h2 class="ts-section-title">What your studio looks like after we build it.</h2>
         </div>
-        <p class="muted mt-3 text-sm" *ngIf="!selected().length">
-          Nothing added yet. Add items above, or send the form and we will advise on a full setup.
+
+        <div class="ts-filter-row" role="group" aria-label="Filter finished studio builds">
+          @for (cat of categories; track cat) {
+            <button
+              type="button"
+              class="ts-filter-btn"
+              [class.is-active]="activeCategory() === cat"
+              [attr.aria-pressed]="activeCategory() === cat"
+              (click)="activeCategory.set(cat)">
+              {{ cat }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="ts-builds-grid">
+        @for (b of filteredBuilds(); track b.id) {
+          <article #revealItem class="ts-build-card reveal">
+            <button
+              type="button"
+              class="ts-build-media"
+              (click)="openLightbox(b)"
+              [attr.aria-label]="'Inspect full view of ' + b.title">
+              <img [src]="b.image" [alt]="b.alt" loading="lazy" decoding="async">
+              <div class="ts-build-media-badge">{{ b.capacityLabel }}</div>
+              <div class="ts-build-expand">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square">
+                  <polyline points="15 3 21 3 21 9"></polyline>
+                  <polyline points="9 21 3 21 3 15"></polyline>
+                  <line x1="21" y1="3" x2="14" y2="10"></line>
+                  <line x1="3" y1="21" x2="10" y2="14"></line>
+                </svg>
+              </div>
+            </button>
+
+            <div class="ts-build-body">
+              <div class="ts-build-meta">
+                <span class="ts-build-idx">{{ b.index }}</span>
+                <span class="ts-build-tag">{{ b.tag }}</span>
+              </div>
+              <h3 class="ts-build-title">{{ b.title }}</h3>
+              <p class="ts-build-sub">{{ b.subtitle }}</p>
+              <p class="ts-build-desc">{{ b.summary }}</p>
+
+              <ul class="ts-build-highlights">
+                @for (item of b.highlights; track item) {
+                  <li>
+                    <span class="ts-hl-dot" aria-hidden="true"></span>
+                    <span>{{ item }}</span>
+                  </li>
+                }
+              </ul>
+
+              <div class="ts-build-foot">
+                <button type="button" class="ts-build-cta" (click)="scrollToEnquiry(b.category === 'Academic Studio' ? 'College / University Studio' : b.category === 'Digital & 3D Lab' ? 'Digital CAS & 3D Metrology Lab' : 'OEM Styling & Clay Facility')">
+                  <span>Build a studio like this</span>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="13 6 19 12 13 18"></polyline>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    </div>
+
+    <!-- SECTION 02: End-to-End Turnkey Execution Process -->
+    <div class="ts-section-block ts-process-block">
+      <div class="ts-process-head">
+        <div class="atelier-kicker">
+          <span class="atelier-kicker-rule"></span>
+          <span>END-TO-END STUDIO DELIVERY</span>
+        </div>
+        <h2 class="ts-section-title">One partner from bare shell to first model.</h2>
+        <p class="ts-process-lead">
+          Designing a working studio takes more than buying furniture or tools. We architect the lighting physics, surface datums, air extraction, equipment calibration, and team training as one unified build.
         </p>
-        <ul class="mt-4 max-h-[26rem] space-y-2 overflow-auto pr-1">
-          <li *ngFor="let e of selected()" class="pop row flex items-center gap-3 rounded-xl p-2">
-            <img *ngIf="!missing().has(e.id)" [src]="e.image" alt="" class="photo h-10 w-16 rounded-lg object-contain" (error)="noPhoto(e.id)" />
-            <span class="flex-1 text-sm">{{ e.name }}</span>
-            <button type="button" class="link px-2 text-lg" (click)="toggle(e)" [attr.aria-label]="'Remove ' + e.name">×</button>
-          </li>
-        </ul>
+      </div>
+
+      <div class="ts-phases-grid">
+        @for (p of phases; track p.index) {
+          <article #revealItem class="ts-phase-card reveal">
+            <span class="ts-phase-idx">{{ p.index }}</span>
+            <h3 class="ts-phase-title">{{ p.title }}</h3>
+            <p class="ts-phase-detail">{{ p.detail }}</p>
+          </article>
+        }
+      </div>
+    </div>
+
+    <!-- SECTION 03: Studio Build Consultation Form -->
+    <div id="studio-enquiry" #enquiry class="ts-enquiry-grid">
+      <aside class="ts-enquiry-aside">
+        <div class="atelier-kicker">
+          <span class="atelier-kicker-rule"></span>
+          <span>COMMISSION YOUR STUDIO</span>
+        </div>
+        <h2 class="ts-enquiry-title">Tell us about<br>your space.</h2>
+        <p class="ts-enquiry-desc">
+          Share your location, approximate floor size, and whether you are setting up a university teaching floor, an OEM clay facility, or an integrated mobility R&amp;D hub. We will respond with a tailored layout strategy and turnkey build proposal.
+        </p>
+
+        <div class="ts-enquiry-specs">
+          <div class="ts-enq-row">
+            <span class="ts-enq-key">DIRECT DESK</span>
+            <span class="ts-enq-val">+91 73859 33321 · dkoren&#64;2nomadstudio.com</span>
+          </div>
+          <div class="ts-enq-row">
+            <span class="ts-enq-key">STUDIO TOUR</span>
+            <span class="ts-enq-val">Visit our operating Bhosari, Pune floor before you commission yours</span>
+          </div>
+          <div class="ts-enq-row">
+            <span class="ts-enq-key">COVERAGE</span>
+            <span class="ts-enq-val">Turnkey builds delivered across India &amp; international campuses</span>
+          </div>
+        </div>
       </aside>
 
-      <form class="glass rounded-3xl p-6 sm:p-8 lg:col-span-3" [formGroup]="form" (ngSubmit)="send('whatsapp')" novalidate>
-        <h3 class="text-2xl font-semibold">Send an enquiry</h3>
-        <div class="mt-6 grid gap-4 sm:grid-cols-2">
-          <label class="text-sm">Name *
-            <input formControlName="name" autocomplete="name" class="field mt-1 w-full rounded-xl px-4 py-3" [class.bad]="invalid('name')" />
-            <span class="err" *ngIf="invalid('name')">Enter your name.</span>
+      <form class="ts-enquiry-form" [formGroup]="form" (ngSubmit)="send('whatsapp')" novalidate>
+        <div class="ts-form-header">
+          <h3 class="ts-form-title">Request a Studio Build Proposal</h3>
+          <span class="ts-form-tag">END-TO-END TURNKEY</span>
+        </div>
+
+        <div class="ts-form-grid">
+          <label class="ts-field-group">
+            <span class="ts-label">Name *</span>
+            <input formControlName="name" autocomplete="name" placeholder="Your full name" class="ts-input" [class.is-invalid]="invalid('name')" />
+            @if (invalid('name')) {
+              <span class="ts-err">Please enter your name.</span>
+            }
           </label>
-          <label class="text-sm">College / Company
-            <input formControlName="organisation" autocomplete="organization" class="field mt-1 w-full rounded-xl px-4 py-3" />
+
+          <label class="ts-field-group">
+            <span class="ts-label">College / Company</span>
+            <input formControlName="organisation" autocomplete="organization" placeholder="University, OEM, or startup name" class="ts-input" />
           </label>
-          <label class="text-sm">Email *
-            <input formControlName="email" type="email" autocomplete="email" class="field mt-1 w-full rounded-xl px-4 py-3" [class.bad]="invalid('email')" />
-            <span class="err" *ngIf="invalid('email')">Enter a valid email.</span>
+
+          <label class="ts-field-group">
+            <span class="ts-label">Email *</span>
+            <input formControlName="email" type="email" autocomplete="email" placeholder="you@organisation.com" class="ts-input" [class.is-invalid]="invalid('email')" />
+            @if (invalid('email')) {
+              <span class="ts-err">Please enter a valid email.</span>
+            }
           </label>
-          <label class="text-sm">Phone / WhatsApp *
-            <input formControlName="phone" type="tel" autocomplete="tel" class="field mt-1 w-full rounded-xl px-4 py-3" [class.bad]="invalid('phone')" />
-            <span class="err" *ngIf="invalid('phone')">Enter 10 to 15 digits.</span>
+
+          <label class="ts-field-group">
+            <span class="ts-label">Phone / WhatsApp *</span>
+            <input formControlName="phone" type="tel" autocomplete="tel" placeholder="+91 98XXXXXXXX" class="ts-input" [class.is-invalid]="invalid('phone')" />
+            @if (invalid('phone')) {
+              <span class="ts-err">Enter 10 to 15 digits.</span>
+            }
           </label>
-          <label class="text-sm">Studio type
-            <select formControlName="studioType" class="field mt-1 w-full rounded-xl px-4 py-3">
-              <option>College / Institute</option>
-              <option>OEM / Company</option>
-              <option>Independent Studio</option>
-              <option>Individual</option>
+
+          <label class="ts-field-group">
+            <span class="ts-label">Studio Build Scope</span>
+            <select formControlName="studioType" class="ts-input">
+              @for (type of studioTypes; track type) {
+                <option [value]="type">{{ type }}</option>
+              }
             </select>
           </label>
-          <label class="text-sm">Number of seats *
-            <input formControlName="seats" type="number" min="1" class="field mt-1 w-full rounded-xl px-4 py-3" [class.bad]="invalid('seats')" />
-            <span class="err" *ngIf="invalid('seats')">Enter at least 1.</span>
+
+          <label class="ts-field-group">
+            <span class="ts-label">Space Size / Target Capacity *</span>
+            <input formControlName="floorScale" placeholder="e.g. 16 benches or 3,000 sq ft" class="ts-input" [class.is-invalid]="invalid('floorScale')" />
+            @if (invalid('floorScale')) {
+              <span class="ts-err">Please specify approximate space or capacity.</span>
+            }
           </label>
-          <label class="text-sm sm:col-span-2">Message
-            <textarea formControlName="message" rows="4" class="field mt-1 w-full rounded-xl px-4 py-3" placeholder="Space size, city, timeline"></textarea>
+
+          <label class="ts-field-group ts-field-full">
+            <span class="ts-label">Project Brief &amp; Timeline</span>
+            <textarea formControlName="message" rows="4" class="ts-input ts-textarea" placeholder="City, available room dimensions, target launch date, or whether you'd like to tour our Pune studio first"></textarea>
           </label>
         </div>
-        <div class="mt-6 flex flex-col gap-3 sm:flex-row">
-          <button type="submit" class="cta flex-1 rounded-full px-6 py-3 font-semibold">Send on WhatsApp</button>
-          <button type="button" class="chip flex-1 rounded-full px-6 py-3 font-semibold" (click)="send('email')">Send by Email</button>
+
+        <div class="ts-form-actions">
+          <button type="submit" class="ts-btn-primary ts-btn-submit">
+            <span>Send Proposal Request via WhatsApp</span>
+          </button>
+          <button type="button" class="ts-btn-secondary ts-btn-submit" (click)="send('email')">
+            <span>Send via Email</span>
+          </button>
         </div>
-        <p class="muted mt-3 text-sm" role="status">{{ status() }}</p>
+
+        @if (status()) {
+          <p class="ts-form-status" role="status">{{ status() }}</p>
+        }
       </form>
     </div>
+
   </div>
 
-  <!-- Floating bar -->
-  <button type="button" *ngIf="selected().length && !enquiryInView()" class="cta pop fixed bottom-24 right-5 z-40 rounded-full px-5 py-3 text-sm font-semibold"
-    (click)="goToEnquiry()">
-    Enquire ({{ selected().length }}) ↓
-  </button>
-
-  <!-- Detail popup: photo and information in separate panels -->
-  <dialog #dialog class="modal m-auto w-[min(94vw,60rem)] rounded-3xl p-0" (click)="$event.target === dialog && close()"
-    (close)="detail.set(null)" (keydown.arrowright)="step(1)" (keydown.arrowleft)="step(-1)" aria-labelledby="kit-title">
-    <div *ngIf="detail() as d" class="grid gap-4 p-4 md:grid-cols-2">
-      <div class="photo flex items-center overflow-hidden rounded-2xl">
-        <img *ngIf="!missing().has(d.id); else later" [src]="d.image" [alt]="d.name" class="zoom w-full object-contain" (error)="noPhoto(d.id)" />
-        <ng-template #later><span class="soon flex h-64 w-full items-center justify-center">Photo coming soon</span></ng-template>
-      </div>
-      <div class="glass flex flex-col rounded-2xl p-6">
-        <div class="flex items-start justify-between gap-3">
-          <p class="eyebrow text-xs font-semibold uppercase">{{ d.category }}</p>
-          <button type="button" class="chip h-9 w-9 rounded-full" (click)="close()" aria-label="Close">×</button>
+  <!-- Fullscreen Lightbox for Inspecting Built Studios -->
+  @if (activeLightbox(); as lb) {
+    <div class="ts-lightbox" role="dialog" aria-modal="true" [attr.aria-label]="lb.title" (click)="closeLightbox()">
+      <div class="ts-lb-backdrop"></div>
+      <div class="ts-lb-shell" (click)="$event.stopPropagation()">
+        <div class="ts-lb-top">
+          <div>
+            <span class="ts-lb-tag">{{ lb.index }} · {{ lb.tag }}</span>
+            <h3 class="ts-lb-title">{{ lb.title }}</h3>
+          </div>
+          <button type="button" class="ts-lb-close" (click)="closeLightbox()" aria-label="Close studio preview">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
         </div>
-        <h3 id="kit-title" class="mt-2 text-2xl font-bold">{{ d.name }}</h3>
-        <p class="muted mt-4">{{ d.info }}</p>
-        <p class="mt-4 text-sm font-semibold">Studio use</p>
-        <p class="muted">{{ d.use }}</p>
-        <div class="mt-auto flex gap-2 pt-6">
-          <button type="button" class="chip rounded-full px-4 py-2" (click)="step(-1)" aria-label="Previous item">←</button>
-          <button type="button" class="chip rounded-full px-4 py-2" (click)="step(1)" aria-label="Next item">→</button>
-          <button type="button" class="cta flex-1 rounded-full px-4 py-2 font-semibold" (click)="toggle(d)">
-            {{ isSelected(d) ? '✓ Added to enquiry' : 'Add to enquiry' }}
+
+        <div class="ts-lb-stage">
+          <button type="button" class="ts-lb-nav ts-lb-prev" (click)="stepLightbox(-1)" aria-label="Previous studio">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+          <img [src]="lb.image" [alt]="lb.alt" class="ts-lb-img" />
+          <button type="button" class="ts-lb-nav ts-lb-next" (click)="stepLightbox(1)" aria-label="Next studio">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+        </div>
+
+        <div class="ts-lb-foot">
+          <p class="ts-lb-desc">{{ lb.summary }}</p>
+          <button type="button" class="ts-btn-primary" (click)="closeLightbox(); scrollToEnquiry()">
+            <span>Build a studio like this</span>
           </button>
         </div>
       </div>
     </div>
-  </dialog>
+  }
 </section>

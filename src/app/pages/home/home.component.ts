@@ -281,8 +281,8 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       phaseLabel: 'PHASE 02 · PHYSICAL SURFACING',
       specBadge: '08 WK · OFFLINE BENCH',
       captionTag: 'ARMATURES · CHAVANT · HIGHLIGHTS',
-      image: '/media/academy-art.jpg',
-      alt: 'Clay modeller shaping a full-size scooter model in the 2NOMADS studio',
+      image: '/images/gallery/work-03.jpg',
+      alt: 'Full-size clay scooter model on a coordinate grid bench with height gauge in the 2NOMADS studio',
       brief:
         'The craft at the heart of automotive styling. Master steel armatures, industrial Chavant clay build-up, traditional slickers/rakes, and reading highlights under studio light.',
       syllabus: [
@@ -718,29 +718,35 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
     if (!showcase) return;
 
-    const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const prefersReducedMotion = this.prefersReducedMotion();
     const isMobile = () => window.innerWidth <= 768;
 
     let targetProgress = 0;
     let currentProgress = 0;
+    let targetEnter = 1;
+    let currentEnter = 1;
     let videoReady = false;
     let isSeeking = false;
+    let seekStartedAt = 0;
 
     const applyVideoSeek = () => {
-      if (!videoEl || !videoReady || isSeeking || !videoEl.duration || isMobile() || prefersReducedMotion) {
+      if (!videoEl || !videoReady || !videoEl.duration || isMobile() || prefersReducedMotion) {
+        return;
+      }
+      if (isSeeking && performance.now() - seekStartedAt < 200) {
         return;
       }
       const targetTime = Math.max(0, Math.min(videoEl.duration - 0.01, currentProgress * videoEl.duration));
-      if (Math.abs(videoEl.currentTime - targetTime) > 0.015) {
+      if (Math.abs(videoEl.currentTime - targetTime) > 0.008) {
+        isSeeking = true;
+        seekStartedAt = performance.now();
         videoEl.currentTime = targetTime;
       }
     };
 
     if (videoEl) {
       const markReady = () => {
-        if (videoEl.readyState >= 1 && isFinite(videoEl.duration) && videoEl.duration > 0) {
+        if (videoEl.readyState >= 2 && isFinite(videoEl.duration) && videoEl.duration > 0) {
           videoReady = true;
           videoEl.classList.add('is-ready');
           showcase.classList.remove('fallback-mode');
@@ -758,27 +764,30 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
       if (videoEl.error) {
         markFallback();
-      } else if (videoEl.readyState >= 1) {
+      } else if (videoEl.readyState >= 2) {
         markReady();
       }
 
       videoEl.addEventListener('loadedmetadata', markReady);
+      videoEl.addEventListener('loadeddata', markReady);
       videoEl.addEventListener('canplay', markReady);
       videoEl.addEventListener('error', markFallback);
       this.cleanupFns.push(() => {
         videoEl.removeEventListener('loadedmetadata', markReady);
+        videoEl.removeEventListener('loadeddata', markReady);
         videoEl.removeEventListener('canplay', markReady);
         videoEl.removeEventListener('error', markFallback);
       });
     }
 
-    const updateUI = (progress: number) => {
+    const updateUI = (progress: number, enterProgress: number) => {
       showcase.style.setProperty('--scrub-progress', progress.toFixed(4));
+      showcase.style.setProperty('--enter-progress', enterProgress.toFixed(4));
       const activeIdx = progress < 0.34 ? 0 : progress < 0.68 ? 1 : 2;
       callouts.forEach((el, idx) => el.classList.toggle('is-active', idx === activeIdx));
     };
 
-    updateUI(0);
+    updateUI(0, 1);
 
     if (prefersReducedMotion || isMobile()) {
       if (prefersReducedMotion || !videoReady) {
@@ -786,16 +795,34 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       }
       if (videoEl && !prefersReducedMotion) {
         videoEl.muted = true;
+        videoEl.defaultMuted = true;
         videoEl.loop = true;
-        videoEl.play().catch(() => {});
+        if ('IntersectionObserver' in window) {
+          const mobileObs = new IntersectionObserver(
+            (entries) => {
+              if (entries.some((e) => e.isIntersecting)) {
+                videoEl.play().catch(() => {});
+              } else {
+                videoEl.pause();
+              }
+            },
+            { root: main, threshold: 0.05 }
+          );
+          mobileObs.observe(showcase);
+          this.cleanupFns.push(() => mobileObs.disconnect());
+        } else {
+          videoEl.play().catch(() => {});
+        }
       }
       return;
     }
 
-    let inView = false;
     let rafPending = false;
 
-    const onSeeking = () => { isSeeking = true; };
+    const onSeeking = () => {
+      isSeeking = true;
+      seekStartedAt = performance.now();
+    };
     const onSeeked = () => {
       isSeeking = false;
       applyVideoSeek();
@@ -811,17 +838,31 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
     const render = () => {
       rafPending = false;
-      const diff = targetProgress - currentProgress;
-      if (Math.abs(diff) > 0.0008) {
-        currentProgress += diff * 0.28;
-        rafPending = true;
-        requestAnimationFrame(render);
+      const diffScrub = targetProgress - currentProgress;
+      const diffEnter = targetEnter - currentEnter;
+      let needsNext = false;
+
+      if (Math.abs(diffScrub) > 0.0005) {
+        currentProgress += diffScrub * 0.25;
+        needsNext = true;
       } else {
         currentProgress = targetProgress;
       }
 
-      updateUI(currentProgress);
+      if (Math.abs(diffEnter) > 0.0005) {
+        currentEnter += diffEnter * 0.25;
+        needsNext = true;
+      } else {
+        currentEnter = targetEnter;
+      }
+
+      updateUI(currentProgress, currentEnter);
       applyVideoSeek();
+
+      if (needsNext) {
+        rafPending = true;
+        requestAnimationFrame(render);
+      }
     };
 
     const scheduleRender = () => {
@@ -830,31 +871,36 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       requestAnimationFrame(render);
     };
 
-    if ('IntersectionObserver' in window) {
-      const obs = new IntersectionObserver(
-        (entries) => {
-          inView = entries.some((e) => e.isIntersecting);
-          if (inView) scheduleRender();
-        },
-        { root: main, threshold: 0 }
-      );
-      obs.observe(showcase);
-      this.cleanupFns.push(() => obs.disconnect());
-    } else {
-      inView = true;
-    }
-
     const onScroll = () => {
-      if (!inView) return;
+      const useMain = main.scrollHeight > main.clientHeight + 2;
+      const viewportHeight = useMain ? main.clientHeight : window.innerHeight;
       const rect = showcase.getBoundingClientRect();
-      const totalDist = rect.height - window.innerHeight;
-      if (totalDist <= 0) return;
+      const totalDist = rect.height - viewportHeight;
+      if (totalDist <= 0 || viewportHeight <= 0) return;
+
+      targetEnter = Math.max(0, Math.min(1, 1 - rect.top / viewportHeight));
       targetProgress = Math.max(0, Math.min(1, -rect.top / totalDist));
-      scheduleRender();
+
+      if (rect.bottom >= -150 && rect.top <= viewportHeight + 150) {
+        if (videoEl && videoEl.networkState === HTMLMediaElement.NETWORK_EMPTY) {
+          videoEl.load();
+        }
+        scheduleRender();
+      } else {
+        currentProgress = targetProgress;
+        currentEnter = targetEnter;
+        updateUI(currentProgress, currentEnter);
+      }
     };
 
     main.addEventListener('scroll', onScroll, { passive: true });
-    this.cleanupFns.push(() => main.removeEventListener('scroll', onScroll));
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    this.cleanupFns.push(() => {
+      main.removeEventListener('scroll', onScroll);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    });
     onScroll();
   }
 

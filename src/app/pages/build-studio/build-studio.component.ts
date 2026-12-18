@@ -18,6 +18,8 @@ import { StudioKitComponent } from '../../components/studio-kit/studio-kit.compo
           <div class="studio-breadcrumbs" style="margin-bottom: 0;">
             <a routerLink="/">Home</a>
             <span class="studio-breadcrumb-sep">/</span>
+            <a routerLink="/studio">Studio</a>
+            <span class="studio-breadcrumb-sep">/</span>
             <span class="studio-breadcrumb-current">Build Your Studio</span>
           </div>
         </div>

@@ -374,11 +374,11 @@ export class SeoService {
     return {
       '@type': 'Service',
       '@id': `${pageUrl}#studio-kit`,
-      serviceType: 'Turnkey Automotive Clay & Design Studio Equipment Setup',
+      serviceType: 'End-to-End Turnkey Automotive & Design Studio Creation',
       provider: { '@id': `${SITE_ORIGIN}/#organization` },
       areaServed: { '@type': 'Country', name: 'India' },
       description:
-        'Custom furniture, clay sculpting tools, digital and fabrication equipment, safety gear, and demonstration scale models for design institutes and OEM studios.',
+        'Turnkey automotive clay, digital CAS, 3D metrology, and prototyping studio design, fabrication, lighting, equipment commissioning, and team onboarding.',
     };
   }
 

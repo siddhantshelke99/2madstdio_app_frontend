@@ -880,6 +880,26 @@ export interface AccordionItem {
       .cont[data-cols="4"].s--el-active .el:nth-child(2):not(.s--active) { transform: scale(0.5) translate3d(104.123711%, 0, 0); }
       .cont[data-cols="4"].s--el-active .el:nth-child(3):not(.s--active) { transform: scale(0.5) translate3d(208.247423%, 0, 0); }
       .cont[data-cols="4"].s--el-active .el:nth-child(4):not(.s--active) { transform: scale(0.5) translate3d(312.371134%, 0, 0); }
+
+      .cont[data-cols="3"] .el:not(.s--active) { width: 32.6667%; }
+      .cont[data-cols="3"] .el:nth-child(1):not(.s--active) { transform: translate3d(0%, 0, 0); transform-origin: 50% 50%; }
+      .cont[data-cols="3"] .el:nth-child(1):not(.s--active) .el__bg { transform: translate3d(0cqw, 0, 0); }
+      .cont[data-cols="3"] .el:nth-child(2):not(.s--active) { transform: translate3d(103.061224%, 0, 0); transform-origin: 153.061224% 50%; }
+      .cont[data-cols="3"] .el:nth-child(2):not(.s--active) .el__bg { transform: translate3d(-33.6667cqw, 0, 0); }
+      .cont[data-cols="3"] .el:nth-child(3):not(.s--active) { transform: translate3d(206.122449%, 0, 0); transform-origin: 256.122449% 50%; }
+      .cont[data-cols="3"] .el:nth-child(3):not(.s--active) .el__bg { transform: translate3d(-67.3333cqw, 0, 0); }
+
+      .cont[data-cols="2"] .el:not(.s--active) { width: 49.5%; }
+      .cont[data-cols="2"] .el:nth-child(1):not(.s--active) { transform: translate3d(0%, 0, 0); transform-origin: 50% 50%; }
+      .cont[data-cols="2"] .el:nth-child(1):not(.s--active) .el__bg { transform: translate3d(0cqw, 0, 0); }
+      .cont[data-cols="2"] .el:nth-child(2):not(.s--active) { transform: translate3d(102.020202%, 0, 0); transform-origin: 152.020202% 50%; }
+      .cont[data-cols="2"] .el:nth-child(2):not(.s--active) .el__bg { transform: translate3d(-50.5cqw, 0, 0); }
+      .cont[data-cols="2"].s--el-active .el:nth-child(1):not(.s--active) { transform: scale(0.5) translate3d(0%, 0, 0); }
+      .cont[data-cols="2"].s--el-active .el:nth-child(2):not(.s--active) { transform: scale(0.5) translate3d(102.020202%, 0, 0); }
+
+      .cont[data-cols="1"] .el:not(.s--active) { width: 100%; }
+      .cont[data-cols="1"] .el:nth-child(1):not(.s--active) { transform: translate3d(0%, 0, 0); transform-origin: 50% 50%; }
+      .cont[data-cols="1"] .el:nth-child(1):not(.s--active) .el__bg { transform: translate3d(0cqw, 0, 0); }
     }
 
     .gallery-nav-footer {
@@ -1205,7 +1225,7 @@ export class GalleryComponent implements OnInit, OnDestroy {
     },
     {
       id: 's3',
-      title: 'BSA Bobber Production Prototype',
+      title: 'BSA Bobber 1:1 Clay Process by 2NOMADS',
       subtitle: 'Hand-Crafted Prototype Turntable',
       quote: 'Precision gold pinstripe tail and cantilever saddle on full motorcycle show stand.',
       credit: '2NOMADS Fabrication Team',
@@ -1285,33 +1305,6 @@ export class GalleryComponent implements OnInit, OnDestroy {
       category: 'Custom Motorcycle',
     },
     {
-      id: 's12',
-      title: 'Clay Bike Surfacing Stage 1',
-      subtitle: 'Rough Armature Block-Out',
-      quote: 'Warm synthetic clay applied over steel armature to define foundational proportions.',
-      credit: 'Clay Academy',
-      image: '/media/gallery/clay-bike-surfacing-stage-1.jpg',
-      category: 'Clay Sculpting',
-    },
-    {
-      id: 's13',
-      title: 'Clay Bike Surfacing Stage 2',
-      subtitle: 'Precision Scraper & Line Finish',
-      quote: 'Flexible steel scrapers cutting crisp light reflections into curved tank volumes.',
-      credit: 'Senior Clay Sculptors',
-      image: '/media/gallery/clay-bike-surfacing-stage-2.jpg',
-      category: 'Clay Sculpting',
-    },
-    {
-      id: 's14',
-      title: 'Clay Bike Surfacing Stage 3',
-      subtitle: 'Final High-Gloss Dynoc Foil Wrap',
-      quote: 'Silver reflective film applied over raw clay to simulate finished painted sheet metal.',
-      credit: 'Studio Finishers',
-      image: '/media/gallery/clay-bike-surfacing-stage-3.jpg',
-      category: 'Clay Sculpting',
-    },
-    {
       id: 's15',
       title: 'BSA Bobber',
       subtitle: 'Mirror-Gloss Deep Finish',
@@ -1384,15 +1377,6 @@ export class GalleryComponent implements OnInit, OnDestroy {
       category: 'Design Sketch',
     },
     {
-      id: 's23',
-      title: 'Clay Scooter Buck Sculpting',
-      subtitle: 'Front Fascia Volume Refinement',
-      quote: 'Sculpting clean surface transitions with custom scrapers in front of the studio banner.',
-      credit: 'Clay Modeller Team',
-      image: '/media/gallery/clay-scooter-craft-studio.jpg',
-      category: 'Clay Craft',
-    },
-    {
       id: 's24',
       title: 'Motorcycle Tank Clay Development',
       subtitle: 'Knee Recess Ergonomics',
@@ -1453,6 +1437,69 @@ export class GalleryComponent implements OnInit, OnDestroy {
       quote: 'Overnight SLA and FDM prototyping turning digital concepts into tangible test components.',
       credit: 'Additive Lab',
       image: '/media/gallery/studio-20.jpg',
+      category: 'Additive Lab',
+    },
+    {
+      id: 's31',
+      title: '1:1 Sports Coupe Foam & Tape Buck',
+      subtitle: 'Coordinate Grid Section Layout',
+      quote: 'Full-scale sculpted foam master mapped with red proportion tape lines before final clay surfacing.',
+      credit: '2NOMADS Studio Floor',
+      image: '/media/gallery/db11-foam-tape-buck.jpg',
+      category: 'Buck Layout',
+    },
+    {
+      id: 's32',
+      title: '1:1 Clay Coupe Rear Elevation',
+      subtitle: 'Diffuser & Taillight Cavity Sculpting',
+      quote: 'Symmetric rear haunch refinement, recessed lamp pockets, and dual exhaust integration in full-size clay.',
+      credit: 'Exterior Clay Team',
+      image: '/media/gallery/db11-clay-rear-elevation.jpg',
+      category: 'Clay Craft',
+    },
+    {
+      id: 's33',
+      title: 'Clay Wing Mirror & Door Shutline',
+      subtitle: 'Precision Parting-Line Detailing',
+      quote: 'Crisp crease breaks and aerodynamic wing mirror housings hand-cut with steel slicker blades.',
+      credit: 'Exterior Clay Team',
+      image: '/media/gallery/clay-coupe-mirror-detail.jpg',
+      category: 'Detail Craft',
+    },
+    {
+      id: 's34',
+      title: 'Multi-Platform Scale Clay Fleet',
+      subtitle: '1:4 & 1:5 Proportion Studies',
+      quote: 'SUV, sedan, commercial cab, and hypercar scale bucks evaluated side by side across studio benches.',
+      credit: '2NOMADS Studio & Academy',
+      image: '/media/gallery/scale-clay-fleet-studio.jpg',
+      category: 'Scale Models',
+    },
+    {
+      id: 's35',
+      title: 'Luxury Marine Deck & Cabin Prototype',
+      subtitle: 'Scale Interior & Upholstery Study',
+      quote: 'Teak-decked hull cockpit, marine bolster seating, and custom stainless transom detailing built to scale.',
+      credit: 'Industrial Prototyping Bay',
+      image: '/media/gallery/marine-yacht-interior-model.jpg',
+      category: 'Marine Design',
+    },
+    {
+      id: 's36',
+      title: 'Superbike Fairing Overhead Study',
+      subtitle: 'Ergonomic Tank & Nose Aero Buck',
+      quote: 'Overhead geometry review validating knee-pocket sculpting, air-box intakes, and sculpted windscreen transition.',
+      credit: 'Two-Wheeler Styling Floor',
+      image: '/media/gallery/ducati-buck-overhead-study.jpg',
+      category: 'Prototyping',
+    },
+    {
+      id: 's37',
+      title: 'Additive Print & Resin Cure Lab',
+      subtitle: '16K SLA & Multi-Filament FDM Suite',
+      quote: 'High-resolution resin curing and multi-color FDM printing delivering crisp detail components overnight.',
+      credit: 'Additive & Prototyping Lab',
+      image: '/media/gallery/additive-print-cure-lab.jpg',
       category: 'Additive Lab',
     },
   ];
