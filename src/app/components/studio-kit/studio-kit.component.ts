@@ -140,7 +140,7 @@ const STUDIO_BUILDS: StudioBuildShowcase[] = [
     index: '06',
     category: 'Prototype Workshop',
     tag: 'MACHINING & EXTRACTION · TOOLING SHOP',
-    title: 'Pattern Tooling, Machining & Extraction Shop',
+    title: 'Pattern Tooling,And Wood Workshop',
     subtitle: 'Equipped for buck cores, armature prep, woodworking, and clean dust extraction',
     image: '/images/gallery/studio-10.jpg',
     alt: 'Real studio fabrication and tooling workshop featuring precision router table, wall-mounted power tool racks, and dust extraction hoses',

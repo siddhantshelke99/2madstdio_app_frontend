@@ -14,7 +14,7 @@ export const routes: Routes = [
   {
     path: 'build-your-studio',
     loadComponent: () => import('./pages/build-studio/build-studio.component').then((m) => m.BuildStudioPageComponent),
-    title: 'Build Your Own Automotive Clay & Design Studio Kit | 2NOMADS Pune',
+    title: 'Build Your Studio With Us | Turnkey Studio Setup | 2NOMADS Pune',
   },
   {
     path: 'studio-kit',

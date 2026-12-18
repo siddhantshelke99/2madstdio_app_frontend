@@ -140,7 +140,7 @@ export const ROUTE_SEO_REGISTRY: Record<string, RouteSeoMeta> = {
     includeStudioServices: true,
   },
   '/build-your-studio': {
-    title: 'End-to-End Design Studio Setup & Build Service | 2NOMADS Pune',
+    title: 'Build Your Studio With Us | Turnkey Studio Setup | 2NOMADS Pune',
     description:
       'Turnkey automotive clay, CAD, and prototyping studio builds for colleges and OEMs. End-to-end design, lighting, installation, and training by 2NOMADS Pune.',
     canonicalPath: '/build-your-studio',
