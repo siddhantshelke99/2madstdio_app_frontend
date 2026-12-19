@@ -6,6 +6,7 @@ import {
   getDefaultTemplateHeaderImage,
   getTemplateBodyVariableSpecs,
   hasTemplateImageHeader,
+  parseExcelWorkbookRows,
 } from './whatsapp-format.utils';
 import { WhatsAppTemplateRecord } from '../../services/admin-api.service';
 
@@ -116,5 +117,61 @@ describe('whatsapp-format.utils', () => {
   it('preserves already-structured multi-block text', () => {
     const structured = 'Hello {{1}},\n\nLine 2.\n\n• Bullet A';
     expect(formatBodyAsStructuredTemplate(structured)).toBe(structured);
+  });
+
+  it('parses Excel rows with Name & Number headers and assigns Dear when Name is missing', () => {
+    const result = parseExcelWorkbookRows([
+      ['Name', 'Number'],
+      ['Aarav Sharma', '+91 98765 43210'],
+      ['', 9823012345],
+      ['  N/A ', '09123456789'],
+      ['Duplicate Aarav', '9876543210'],
+      ['Invalid Row', '123'],
+    ]);
+
+    expect(result.totalRows).toBe(5);
+    expect(result.recipients).toEqual([
+      { name: 'Aarav Sharma', hasCustomName: true, phone: '919876543210' },
+      { name: 'Dear', hasCustomName: false, phone: '919823012345' },
+      { name: 'Dear', hasCustomName: false, phone: '919123456789' },
+    ]);
+    expect(result.namedCount).toBe(1);
+    expect(result.fallbackDearCount).toBe(2);
+    expect(result.duplicateCount).toBe(1);
+    expect(result.invalidCount).toBe(1);
+  });
+
+  it('parses headerless Excel rows and renders Dear cleanly without Dear Dear', () => {
+    const result = parseExcelWorkbookRows([
+      ['Rohan Patil', 919811122233],
+      ['', '9822233344'],
+    ]);
+
+    expect(result.recipients).toEqual([
+      { name: 'Rohan Patil', hasCustomName: true, phone: '919811122233' },
+      { name: 'Dear', hasCustomName: false, phone: '919822233344' },
+    ]);
+
+    const dearTemplate: WhatsAppTemplateRecord = {
+      id: 'tpl-dear',
+      name: 'nomads_batch_campaign',
+      status: 'APPROVED',
+      category: 'MARKETING',
+      language: 'en',
+      parameter_format: 'POSITIONAL',
+      components: [{ type: 'BODY', text: 'Dear {{1}}, registrations are now open!' }],
+    };
+
+    const previewMissing = buildTemplatePreview(dearTemplate, ['{{name}}'], {
+      name: 'Dear',
+      hasCustomName: false,
+    });
+    expect(previewMissing.bodyText).toBe('Dear, registrations are now open!');
+
+    const previewNamed = buildTemplatePreview(dearTemplate, ['{{name}}'], {
+      name: 'Rohan Patil',
+      hasCustomName: true,
+    });
+    expect(previewNamed.bodyText).toBe('Dear Rohan Patil, registrations are now open!');
   });
 });

@@ -114,7 +114,7 @@ type HubTab = 'overview' | 'inbox' | 'campaigns' | 'bot' | 'templates';
             </div>
             <div class="wa-kpi-value is-green">
               {{ st.stats.deliveredCampaignCount }}
-              <span style="font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.45);">
+              <span style="font-size: 14px; font-weight: 500; color: var(--adm-text-subtle);">
                 / {{ st.stats.readCampaignCount }} read
               </span>
             </div>
@@ -133,7 +133,7 @@ type HubTab = 'overview' | 'inbox' | 'campaigns' | 'bot' | 'templates';
             <div class="wa-kpi-value is-blue">{{ st.stats.aiReplies }}</div>
             <div
               class="wa-kpi-sub"
-              [style.color]="st.botConfig.isEnabled ? '#6ee7b7' : '#fcd34d'">
+              [style.color]="st.botConfig.isEnabled ? 'var(--adm-green-text)' : 'var(--adm-amber-text)'">
               {{ st.botConfig.isEnabled ? 'Auto-Reply Active 24/7' : 'Auto-Reply Paused' }}
             </div>
           </div>
@@ -178,10 +178,10 @@ type HubTab = 'overview' | 'inbox' | 'campaigns' | 'bot' | 'templates';
                   <div class="wa-profile-left">
                     <div class="wa-avatar">2N</div>
                     <div>
-                      <div style="font-size: 15px; font-weight: 800; color: #ffffff;">
+                      <div style="font-size: 15px; font-weight: 800; color: var(--adm-text-strong);">
                         {{ st.meta.phone?.['verified_name'] || '2Nomad Studio' }}
                       </div>
-                      <div style="font-size: 12.5px; color: rgba(255,255,255,0.65); margin-top: 2px;">
+                      <div style="font-size: 12.5px; color: var(--adm-text-muted); margin-top: 2px;">
                         {{ st.meta.phone?.['display_phone_number'] || '+91 73859 33321' }} · Official Business Account
                       </div>
                     </div>
@@ -229,7 +229,7 @@ type HubTab = 'overview' | 'inbox' | 'campaigns' | 'bot' | 'templates';
                       <button
                         type="button"
                         (click)="activeTab.set('templates')"
-                        style="background:none;border:0;color:#25d366;font-weight:700;cursor:pointer;padding:0;font-size:11.5px;">
+                        style="background:none;border:0;color:var(--adm-wa-accent);font-weight:700;cursor:pointer;padding:0;font-size:11.5px;">
                         View all →
                       </button>
                     </div>
@@ -248,7 +248,7 @@ type HubTab = 'overview' | 'inbox' | 'campaigns' | 'bot' | 'templates';
                   </div>
                   <div class="wa-guide-card">
                     <div class="wa-guide-title">
-                      <span class="wa-dot" style="background:#38bdf8;box-shadow:0 0 8px rgba(56,189,248,0.6);"></span>
+                      <span class="wa-dot" style="background:var(--adm-blue-text);box-shadow:0 0 8px rgba(37,99,235,0.45);"></span>
                       <span>Replying to Customers</span>
                     </div>
                     <p class="wa-guide-text">
@@ -343,7 +343,7 @@ type HubTab = 'overview' | 'inbox' | 'campaigns' | 'bot' | 'templates';
                         <img
                           [src]="testHeaderImageUrl"
                           alt="Template banner preview"
-                          style="width: 100%; max-height: 120px; object-fit: cover; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);" />
+                          style="width: 100%; max-height: 120px; object-fit: cover; border-radius: 8px; border: 1px solid var(--adm-border-strong);" />
                       }
                       <input
                         type="text"
@@ -364,7 +364,7 @@ type HubTab = 'overview' | 'inbox' | 'campaigns' | 'bot' | 'templates';
                     <div class="wa-stack-sm">
                       @for (p of testTemplateParams; track $index) {
                         <div class="wa-flex-row">
-                          <span style="font-size: 11.5px; color: rgba(255,255,255,0.55); width: 96px; flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                          <span style="font-size: 11.5px; color: var(--adm-text-muted); width: 96px; flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
                             {{ testTemplateParamSpecs[$index]?.label || ('Field ' + ($index + 1)) }}
                           </span>
                           <input
@@ -503,10 +503,10 @@ export class WhatsAppHubComponent implements OnInit {
   }
 
   qualityColor(rating?: string): string {
-    if (rating === 'GREEN') return '#25d366';
-    if (rating === 'YELLOW') return '#fbbf24';
-    if (rating === 'RED') return '#f87171';
-    return '#ffffff';
+    if (rating === 'GREEN') return 'var(--adm-green-text)';
+    if (rating === 'YELLOW') return 'var(--adm-amber-text)';
+    if (rating === 'RED') return 'var(--adm-red-text)';
+    return 'var(--adm-text-strong)';
   }
 
   readonly formatTemplateTitle = formatTemplateTitle;

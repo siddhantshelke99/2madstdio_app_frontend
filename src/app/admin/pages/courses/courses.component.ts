@@ -67,17 +67,17 @@ import { Course, CourseMode } from '../../../models/course.model';
                   </td>
 
                   <!-- Duration -->
-                  <td class="font-mono text-white">
+                  <td class="cell-mono-strong">
                     {{ course.duration }}
                   </td>
 
                   <!-- Fee -->
-                  <td class="font-mono text-white font-bold">
+                  <td class="cell-mono-strong font-bold">
                     ₹{{ course.fee | number }}
                   </td>
 
                   <!-- Syllabus Count -->
-                  <td class="text-[#8e909a]">
+                  <td class="cell-muted">
                     {{ course.syllabus?.length || 0 }} Units
                   </td>
 
@@ -203,14 +203,14 @@ import { Course, CourseMode } from '../../../models/course.model';
                   type="checkbox"
                   formControlName="isPublished"
                   id="isPub"
-                  class="rounded bg-[#1a1b22] text-[#ff4d1c] focus:ring-0" />
-                <label for="isPub" class="text-xs text-white cursor-pointer font-medium">
+                  class="rounded text-[#ff4d1c] focus:ring-0" />
+                <label for="isPub" class="publish-checkbox-label cursor-pointer font-medium">
                   Publish on public academy website catalog
                 </label>
               </div>
 
               <!-- Syllabus Builder -->
-              <div class="pt-4 border-t border-[#1e2029]">
+              <div class="syllabus-section pt-4">
                 <div class="flex justify-between items-center mb-3">
                   <span class="text-xs font-bold uppercase text-[#ff4d1c]">Curriculum Syllabus Modules</span>
                   <button
@@ -267,7 +267,7 @@ import { Course, CourseMode } from '../../../models/course.model';
       max-width: 1440px;
       margin: 0 auto;
       font-family: 'Neurial Grotesk', -apple-system, sans-serif;
-      color: #f5f5f7;
+      color: var(--adm-text);
     }
 
     .page-top-bar {
@@ -277,7 +277,7 @@ import { Course, CourseMode } from '../../../models/course.model';
       gap: 16px;
       padding-bottom: 24px;
       margin-bottom: 28px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid var(--adm-border);
       flex-wrap: wrap;
     }
     .kicker-pill {
@@ -293,13 +293,13 @@ import { Course, CourseMode } from '../../../models/course.model';
       font-size: 26px;
       font-weight: 800;
       letter-spacing: -0.02em;
-      color: #ffffff;
+      color: var(--adm-text-strong);
       margin: 0 0 6px;
       line-height: 1.2;
     }
     .page-sub {
       font-size: 13px;
-      color: rgba(255, 255, 255, 0.5);
+      color: var(--adm-text-muted);
       margin: 0;
     }
 
@@ -324,24 +324,24 @@ import { Course, CourseMode } from '../../../models/course.model';
     .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
 
     .btn-secondary {
-      background: #14151a;
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: var(--adm-card-bg);
+      border: 1px solid var(--adm-border-strong);
       border-radius: 8px;
       padding: 8px 16px;
-      color: rgba(255, 255, 255, 0.8);
+      color: var(--adm-text-secondary);
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
     }
-    .btn-secondary:hover { background: #1d1f27; color: #ffffff; }
+    .btn-secondary:hover { background: var(--adm-surface); color: var(--adm-text-strong); }
 
     /* TABLE */
     .table-container {
-      background: #0d0e12;
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: var(--adm-card-bg);
+      border: 1px solid var(--adm-border);
       border-radius: 12px;
       overflow: hidden;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      box-shadow: var(--adm-shadow);
     }
     .data-table {
       width: 100%;
@@ -350,8 +350,8 @@ import { Course, CourseMode } from '../../../models/course.model';
       font-size: 13px;
     }
     .data-table thead {
-      background: #121318;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: var(--adm-thead-bg);
+      border-bottom: 1px solid var(--adm-border);
     }
     .data-table th {
       padding: 14px 16px;
@@ -359,27 +359,29 @@ import { Course, CourseMode } from '../../../models/course.model';
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.5);
+      color: var(--adm-text-muted);
     }
     .data-table td {
       padding: 14px 16px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-      color: rgba(255, 255, 255, 0.85);
+      border-bottom: 1px solid var(--adm-border-subtle);
+      color: var(--adm-text-secondary);
       vertical-align: middle;
     }
-    .table-row:hover { background: rgba(255, 255, 255, 0.02); }
+    .table-row:hover { background: var(--adm-item-hover); }
 
-    .course-name { font-weight: 700; color: #ffffff; }
+    .course-name { font-weight: 700; color: var(--adm-text-strong); }
     .course-slug { font-size: 10px; color: #ff4d1c; font-family: 'JetBrains Mono', monospace; }
+    .cell-mono-strong { font-family: 'JetBrains Mono', monospace; color: var(--adm-text-strong); }
+    .cell-muted { color: var(--adm-text-muted); }
     .mode-badge {
       font-size: 10px;
       font-weight: 700;
       text-transform: uppercase;
-      background: #181920;
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: var(--adm-surface);
+      border: 1px solid var(--adm-border-strong);
       padding: 2px 8px;
       border-radius: 4px;
-      color: #ffffff;
+      color: var(--adm-text-strong);
     }
 
     .status-toggle-btn {
@@ -393,14 +395,14 @@ import { Course, CourseMode } from '../../../models/course.model';
       border: 1px solid transparent;
       transition: all 0.2s;
     }
-    .badge-emerald { background: rgba(16, 185, 129, 0.15); color: #34d399; border-color: rgba(16, 185, 129, 0.3); }
-    .badge-zinc { background: rgba(113, 113, 122, 0.15); color: #a1a1aa; border-color: rgba(113, 113, 122, 0.3); }
+    .badge-emerald { background: var(--adm-green-bg); color: var(--adm-green-text); border-color: var(--adm-green-border); }
+    .badge-zinc { background: var(--adm-gray-bg); color: var(--adm-gray-text); border-color: var(--adm-gray-border); }
 
     .actions-cell { text-align: right; white-space: nowrap; }
     .btn-action {
-      background: #14151a;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      color: #ffffff;
+      background: var(--adm-surface);
+      border: 1px solid var(--adm-border-strong);
+      color: var(--adm-text-strong);
       font-size: 11px;
       font-weight: 600;
       padding: 4px 10px;
@@ -408,32 +410,32 @@ import { Course, CourseMode } from '../../../models/course.model';
       cursor: pointer;
       margin-left: 6px;
     }
-    .btn-action:hover { background: #20222c; border-color: rgba(255, 255, 255, 0.25); }
-    .btn-delete { color: #f87171; border-color: rgba(239, 68, 68, 0.3); background: rgba(239, 68, 68, 0.08); }
-    .btn-delete:hover { background: rgba(239, 68, 68, 0.2); }
+    .btn-action:hover { background: var(--adm-surface-hover); border-color: var(--adm-border-strong); }
+    .btn-delete { color: var(--adm-red-text); border-color: var(--adm-red-border); background: var(--adm-red-bg); }
+    .btn-delete:hover { opacity: 0.85; }
 
-    .empty-table-cell { padding: 40px; text-align: center; color: rgba(255, 255, 255, 0.4); font-style: italic; }
+    .empty-table-cell { padding: 40px; text-align: center; color: var(--adm-text-subtle); font-style: italic; }
 
     .toast-alert {
       padding: 12px 16px;
       border-radius: 8px;
-      background: rgba(16, 185, 129, 0.15);
-      border: 1px solid rgba(16, 185, 129, 0.3);
-      color: #34d399;
+      background: var(--adm-green-bg);
+      border: 1px solid var(--adm-green-border);
+      color: var(--adm-green-text);
       font-size: 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 20px;
     }
-    .toast-close { background: none; border: none; color: #34d399; cursor: pointer; }
+    .toast-close { background: none; border: none; color: var(--adm-green-text); cursor: pointer; }
 
     /* MODAL */
     .modal-backdrop {
       position: fixed;
       inset: 0;
       z-index: 50;
-      background: rgba(0, 0, 0, 0.85);
+      background: var(--adm-modal-backdrop);
       backdrop-filter: blur(8px);
       display: flex;
       align-items: center;
@@ -441,12 +443,12 @@ import { Course, CourseMode } from '../../../models/course.model';
       padding: 16px;
     }
     .modal-card {
-      background: #111216;
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: var(--adm-modal-bg);
+      border: 1px solid var(--adm-border-strong);
       border-radius: 14px;
       width: 100%;
       padding: 24px;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+      box-shadow: var(--adm-modal-shadow);
     }
     .modal-top {
       display: flex;
@@ -454,42 +456,49 @@ import { Course, CourseMode } from '../../../models/course.model';
       align-items: flex-start;
       margin-bottom: 18px;
       padding-bottom: 12px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid var(--adm-border);
     }
-    .modal-title { font-size: 18px; font-weight: 700; color: #ffffff; margin: 4px 0 0; }
-    .btn-close { background: none; border: none; color: rgba(255, 255, 255, 0.6); font-size: 16px; cursor: pointer; padding: 4px; }
-    .btn-close:hover { color: #ffffff; }
+    .modal-title { font-size: 18px; font-weight: 700; color: var(--adm-text-strong); margin: 4px 0 0; }
+    .btn-close { background: none; border: none; color: var(--adm-text-muted); font-size: 16px; cursor: pointer; padding: 4px; }
+    .btn-close:hover { color: var(--adm-text-strong); }
 
     .grid-2-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .grid-3-cols { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
-    .field-label { display: block; font-size: 11px; font-weight: 600; color: rgba(255, 255, 255, 0.65); margin-bottom: 4px; }
+    .field-label { display: block; font-size: 11px; font-weight: 600; color: var(--adm-text-muted); margin-bottom: 4px; }
     .form-input {
       width: 100%;
-      background: #15161c;
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: var(--adm-input-bg);
+      border: 1px solid var(--adm-border-strong);
       border-radius: 6px;
       padding: 8px 12px;
       font-size: 13px;
-      color: #ffffff;
+      color: var(--adm-text-strong);
       outline: none;
       box-sizing: border-box;
     }
     .form-input:focus { border-color: #ff4d1c; }
+    .publish-checkbox-label {
+      font-size: 12px;
+      color: var(--adm-text-strong);
+    }
+    .syllabus-section {
+      border-top: 1px solid var(--adm-border);
+    }
 
     .syllabus-row {
       display: flex;
       gap: 8px;
       align-items: center;
-      background: rgba(255, 255, 255, 0.02);
+      background: var(--adm-surface);
       padding: 8px;
       border-radius: 6px;
-      border: 1px solid rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--adm-border);
     }
 
     .modal-actions {
       margin-top: 20px;
       padding-top: 16px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      border-top: 1px solid var(--adm-border);
       display: flex;
       justify-content: flex-end;
     }

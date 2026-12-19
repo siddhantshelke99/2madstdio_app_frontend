@@ -3,13 +3,14 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
+import { AdminThemeService } from '../../services/admin-theme.service';
 
 @Component({
   selector: 'app-admin-login',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterModule],
   template: `
-    <div class="login-page">
+    <div class="login-page" [class.is-dark]="theme() === 'dark'">
       <!-- TOP NAV BAR -->
       <header class="login-topbar">
         <a routerLink="/" class="brand-logo">
@@ -17,12 +18,33 @@ import { AuthService } from '../../services/auth.service';
           <span class="brand-sub">Admin Desk</span>
         </a>
 
-        <a routerLink="/" class="back-link">
-          <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
-          </svg>
-          <span>Return to Studio Website</span>
-        </a>
+        <div class="topbar-actions">
+          <button
+            type="button"
+            class="theme-toggle-btn"
+            (click)="toggleTheme()"
+            [attr.aria-label]="theme() === 'light' ? 'Switch to Dark theme' : 'Switch to Light theme'"
+            [title]="theme() === 'light' ? 'Switch to Dark theme' : 'Switch to Light theme'">
+            @if (theme() === 'light') {
+              <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+              </svg>
+              <span>Light Theme</span>
+            } @else {
+              <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+              </svg>
+              <span>Dark Theme</span>
+            }
+          </button>
+
+          <a routerLink="/" class="back-link">
+            <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+            </svg>
+            <span class="back-label">Return to Studio Website</span>
+          </a>
+        </div>
       </header>
 
       <!-- AMBIENT GLOW & GRID -->
@@ -53,7 +75,7 @@ import { AuthService } from '../../services/auth.service';
               } @else if (mode() === 'forgot') {
                 Enter your registered admin email address to receive a 6-digit one-time verification code.
               } @else {
-                Enter the 6-digit OTP sent to <strong class="text-white">{{ resetEmail() }}</strong> and choose your new password.
+                Enter the 6-digit OTP sent to <strong class="reset-email-highlight">{{ resetEmail() }}</strong> and choose your new password.
               }
             </p>
           </div>
@@ -324,14 +346,83 @@ import { AuthService } from '../../services/auth.service';
   `,
   styles: [`
     .login-page {
+      --login-bg: #f4f6f9;
+      --login-topbar-bg: rgba(255, 255, 255, 0.86);
+      --login-topbar-border: rgba(15, 23, 42, 0.08);
+      --login-card-bg: #ffffff;
+      --login-card-border: rgba(15, 23, 42, 0.1);
+      --login-card-shadow: 0 24px 60px rgba(15, 23, 42, 0.08), 0 0 40px rgba(255, 77, 28, 0.06);
+      --login-glow: radial-gradient(circle at 50% 0%, rgba(255, 77, 28, 0.14) 0%, rgba(244, 246, 249, 0) 70%);
+      --login-text-strong: #0f172a;
+      --login-text: #1e293b;
+      --login-text-muted: #475569;
+      --login-text-subtle: #64748b;
+      --login-divider: rgba(15, 23, 42, 0.1);
+      --login-input-bg: #f8fafc;
+      --login-input-border: rgba(15, 23, 42, 0.16);
+      --login-input-text: #0f172a;
+      --login-input-icon: #64748b;
+      --login-secondary-bg: #f1f5f9;
+      --login-secondary-hover: #e2e8f0;
+      --login-secondary-border: rgba(15, 23, 42, 0.14);
+      --login-secondary-text: #334155;
+      --login-error-text: #dc2626;
+      --login-alert-warn-bg: #fffbeb;
+      --login-alert-warn-border: rgba(217, 119, 6, 0.35);
+      --login-alert-warn-text: #b45309;
+      --login-alert-danger-bg: #fef2f2;
+      --login-alert-danger-border: rgba(220, 38, 38, 0.3);
+      --login-alert-danger-text: #b91c1c;
+      --login-alert-success-bg: #f0fdf4;
+      --login-alert-success-border: rgba(22, 163, 74, 0.3);
+      --login-alert-success-text: #15803d;
+      --login-badge-bg: rgba(255, 77, 28, 0.08);
+      --login-badge-border: rgba(255, 77, 28, 0.28);
+
       min-height: 100vh;
-      background: #09090b;
+      background: var(--login-bg);
       position: relative;
       display: flex;
       flex-direction: column;
-      color: #f5f5f7;
+      color: var(--login-text);
       font-family: var(--body);
       overflow-x: hidden;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .login-page.is-dark {
+      --login-bg: #09090b;
+      --login-topbar-bg: rgba(9, 9, 11, 0.6);
+      --login-topbar-border: rgba(255, 255, 255, 0.08);
+      --login-card-bg: rgba(14, 15, 19, 0.92);
+      --login-card-border: rgba(255, 255, 255, 0.12);
+      --login-card-shadow: 0 30px 80px rgba(0, 0, 0, 0.7), 0 0 50px rgba(255, 77, 28, 0.08);
+      --login-glow: radial-gradient(circle at 50% 0%, rgba(255, 77, 28, 0.18) 0%, rgba(9, 9, 11, 0) 70%);
+      --login-text-strong: #ffffff;
+      --login-text: #f5f5f7;
+      --login-text-muted: rgba(245, 245, 247, 0.6);
+      --login-text-subtle: rgba(255, 255, 255, 0.4);
+      --login-divider: rgba(255, 255, 255, 0.15);
+      --login-input-bg: #09090b;
+      --login-input-border: rgba(255, 255, 255, 0.14);
+      --login-input-text: #ffffff;
+      --login-input-icon: rgba(255, 255, 255, 0.35);
+      --login-secondary-bg: rgba(255, 255, 255, 0.04);
+      --login-secondary-hover: rgba(255, 255, 255, 0.08);
+      --login-secondary-border: rgba(255, 255, 255, 0.12);
+      --login-secondary-text: rgba(255, 255, 255, 0.78);
+      --login-error-text: #fca5a5;
+      --login-alert-warn-bg: rgba(245, 158, 11, 0.12);
+      --login-alert-warn-border: rgba(245, 158, 11, 0.35);
+      --login-alert-warn-text: #fcd34d;
+      --login-alert-danger-bg: rgba(239, 68, 68, 0.12);
+      --login-alert-danger-border: rgba(239, 68, 68, 0.35);
+      --login-alert-danger-text: #fca5a5;
+      --login-alert-success-bg: rgba(34, 197, 94, 0.12);
+      --login-alert-success-border: rgba(34, 197, 94, 0.35);
+      --login-alert-success-text: #86efac;
+      --login-badge-bg: rgba(255, 77, 28, 0.12);
+      --login-badge-border: rgba(255, 77, 28, 0.35);
     }
 
     .login-topbar {
@@ -344,10 +435,37 @@ import { AuthService } from '../../services/auth.service';
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid var(--login-topbar-border);
       z-index: 20;
-      background: rgba(9, 9, 11, 0.6);
+      background: var(--login-topbar-bg);
       backdrop-filter: blur(16px);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .theme-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 9999px;
+      background: var(--login-secondary-bg);
+      border: 1px solid var(--login-secondary-border);
+      color: var(--login-text-strong);
+      font-family: var(--body);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s, color 0.2s;
+    }
+
+    .theme-toggle-btn:hover {
+      background: var(--login-secondary-hover);
+      border-color: var(--accent);
     }
 
     .brand-logo {
@@ -355,7 +473,7 @@ import { AuthService } from '../../services/auth.service';
       font-size: 20px;
       font-weight: 700;
       text-decoration: none;
-      color: #fff;
+      color: var(--login-text-strong);
       display: flex;
       align-items: center;
       gap: 10px;
@@ -371,9 +489,9 @@ import { AuthService } from '../../services/auth.service';
       font-weight: 600;
       letter-spacing: 0.18em;
       text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.4);
+      color: var(--login-text-subtle);
       padding-left: 10px;
-      border-left: 1px solid rgba(255, 255, 255, 0.15);
+      border-left: 1px solid var(--login-divider);
     }
 
     .back-link {
@@ -382,13 +500,22 @@ import { AuthService } from '../../services/auth.service';
       gap: 8px;
       font-size: 12px;
       font-weight: 500;
-      color: rgba(255, 255, 255, 0.6);
+      color: var(--login-text-muted);
       text-decoration: none;
       transition: color 0.2s;
     }
 
     .back-link:hover {
       color: var(--accent);
+    }
+
+    @media (max-width: 640px) {
+      .back-label {
+        display: none;
+      }
+      .brand-sub {
+        display: none;
+      }
     }
 
     .glow-bg {
@@ -398,7 +525,7 @@ import { AuthService } from '../../services/auth.service';
       transform: translateX(-50%);
       width: 800px;
       height: 450px;
-      background: radial-gradient(circle at 50% 0%, rgba(255, 77, 28, 0.18) 0%, rgba(9, 9, 11, 0) 70%);
+      background: var(--login-glow);
       pointer-events: none;
       z-index: 1;
     }
@@ -416,11 +543,11 @@ import { AuthService } from '../../services/auth.service';
     .login-card {
       width: 100%;
       max-width: 440px;
-      background: rgba(14, 15, 19, 0.92);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: var(--login-card-bg);
+      border: 1px solid var(--login-card-border);
       border-radius: 16px;
       padding: 38px 34px;
-      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7), 0 0 50px rgba(255, 77, 28, 0.08);
+      box-shadow: var(--login-card-shadow);
       backdrop-filter: blur(24px);
     }
 
@@ -439,8 +566,8 @@ import { AuthService } from '../../services/auth.service';
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      background: rgba(255, 77, 28, 0.12);
-      border: 1px solid rgba(255, 77, 28, 0.35);
+      background: var(--login-badge-bg);
+      border: 1px solid var(--login-badge-border);
       padding: 4px 12px;
       border-radius: 9999px;
       font-size: 10px;
@@ -464,14 +591,14 @@ import { AuthService } from '../../services/auth.service';
       font-size: 26px;
       font-weight: 800;
       letter-spacing: -0.02em;
-      color: #fff;
+      color: var(--login-text-strong);
       margin: 0 0 8px;
     }
 
     .login-subtitle {
       font-size: 13px;
       line-height: 1.5;
-      color: rgba(245, 245, 247, 0.6);
+      color: var(--login-text-muted);
       margin: 0;
     }
 
@@ -492,7 +619,7 @@ import { AuthService } from '../../services/auth.service';
       font-weight: 600;
       letter-spacing: 0.1em;
       text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.7);
+      color: var(--login-text-muted);
     }
 
     .input-wrap {
@@ -504,7 +631,7 @@ import { AuthService } from '../../services/auth.service';
     .input-icon {
       position: absolute;
       left: 14px;
-      color: rgba(255, 255, 255, 0.35);
+      color: var(--login-input-icon);
       display: flex;
       align-items: center;
       pointer-events: none;
@@ -512,15 +639,20 @@ import { AuthService } from '../../services/auth.service';
 
     .input-wrap input {
       width: 100%;
-      background: #09090b;
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: var(--login-input-bg);
+      border: 1px solid var(--login-input-border);
       border-radius: 8px;
-      color: #fff;
+      color: var(--login-input-text);
       padding: 12px 40px 12px 38px;
       font-family: var(--body);
       font-size: 13.5px;
       outline: none;
       transition: all 0.25s;
+    }
+
+    .input-wrap input::placeholder {
+      color: var(--login-text-subtle);
+      opacity: 0.75;
     }
 
     .input-wrap input:focus {
@@ -533,7 +665,7 @@ import { AuthService } from '../../services/auth.service';
       right: 12px;
       background: none;
       border: none;
-      color: rgba(255, 255, 255, 0.4);
+      color: var(--login-input-icon);
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -542,11 +674,11 @@ import { AuthService } from '../../services/auth.service';
     }
 
     .btn-eye:hover {
-      color: #fff;
+      color: var(--login-text-strong);
     }
 
     .error-msg {
-      color: #fca5a5;
+      color: var(--login-error-text);
       font-size: 11px;
     }
 
@@ -607,21 +739,21 @@ import { AuthService } from '../../services/auth.service';
     }
 
     .alert-warning {
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      color: #fcd34d;
+      background: var(--login-alert-warn-bg);
+      border: 1px solid var(--login-alert-warn-border);
+      color: var(--login-alert-warn-text);
     }
 
     .alert-danger {
-      background: rgba(239, 68, 68, 0.12);
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      color: #fca5a5;
+      background: var(--login-alert-danger-bg);
+      border: 1px solid var(--login-alert-danger-border);
+      color: var(--login-alert-danger-text);
     }
 
     .alert-success {
-      background: rgba(34, 197, 94, 0.12);
-      border: 1px solid rgba(34, 197, 94, 0.35);
-      color: #86efac;
+      background: var(--login-alert-success-bg);
+      border: 1px solid var(--login-alert-success-border);
+      color: var(--login-alert-success-text);
     }
 
     .label-row {
@@ -655,10 +787,10 @@ import { AuthService } from '../../services/auth.service';
     .btn-secondary {
       width: 100%;
       padding: 11px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: var(--login-secondary-bg);
+      border: 1px solid var(--login-secondary-border);
       border-radius: 8px;
-      color: rgba(255, 255, 255, 0.78);
+      color: var(--login-secondary-text);
       font-family: var(--body);
       font-size: 12px;
       font-weight: 600;
@@ -667,8 +799,8 @@ import { AuthService } from '../../services/auth.service';
     }
 
     .btn-secondary:hover {
-      background: rgba(255, 255, 255, 0.08);
-      border-color: rgba(255, 255, 255, 0.22);
+      background: var(--login-secondary-hover);
+      border-color: var(--login-input-border);
     }
 
     .secondary-actions {
@@ -684,8 +816,8 @@ import { AuthService } from '../../services/auth.service';
       font-weight: 700;
     }
 
-    .text-white {
-      color: #ffffff;
+    .reset-email-highlight {
+      color: var(--login-text-strong);
     }
 
     .card-footer {
@@ -695,9 +827,9 @@ import { AuthService } from '../../services/auth.service';
       gap: 6px;
       margin-top: 22px;
       padding-top: 16px;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      border-top: 1px solid var(--login-divider);
       font-size: 10.5px;
-      color: rgba(255, 255, 255, 0.35);
+      color: var(--login-text-subtle);
       text-align: center;
     }
   `],
@@ -705,9 +837,11 @@ import { AuthService } from '../../services/auth.service';
 export class LoginComponent implements OnInit {
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
+  private themeService = inject(AdminThemeService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
 
+  theme = this.themeService.theme;
   mode = signal<'login' | 'forgot' | 'reset'>('login');
   isLoading = signal(false);
   errorMessage = signal<string | null>(null);
@@ -743,6 +877,10 @@ export class LoginComponent implements OnInit {
         this.returnUrl = params['returnUrl'];
       }
     });
+  }
+
+  toggleTheme(): void {
+    this.themeService.toggleTheme();
   }
 
   toggleShowPassword(): void {

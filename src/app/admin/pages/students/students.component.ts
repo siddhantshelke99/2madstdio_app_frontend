@@ -222,9 +222,9 @@ import { Course } from '../../../models/course.model';
               </div>
 
               @if (st.notes) {
-                <div class="p-3.5 rounded bg-[#15161d] border border-[#232532] text-xs">
-                  <div class="text-[10px] font-bold uppercase tracking-wider text-[#8e909a] mb-1.5">Submitted Application Details:</div>
-                  <pre class="font-sans whitespace-pre-wrap text-[#d0d2dd] leading-relaxed">{{ st.notes }}</pre>
+                <div class="detail-note-box">
+                  <div class="detail-note-label">Submitted Application Details:</div>
+                  <pre class="detail-note-body font-sans whitespace-pre-wrap leading-relaxed">{{ st.notes }}</pre>
                 </div>
               }
             </div>
@@ -253,7 +253,7 @@ import { Course } from '../../../models/course.model';
               [(ngModel)]="tempNotes"
               rows="6"
               placeholder="Internal counselor notes, payment details, portfolio critique..."
-              class="w-full px-3.5 py-2.5 rounded-lg bg-[#14151a] border border-[#272935] text-white text-xs focus:outline-none focus:border-[#ff4d1c]"></textarea>
+              class="notes-textarea"></textarea>
             <div class="modal-actions">
               <button (click)="activeStudentForNotes.set(null)" class="btn-secondary">Cancel</button>
               <button (click)="saveNotes(s)" class="btn-primary">Save Notes</button>
@@ -283,7 +283,7 @@ import { Course } from '../../../models/course.model';
       max-width: 1440px;
       margin: 0 auto;
       font-family: 'Neurial Grotesk', -apple-system, sans-serif;
-      color: #f5f5f7;
+      color: var(--adm-text);
     }
 
     .page-top-bar {
@@ -293,7 +293,7 @@ import { Course } from '../../../models/course.model';
       gap: 16px;
       padding-bottom: 24px;
       margin-bottom: 28px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid var(--adm-border);
       flex-wrap: wrap;
     }
     .kicker-pill {
@@ -309,13 +309,13 @@ import { Course } from '../../../models/course.model';
       font-size: 26px;
       font-weight: 800;
       letter-spacing: -0.02em;
-      color: #ffffff;
+      color: var(--adm-text-strong);
       margin: 0 0 6px;
       line-height: 1.2;
     }
     .page-sub {
       font-size: 13px;
-      color: rgba(255, 255, 255, 0.5);
+      color: var(--adm-text-muted);
       margin: 0;
     }
 
@@ -329,20 +329,20 @@ import { Course } from '../../../models/course.model';
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: #14151a;
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: var(--adm-card-bg);
+      border: 1px solid var(--adm-border-strong);
       border-radius: 8px;
       padding: 8px 16px;
-      color: rgba(255, 255, 255, 0.8);
+      color: var(--adm-text-secondary);
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.2s;
     }
     .btn-secondary:hover:not(:disabled) {
-      background: #1d1f27;
-      color: #ffffff;
-      border-color: rgba(255, 77, 28, 0.4);
+      background: var(--adm-surface);
+      color: var(--adm-text-strong);
+      border-color: rgba(255, 77, 28, 0.45);
     }
     .btn-secondary:disabled {
       opacity: 0.5;
@@ -358,12 +358,12 @@ import { Course } from '../../../models/course.model';
     }
     .filter-input {
       width: 100%;
-      background: #0f1014;
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: var(--adm-input-bg);
+      border: 1px solid var(--adm-border-strong);
       border-radius: 8px;
       padding: 10px 14px;
       font-size: 13px;
-      color: #ffffff;
+      color: var(--adm-text-strong);
       outline: none;
       box-sizing: border-box;
     }
@@ -373,12 +373,12 @@ import { Course } from '../../../models/course.model';
     }
     .filter-select {
       width: 100%;
-      background: #0f1014;
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: var(--adm-input-bg);
+      border: 1px solid var(--adm-border-strong);
       border-radius: 8px;
       padding: 10px 14px;
       font-size: 12px;
-      color: #ffffff;
+      color: var(--adm-text-strong);
       outline: none;
       cursor: pointer;
       box-sizing: border-box;
@@ -389,11 +389,11 @@ import { Course } from '../../../models/course.model';
 
     /* TABLE */
     .table-container {
-      background: #0d0e12;
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: var(--adm-card-bg);
+      border: 1px solid var(--adm-border);
       border-radius: 12px;
       overflow: hidden;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      box-shadow: var(--adm-shadow);
     }
     .data-table {
       width: 100%;
@@ -402,8 +402,8 @@ import { Course } from '../../../models/course.model';
       font-size: 13px;
     }
     .data-table thead {
-      background: #121318;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: var(--adm-thead-bg);
+      border-bottom: 1px solid var(--adm-border);
     }
     .data-table th {
       padding: 14px 16px;
@@ -411,21 +411,21 @@ import { Course } from '../../../models/course.model';
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.5);
+      color: var(--adm-text-muted);
     }
     .data-table td {
       padding: 14px 16px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-      color: rgba(255, 255, 255, 0.85);
+      border-bottom: 1px solid var(--adm-border-subtle);
+      color: var(--adm-text-secondary);
       vertical-align: middle;
     }
     .table-row:hover {
-      background: rgba(255, 255, 255, 0.02);
+      background: var(--adm-item-hover);
     }
 
     .candidate-name {
       font-weight: 700;
-      color: #ffffff;
+      color: var(--adm-text-strong);
       cursor: pointer;
     }
     .candidate-name:hover {
@@ -444,14 +444,14 @@ import { Course } from '../../../models/course.model';
     .view-dossier-link:hover { text-decoration: underline; }
 
     .contact-email a {
-      color: rgba(255, 255, 255, 0.7);
+      color: var(--adm-text-secondary);
       text-decoration: none;
       font-size: 12px;
     }
     .contact-email a:hover { color: #ff4d1c; }
     .contact-phone {
       font-size: 11px;
-      color: rgba(255, 255, 255, 0.45);
+      color: var(--adm-text-muted);
       display: flex;
       align-items: center;
       gap: 6px;
@@ -459,13 +459,13 @@ import { Course } from '../../../models/course.model';
     }
     .wa-badge {
       font-size: 9px;
-      color: #34d399;
+      color: var(--adm-green-text);
       font-weight: 700;
     }
 
     .course-cell-title {
       font-weight: 600;
-      color: #ffffff;
+      color: var(--adm-text-strong);
     }
     .course-cell-mode {
       font-size: 10px;
@@ -482,17 +482,17 @@ import { Course } from '../../../models/course.model';
       text-transform: uppercase;
       outline: none;
       cursor: pointer;
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      border: 1px solid var(--adm-border);
     }
-    .badge-blue { background: rgba(37, 99, 235, 0.2); color: #60a5fa; border-color: rgba(37, 99, 235, 0.4); }
-    .badge-amber { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border-color: rgba(245, 158, 11, 0.4); }
-    .badge-emerald { background: rgba(16, 185, 129, 0.2); color: #34d399; border-color: rgba(16, 185, 129, 0.4); }
-    .badge-zinc { background: rgba(113, 113, 122, 0.2); color: #a1a1aa; border-color: rgba(113, 113, 122, 0.4); }
+    .badge-blue { background: var(--adm-blue-bg); color: var(--adm-blue-text); border-color: var(--adm-blue-border); }
+    .badge-amber { background: var(--adm-amber-bg); color: var(--adm-amber-text); border-color: var(--adm-amber-border); }
+    .badge-emerald { background: var(--adm-green-bg); color: var(--adm-green-text); border-color: var(--adm-green-border); }
+    .badge-zinc { background: var(--adm-gray-bg); color: var(--adm-gray-text); border-color: var(--adm-gray-border); }
 
     .notes-btn {
       background: none;
       border: none;
-      color: rgba(255, 255, 255, 0.5);
+      color: var(--adm-text-muted);
       font-size: 12px;
       cursor: pointer;
       text-align: left;
@@ -503,11 +503,11 @@ import { Course } from '../../../models/course.model';
       text-overflow: ellipsis;
       display: block;
     }
-    .notes-btn:hover { color: #ffffff; text-decoration: underline; }
+    .notes-btn:hover { color: var(--adm-text-strong); text-decoration: underline; }
 
     .date-cell {
       font-size: 11px;
-      color: rgba(255, 255, 255, 0.45);
+      color: var(--adm-text-muted);
       white-space: nowrap;
     }
 
@@ -518,9 +518,9 @@ import { Course } from '../../../models/course.model';
     .btn-icon {
       padding: 6px;
       border-radius: 6px;
-      background: #14151a;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      color: rgba(255, 255, 255, 0.6);
+      background: var(--adm-surface);
+      border: 1px solid var(--adm-border);
+      color: var(--adm-text-muted);
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -542,16 +542,16 @@ import { Course } from '../../../models/course.model';
     .empty-table-cell {
       padding: 40px;
       text-align: center;
-      color: rgba(255, 255, 255, 0.4);
+      color: var(--adm-text-subtle);
       font-style: italic;
     }
 
     .toast-alert {
       padding: 12px 16px;
       border-radius: 8px;
-      background: rgba(16, 185, 129, 0.15);
-      border: 1px solid rgba(16, 185, 129, 0.3);
-      color: #34d399;
+      background: var(--adm-green-bg);
+      border: 1px solid var(--adm-green-border);
+      color: var(--adm-green-text);
       font-size: 12px;
       display: flex;
       justify-content: space-between;
@@ -561,7 +561,7 @@ import { Course } from '../../../models/course.model';
     .toast-close {
       background: none;
       border: none;
-      color: #34d399;
+      color: var(--adm-green-text);
       cursor: pointer;
     }
 
@@ -570,7 +570,7 @@ import { Course } from '../../../models/course.model';
       position: fixed;
       inset: 0;
       z-index: 50;
-      background: rgba(0, 0, 0, 0.85);
+      background: var(--adm-modal-backdrop);
       backdrop-filter: blur(8px);
       display: flex;
       align-items: center;
@@ -578,12 +578,12 @@ import { Course } from '../../../models/course.model';
       padding: 16px;
     }
     .modal-card {
-      background: #111216;
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: var(--adm-modal-bg);
+      border: 1px solid var(--adm-border-strong);
       border-radius: 14px;
       width: 100%;
       padding: 24px;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+      box-shadow: var(--adm-modal-shadow);
     }
     .modal-top {
       display: flex;
@@ -591,23 +591,23 @@ import { Course } from '../../../models/course.model';
       align-items: flex-start;
       margin-bottom: 18px;
       padding-bottom: 12px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid var(--adm-border);
     }
     .modal-title {
       font-size: 18px;
       font-weight: 700;
-      color: #ffffff;
+      color: var(--adm-text-strong);
       margin: 4px 0 0;
     }
     .btn-close {
       background: none;
       border: none;
-      color: rgba(255, 255, 255, 0.6);
+      color: var(--adm-text-muted);
       font-size: 16px;
       cursor: pointer;
       padding: 4px;
     }
-    .btn-close:hover { color: #ffffff; }
+    .btn-close:hover { color: var(--adm-text-strong); }
 
     .grid-2-cols {
       display: grid;
@@ -615,16 +615,50 @@ import { Course } from '../../../models/course.model';
       gap: 12px;
       font-size: 13px;
     }
-    .m-label { font-size: 11px; color: rgba(255, 255, 255, 0.45); }
-    .m-val { color: #ffffff; font-weight: 600; margin-top: 2px; }
+    .m-label { font-size: 11px; color: var(--adm-text-muted); }
+    .m-val { color: var(--adm-text-strong); font-weight: 600; margin-top: 2px; }
     .text-orange { color: #ff4d1c; }
+    .detail-note-box {
+      padding: 14px;
+      border-radius: 8px;
+      background: var(--adm-surface);
+      border: 1px solid var(--adm-border);
+      font-size: 12px;
+    }
+    .detail-note-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--adm-text-muted);
+      margin-bottom: 6px;
+    }
+    .detail-note-body {
+      color: var(--adm-text-secondary);
+      margin: 0;
+    }
+    .notes-textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: var(--adm-input-bg);
+      border: 1px solid var(--adm-border-strong);
+      color: var(--adm-text-strong);
+      font-size: 12.5px;
+      outline: none;
+      box-sizing: border-box;
+    }
+    .notes-textarea:focus {
+      border-color: #ff4d1c;
+    }
 
     .modal-actions {
       margin-top: 20px;
       padding-top: 16px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      border-top: 1px solid var(--adm-border);
       display: flex;
       justify-content: flex-end;
+      gap: 8px;
     }
     .btn-primary {
       background: #ff4d1c;

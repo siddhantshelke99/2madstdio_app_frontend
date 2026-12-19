@@ -22,8 +22,210 @@ export function formatTemplateStatusLabel(status: string): string {
   return status;
 }
 
+export const DEFAULT_FALLBACK_GREETING_NAME = 'Dear';
+
+const PLACEHOLDER_NAME_REGEX = /^(?:-|n\/?a|null|undefined|contact|designer|dear)$/i;
+const NAME_HEADER_REGEX =
+  /^(?:name|full[\s_]*name|contact[\s_]*name|student[\s_]*name|client[\s_]*name|customer[\s_]*name|person|recipient)$/i;
+const PHONE_HEADER_REGEX =
+  /^(?:number|no|phone|phone[\s_]*no|phone[\s_]*number|mobile|mobile[\s_]*no|mobile[\s_]*number|whatsapp|whatsapp[\s_]*no|whatsapp[\s_]*number|contact[\s_]*no|contact[\s_]*number|tel|telephone)$/i;
+
+export interface ParsedExcelRecipient {
+  name: string;
+  hasCustomName: boolean;
+  phone: string;
+}
+
+export interface ExcelAudienceParseResult {
+  recipients: ParsedExcelRecipient[];
+  totalRows: number;
+  namedCount: number;
+  fallbackDearCount: number;
+  duplicateCount: number;
+  invalidCount: number;
+}
+
+/**
+ * Resolve an uploaded or CRM contact name, falling back to "Dear" when missing.
+ */
+export function resolveDisplayNameOrDear(rawName?: string | null): {
+  name: string;
+  hasCustomName: boolean;
+} {
+  const cleaned = String(rawName ?? '').trim();
+  if (!cleaned || PLACEHOLDER_NAME_REGEX.test(cleaned)) {
+    return { name: DEFAULT_FALLBACK_GREETING_NAME, hasCustomName: false };
+  }
+  return { name: cleaned, hasCustomName: true };
+}
+
+export function isFallbackGreetingName(rawName?: string | null): boolean {
+  return !resolveDisplayNameOrDear(rawName).hasCustomName;
+}
+
+/**
+ * Normalize raw phone cell text/numbers to digits-only E.164 (defaults 10-digit Indian numbers to 91).
+ */
+export function normalizeExcelPhoneNumber(rawCell: unknown): string {
+  if (rawCell === null || rawCell === undefined) return '';
+  let raw = '';
+  if (typeof rawCell === 'number' && Number.isFinite(rawCell)) {
+    raw = String(Math.trunc(rawCell));
+  } else {
+    raw = String(rawCell).trim();
+  }
+  if (!raw || /[a-zA-Z]{3,}/.test(raw)) return '';
+
+  let cleaned = raw.replace(/\D/g, '');
+  if (cleaned.length === 11 && cleaned.startsWith('0')) {
+    cleaned = `91${cleaned.slice(1)}`;
+  } else if (cleaned.length === 10) {
+    cleaned = `91${cleaned}`;
+  }
+
+  return cleaned.length >= 10 && cleaned.length <= 15 ? cleaned : '';
+}
+
+function stringifyExcelCell(cell: unknown): string {
+  if (cell === null || cell === undefined) return '';
+  if (typeof cell === 'number' && Number.isFinite(cell)) {
+    return String(Math.trunc(cell));
+  }
+  return String(cell).trim();
+}
+
+/**
+ * Parse 2D Excel/CSV worksheet rows into deduplicated recipients with "Dear" fallback for missing names.
+ */
+export function parseExcelWorkbookRows(rows: unknown[][]): ExcelAudienceParseResult {
+  const nonEmptyRows = rows
+    .map((row) => (Array.isArray(row) ? row.map(stringifyExcelCell) : []))
+    .filter((row) => row.some((cell) => cell.length > 0));
+
+  if (nonEmptyRows.length === 0) {
+    return {
+      recipients: [],
+      totalRows: 0,
+      namedCount: 0,
+      fallbackDearCount: 0,
+      duplicateCount: 0,
+      invalidCount: 0,
+    };
+  }
+
+  const firstRow = nonEmptyRows[0];
+  let nameCol = firstRow.findIndex((cell) => NAME_HEADER_REGEX.test(cell));
+  let phoneCol = firstRow.findIndex((cell) => PHONE_HEADER_REGEX.test(cell));
+  const hasHeader = nameCol !== -1 || phoneCol !== -1;
+
+  if (hasHeader) {
+    if (phoneCol === -1) {
+      phoneCol = firstRow.findIndex((_, idx) => idx !== nameCol);
+    }
+  } else {
+    const sampleRows = nonEmptyRows.slice(0, 10);
+    const maxCols = sampleRows.reduce((m, r) => Math.max(m, r.length), 0);
+    let bestPhoneCol = -1;
+    let bestPhoneHits = 0;
+
+    for (let col = 0; col < maxCols; col++) {
+      const hits = sampleRows.filter((r) => normalizeExcelPhoneNumber(r[col]).length >= 10).length;
+      if (hits > bestPhoneHits) {
+        bestPhoneHits = hits;
+        bestPhoneCol = col;
+      }
+    }
+
+    phoneCol = bestPhoneCol !== -1 ? bestPhoneCol : maxCols > 1 ? 1 : 0;
+    if (maxCols > 1) {
+      nameCol = phoneCol === 0 ? 1 : 0;
+    }
+  }
+
+  const dataRows = hasHeader ? nonEmptyRows.slice(1) : nonEmptyRows;
+  const byPhone = new Map<string, ParsedExcelRecipient>();
+  let duplicateCount = 0;
+  let invalidCount = 0;
+
+  for (const row of dataRows) {
+    const phone = normalizeExcelPhoneNumber(phoneCol >= 0 ? row[phoneCol] : '');
+    if (!phone) {
+      invalidCount += 1;
+      continue;
+    }
+
+    const rawName = nameCol >= 0 ? row[nameCol] : '';
+    const resolved = resolveDisplayNameOrDear(rawName);
+    const existing = byPhone.get(phone);
+    if (existing) {
+      duplicateCount += 1;
+      if (!existing.hasCustomName && resolved.hasCustomName) {
+        existing.name = resolved.name;
+        existing.hasCustomName = true;
+      }
+      continue;
+    }
+
+    byPhone.set(phone, {
+      name: resolved.name,
+      hasCustomName: resolved.hasCustomName,
+      phone,
+    });
+  }
+
+  const recipients = Array.from(byPhone.values());
+  const namedCount = recipients.filter((r) => r.hasCustomName).length;
+  return {
+    recipients,
+    totalRows: dataRows.length,
+    namedCount,
+    fallbackDearCount: recipients.length - namedCount,
+    duplicateCount,
+    invalidCount,
+  };
+}
+
+/**
+ * Parse an uploaded .xlsx, .xls, or .csv file into Name + Number recipients in the browser.
+ */
+export async function parseExcelAudienceFile(file: File): Promise<ExcelAudienceParseResult> {
+  const XLSX = await import('xlsx');
+  const buffer = await file.arrayBuffer();
+  const workbook = XLSX.read(buffer, { type: 'array', raw: true });
+  const firstSheetName = workbook.SheetNames[0];
+  if (!firstSheetName) {
+    return parseExcelWorkbookRows([]);
+  }
+  const sheet = workbook.Sheets[firstSheetName];
+  const rows = XLSX.utils.sheet_to_json<unknown[]>(sheet, {
+    header: 1,
+    defval: '',
+    raw: true,
+  });
+  return parseExcelWorkbookRows(rows);
+}
+
+/**
+ * Download a sample Name & Number Excel workbook demonstrating missing-name fallback ("Dear").
+ */
+export async function downloadSampleExcelTemplate(): Promise<void> {
+  const XLSX = await import('xlsx');
+  const rows = [
+    ['Name', 'Number'],
+    ['Aarav Sharma', '+91 98765 43210'],
+    ['Rohan Patil', '9823012345'],
+    ['', '919123456789'],
+  ];
+  const sheet = XLSX.utils.aoa_to_sheet(rows);
+  sheet['!cols'] = [{ wch: 24 }, { wch: 20 }];
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook, sheet, 'Recipients');
+  XLSX.writeFile(workbook, '2nomads-broadcast-sample.xlsx');
+}
+
 export function getContactInitials(name?: string | null): string {
   if (!name || name.startsWith('+')) return 'WA';
+  if (isFallbackGreetingName(name)) return 'DR';
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
@@ -129,7 +331,7 @@ export interface RenderedTemplatePreview {
 export function buildTemplatePreview(
   tpl: WhatsAppTemplateRecord | null | undefined,
   params: string[] = [],
-  tokens: { name?: string; course?: string; headerImageOverride?: string } = {}
+  tokens: { name?: string; hasCustomName?: boolean; course?: string; headerImageOverride?: string } = {}
 ): RenderedTemplatePreview {
   if (!tpl) {
     return { headerImage: '', headerText: '', bodyText: '', footerText: '', buttons: [] };
@@ -140,14 +342,31 @@ export function buildTemplatePreview(
   const footerComp = tpl.components?.find((c) => c.type === 'FOOTER');
   const buttonsComp = tpl.components?.find((c) => c.type === 'BUTTONS');
 
+  const hasPreviewRecipient = Boolean(tokens.name && tokens.name.trim());
+  const isFallbackDear =
+    hasPreviewRecipient &&
+    (tokens.hasCustomName === false || isFallbackGreetingName(tokens.name));
+  const resolvedName = hasPreviewRecipient
+    ? isFallbackDear
+      ? DEFAULT_FALLBACK_GREETING_NAME
+      : tokens.name!.trim()
+    : 'Aarav Sharma';
+
   const specs = getTemplateBodyVariableSpecs(tpl);
   let bodyText = bodyComp?.text || '';
   specs.forEach((spec, idx) => {
     const rawParam = params[idx];
+    const usesNameToken = /\{\{\s*name\s*\}\}/i.test(rawParam || '');
     const val = (rawParam || spec.example || spec.label)
-      .replace(/\{\{\s*name\s*\}\}/gi, tokens.name || 'Aarav Sharma')
+      .replace(/\{\{\s*name\s*\}\}/gi, resolvedName)
       .replace(/\{\{\s*course\s*\}\}/gi, tokens.course || 'Transportation Design');
     const escapedKey = spec.key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (isFallbackDear && usesNameToken) {
+      bodyText = bodyText.replace(
+        new RegExp(`\\bDear\\s+\\{\\{\\s*${escapedKey}\\s*\\}\\}`, 'gi'),
+        DEFAULT_FALLBACK_GREETING_NAME
+      );
+    }
     bodyText = bodyText.replace(new RegExp(`\\{\\{\\s*${escapedKey}\\s*\\}\\}`, 'g'), val);
   });
 

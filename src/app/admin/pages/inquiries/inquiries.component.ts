@@ -21,7 +21,7 @@ import { MessageModalComponent } from '../../components/message-modal/message-mo
 
         <div class="top-actions">
           <div class="stat-pill">
-            Total Inquiries: <strong class="text-white">{{ inquiries().length }}</strong>
+            Total Inquiries: <strong class="stat-pill-strong">{{ inquiries().length }}</strong>
           </div>
           <button
             (click)="loadInquiries()"
@@ -192,9 +192,9 @@ import { MessageModalComponent } from '../../components/message-modal/message-mo
               <div class="modal-row"><span class="m-label">Status:</span><span class="m-val uppercase font-bold text-orange">{{ inq.status }}</span></div>
               <div class="modal-row"><span class="m-label">Received At:</span><span class="m-val">{{ inq.createdAt | date:'medium' }}</span></div>
 
-              <div class="mt-3 p-3.5 rounded bg-[#14151a] border border-[#272935] text-xs">
-                <div class="text-[10px] uppercase font-bold text-[#8e909a] mb-1.5">Project Scope / Message:</div>
-                <p class="text-[#d0d2dd] leading-relaxed whitespace-pre-wrap">{{ inq.message }}</p>
+              <div class="detail-note-box">
+                <div class="detail-note-label">Project Scope / Message:</div>
+                <p class="detail-note-body leading-relaxed whitespace-pre-wrap">{{ inq.message }}</p>
               </div>
             </div>
 
@@ -228,7 +228,7 @@ import { MessageModalComponent } from '../../components/message-modal/message-mo
       max-width: 1440px;
       margin: 0 auto;
       font-family: 'Neurial Grotesk', -apple-system, sans-serif;
-      color: #f5f5f7;
+      color: var(--adm-text);
     }
 
     .page-top-bar {
@@ -238,7 +238,7 @@ import { MessageModalComponent } from '../../components/message-modal/message-mo
       gap: 16px;
       padding-bottom: 24px;
       margin-bottom: 28px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid var(--adm-border);
       flex-wrap: wrap;
     }
     .kicker-pill {
@@ -254,13 +254,13 @@ import { MessageModalComponent } from '../../components/message-modal/message-mo
       font-size: 26px;
       font-weight: 800;
       letter-spacing: -0.02em;
-      color: #ffffff;
+      color: var(--adm-text-strong);
       margin: 0 0 6px;
       line-height: 1.2;
     }
     .page-sub {
       font-size: 13px;
-      color: rgba(255, 255, 255, 0.5);
+      color: var(--adm-text-muted);
       margin: 0;
     }
 
@@ -271,19 +271,22 @@ import { MessageModalComponent } from '../../components/message-modal/message-mo
     }
     .stat-pill {
       font-size: 12px;
-      color: rgba(255, 255, 255, 0.6);
-      background: #14151a;
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--adm-text-muted);
+      background: var(--adm-card-bg);
+      border: 1px solid var(--adm-border);
       padding: 8px 14px;
       border-radius: 8px;
     }
+    .stat-pill-strong {
+      color: var(--adm-text-strong);
+    }
 
     .btn-secondary {
-      background: #14151a;
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: var(--adm-card-bg);
+      border: 1px solid var(--adm-border-strong);
       border-radius: 8px;
       padding: 8px 16px;
-      color: rgba(255, 255, 255, 0.8);
+      color: var(--adm-text-secondary);
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
@@ -291,7 +294,7 @@ import { MessageModalComponent } from '../../components/message-modal/message-mo
       align-items: center;
       gap: 8px;
     }
-    .btn-secondary:hover { background: #1d1f27; color: #ffffff; }
+    .btn-secondary:hover { background: var(--adm-surface); color: var(--adm-text-strong); }
 
     /* FILTERS */
     .filter-bar {
@@ -302,24 +305,24 @@ import { MessageModalComponent } from '../../components/message-modal/message-mo
     }
     .filter-input {
       width: 100%;
-      background: #0f1014;
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: var(--adm-input-bg);
+      border: 1px solid var(--adm-border-strong);
       border-radius: 8px;
       padding: 10px 14px;
       font-size: 13px;
-      color: #ffffff;
+      color: var(--adm-text-strong);
       outline: none;
       box-sizing: border-box;
     }
     .filter-input:focus { border-color: #ff4d1c; }
     .filter-select {
       width: 100%;
-      background: #0f1014;
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: var(--adm-input-bg);
+      border: 1px solid var(--adm-border-strong);
       border-radius: 8px;
       padding: 10px 14px;
       font-size: 12px;
-      color: #ffffff;
+      color: var(--adm-text-strong);
       outline: none;
       cursor: pointer;
       box-sizing: border-box;
@@ -327,11 +330,11 @@ import { MessageModalComponent } from '../../components/message-modal/message-mo
 
     /* TABLE */
     .table-container {
-      background: #0d0e12;
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: var(--adm-card-bg);
+      border: 1px solid var(--adm-border);
       border-radius: 12px;
       overflow: hidden;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      box-shadow: var(--adm-shadow);
     }
     .data-table {
       width: 100%;
@@ -340,8 +343,8 @@ import { MessageModalComponent } from '../../components/message-modal/message-mo
       font-size: 13px;
     }
     .data-table thead {
-      background: #121318;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: var(--adm-thead-bg);
+      border-bottom: 1px solid var(--adm-border);
     }
     .data-table th {
       padding: 14px 16px;
@@ -349,30 +352,30 @@ import { MessageModalComponent } from '../../components/message-modal/message-mo
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.5);
+      color: var(--adm-text-muted);
     }
     .data-table td {
       padding: 14px 16px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-      color: rgba(255, 255, 255, 0.85);
+      border-bottom: 1px solid var(--adm-border-subtle);
+      color: var(--adm-text-secondary);
       vertical-align: middle;
     }
-    .table-row:hover { background: rgba(255, 255, 255, 0.02); }
+    .table-row:hover { background: var(--adm-item-hover); }
 
-    .client-name { font-weight: 700; color: #ffffff; cursor: pointer; }
+    .client-name { font-weight: 700; color: var(--adm-text-strong); cursor: pointer; }
     .client-name:hover { color: #ff4d1c; }
-    .client-email a { color: rgba(255, 255, 255, 0.7); text-decoration: none; font-size: 12px; }
+    .client-email a { color: var(--adm-text-secondary); text-decoration: none; font-size: 12px; }
     .client-email a:hover { color: #ff4d1c; }
-    .client-phone { font-size: 11px; color: rgba(255, 255, 255, 0.45); }
+    .client-phone { font-size: 11px; color: var(--adm-text-muted); }
 
     .badge-studio {
       font-size: 10px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      background: rgba(255, 77, 28, 0.12);
-      color: #ff6b3d;
-      border: 1px solid rgba(255, 77, 28, 0.25);
+      background: var(--adm-orange-bg);
+      color: var(--adm-orange-text);
+      border: 1px solid var(--adm-orange-border);
       padding: 3px 8px;
       border-radius: 4px;
     }
@@ -381,9 +384,9 @@ import { MessageModalComponent } from '../../components/message-modal/message-mo
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      background: rgba(59, 130, 246, 0.12);
-      color: #60a5fa;
-      border: 1px solid rgba(59, 130, 246, 0.25);
+      background: var(--adm-blue-bg);
+      color: var(--adm-blue-text);
+      border: 1px solid var(--adm-blue-border);
       padding: 3px 8px;
       border-radius: 4px;
     }
@@ -394,12 +397,12 @@ import { MessageModalComponent } from '../../components/message-modal/message-mo
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
-      color: rgba(255, 255, 255, 0.7);
+      color: var(--adm-text-secondary);
       line-height: 1.4;
       font-size: 12px;
       max-width: 320px;
     }
-    .msg-cell:hover .msg-preview { color: #ffffff; }
+    .msg-cell:hover .msg-preview { color: var(--adm-text-strong); }
 
     .status-toggle-btn {
       padding: 4px 10px;
@@ -412,18 +415,18 @@ import { MessageModalComponent } from '../../components/message-modal/message-mo
       border: 1px solid transparent;
       transition: all 0.2s;
     }
-    .badge-emerald { background: rgba(16, 185, 129, 0.15); color: #34d399; border-color: rgba(16, 185, 129, 0.3); }
-    .badge-amber { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border-color: rgba(245, 158, 11, 0.3); }
+    .badge-emerald { background: var(--adm-green-bg); color: var(--adm-green-text); border-color: var(--adm-green-border); }
+    .badge-amber { background: var(--adm-amber-bg); color: var(--adm-amber-text); border-color: var(--adm-amber-border); }
 
-    .date-cell { font-size: 11px; color: rgba(255, 255, 255, 0.45); white-space: nowrap; }
+    .date-cell { font-size: 11px; color: var(--adm-text-muted); white-space: nowrap; }
 
     .actions-cell { text-align: right; white-space: nowrap; }
     .btn-icon {
       padding: 6px;
       border-radius: 6px;
-      background: #14151a;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      color: rgba(255, 255, 255, 0.6);
+      background: var(--adm-surface);
+      border: 1px solid var(--adm-border);
+      color: var(--adm-text-muted);
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -434,28 +437,28 @@ import { MessageModalComponent } from '../../components/message-modal/message-mo
     .btn-icon:hover { background: #ff4d1c; color: #ffffff; border-color: #ff4d1c; }
     .btn-icon-wa:hover { background: #22c55e; color: #ffffff; border-color: #22c55e; }
 
-    .empty-table-cell { padding: 40px; text-align: center; color: rgba(255, 255, 255, 0.4); font-style: italic; }
+    .empty-table-cell { padding: 40px; text-align: center; color: var(--adm-text-subtle); font-style: italic; }
 
     .toast-alert {
       padding: 12px 16px;
       border-radius: 8px;
-      background: rgba(16, 185, 129, 0.15);
-      border: 1px solid rgba(16, 185, 129, 0.3);
-      color: #34d399;
+      background: var(--adm-green-bg);
+      border: 1px solid var(--adm-green-border);
+      color: var(--adm-green-text);
       font-size: 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 20px;
     }
-    .toast-close { background: none; border: none; color: #34d399; cursor: pointer; }
+    .toast-close { background: none; border: none; color: var(--adm-green-text); cursor: pointer; }
 
     /* MODAL */
     .modal-backdrop {
       position: fixed;
       inset: 0;
       z-index: 50;
-      background: rgba(0, 0, 0, 0.85);
+      background: var(--adm-modal-backdrop);
       backdrop-filter: blur(8px);
       display: flex;
       align-items: center;
@@ -463,12 +466,12 @@ import { MessageModalComponent } from '../../components/message-modal/message-mo
       padding: 16px;
     }
     .modal-card {
-      background: #111216;
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: var(--adm-modal-bg);
+      border: 1px solid var(--adm-border-strong);
       border-radius: 14px;
       width: 100%;
       padding: 24px;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+      box-shadow: var(--adm-modal-shadow);
     }
     .modal-top {
       display: flex;
@@ -476,21 +479,40 @@ import { MessageModalComponent } from '../../components/message-modal/message-mo
       align-items: flex-start;
       margin-bottom: 18px;
       padding-bottom: 12px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid var(--adm-border);
     }
-    .modal-title { font-size: 18px; font-weight: 700; color: #ffffff; margin: 4px 0 0; }
-    .btn-close { background: none; border: none; color: rgba(255, 255, 255, 0.6); font-size: 16px; cursor: pointer; padding: 4px; }
-    .btn-close:hover { color: #ffffff; }
+    .modal-title { font-size: 18px; font-weight: 700; color: var(--adm-text-strong); margin: 4px 0 0; }
+    .btn-close { background: none; border: none; color: var(--adm-text-muted); font-size: 16px; cursor: pointer; padding: 4px; }
+    .btn-close:hover { color: var(--adm-text-strong); }
 
     .modal-row { display: flex; justify-content: space-between; font-size: 13px; }
-    .m-label { color: rgba(255, 255, 255, 0.45); }
-    .m-val { color: #ffffff; font-weight: 600; }
+    .m-label { color: var(--adm-text-muted); }
+    .m-val { color: var(--adm-text-strong); font-weight: 600; }
     .text-orange { color: #ff4d1c; }
+    .detail-note-box {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 8px;
+      background: var(--adm-surface);
+      border: 1px solid var(--adm-border);
+      font-size: 12px;
+    }
+    .detail-note-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--adm-text-muted);
+      margin-bottom: 6px;
+    }
+    .detail-note-body {
+      color: var(--adm-text-secondary);
+      margin: 0;
+    }
 
     .modal-actions {
       margin-top: 20px;
       padding-top: 16px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      border-top: 1px solid var(--adm-border);
       display: flex;
       justify-content: flex-end;
     }

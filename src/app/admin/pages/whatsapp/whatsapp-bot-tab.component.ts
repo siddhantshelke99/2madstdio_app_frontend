@@ -44,10 +44,10 @@ interface SimMessage {
           style="margin-bottom: 16px;"
           (click)="isEnabled = !isEnabled">
           <div>
-            <div style="font-size: 13.5px; font-weight: 700; color: #ffffff;">
+            <div style="font-size: 13.5px; font-weight: 700; color: var(--adm-text-strong);">
               24/7 Automated Replies
             </div>
-            <div style="font-size: 12px; color: rgba(255,255,255,0.55); margin-top: 2px;">
+            <div style="font-size: 12px; color: var(--adm-text-muted); margin-top: 2px;">
               {{ isEnabled ? 'Active — replies automatically when customers message you' : 'Paused — incoming chats wait for manual reply' }}
             </div>
           </div>
@@ -101,10 +101,10 @@ interface SimMessage {
           style="margin-bottom: 16px;"
           (click)="includeCourseCatalog = !includeCourseCatalog">
           <div>
-            <div style="font-size: 13px; font-weight: 700; color: #ffffff;">
+            <div style="font-size: 13px; font-weight: 700; color: var(--adm-text-strong);">
               Sync Live Courses &amp; Tuition Fees
             </div>
-            <div style="font-size: 11.5px; color: rgba(255,255,255,0.52); margin-top: 2px;">
+            <div style="font-size: 11.5px; color: var(--adm-text-muted); margin-top: 2px;">
               Automatically shares your latest published courses, durations, and fees in replies.
             </div>
           </div>
@@ -140,15 +140,15 @@ interface SimMessage {
         </div>
 
         <!-- INSTANT FAQ RULES -->
-        <div style="border-top: 1px solid rgba(255,255,255,0.08); padding-top: 16px; margin-bottom: 16px;">
+        <div style="border-top: 1px solid var(--adm-border); padding-top: 16px; margin-bottom: 16px;">
           <div class="wa-flex-between" style="margin-bottom: 12px;">
             <div>
-              <div style="font-size: 13.5px; font-weight: 700; color: #ffffff;">Instant FAQ Replies</div>
-              <div style="font-size: 11.5px; color: rgba(255,255,255,0.5); margin-top: 2px;">
+              <div style="font-size: 13.5px; font-weight: 700; color: var(--adm-text-strong);">Instant FAQ Replies</div>
+              <div style="font-size: 11.5px; color: var(--adm-text-muted); margin-top: 2px;">
                 Fast pre-written answers triggered by customer keywords.
               </div>
             </div>
-            <button type="button" (click)="addQuickRule()" class="wa-btn-secondary" style="color: #6ee7b7;">
+            <button type="button" (click)="addQuickRule()" class="wa-btn-secondary" style="color: var(--adm-green-text);">
               + Add FAQ
             </button>
           </div>
@@ -177,14 +177,14 @@ interface SimMessage {
                   class="wa-textarea"></textarea>
               </div>
             } @empty {
-              <div style="padding: 20px; text-align: center; font-size: 12px; color: rgba(255,255,255,0.45);">
+              <div style="padding: 20px; text-align: center; font-size: 12px; color: var(--adm-text-muted);">
                 No instant FAQ rules added yet. Click "+ Add FAQ" above to create one.
               </div>
             }
           </div>
         </div>
 
-        <div class="wa-flex-end" style="padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.08);">
+        <div class="wa-flex-end" style="padding-top: 14px; border-top: 1px solid var(--adm-border);">
           <button type="button" [disabled]="isSaving()" (click)="saveConfig()" class="wa-btn-primary">
             {{ isSaving() ? 'Saving...' : 'Save Automation Settings' }}
           </button>
@@ -201,7 +201,7 @@ interface SimMessage {
           <button type="button" (click)="simMessages.set([])" class="wa-btn-secondary">Clear</button>
         </div>
 
-        <div style="padding: 10px 14px; border-bottom: 1px solid rgba(255,255,255,0.06); background: #0f1219;">
+        <div style="padding: 10px 14px; border-bottom: 1px solid var(--adm-border-subtle); background: var(--adm-card-alt-bg);">
           <div class="wa-chip-row" style="margin: 0;">
             @for (sample of samplePrompts; track sample) {
               <button type="button" (click)="sendSimulatedMessage(sample)" class="wa-chip-btn">{{ sample }}</button>

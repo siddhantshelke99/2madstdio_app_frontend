@@ -83,6 +83,25 @@ export interface CommunicationLogRecord {
   sentAt: string;
 }
 
+export type ActivityLogAction = 'create' | 'update' | 'delete' | 'login';
+
+export interface ActivityLogRecord {
+  id: string;
+  action: ActivityLogAction;
+  entityType: string;
+  entityId?: string | null;
+  actorId?: string | null;
+  actorName?: string | null;
+  actorEmail?: string | null;
+  summary: string;
+  status: 'success' | 'failed';
+  ipAddress?: string | null;
+  userAgent?: string | null;
+  metadata?: Record<string, any> | null;
+  createdAt: string;
+  updatedAt?: string;
+}
+
 export interface SendMessagePayload {
   recipientType: 'student' | 'inquiry';
   recipientId: string;
@@ -134,10 +153,16 @@ export interface WhatsAppTemplateRecord {
 
 export interface AudienceRecipientCandidate {
   recipientName: string;
+  hasCustomName?: boolean;
   phoneNumber: string;
   sourceType: 'student' | 'inquiry' | 'custom';
   sourceId: string | null;
   courseTitle?: string;
+}
+
+export interface CustomRecipientPayload {
+  name?: string | null;
+  phone: string;
 }
 
 export interface WhatsAppCampaignRecord {
@@ -367,6 +392,28 @@ export class AdminApiService {
     return this.getCommunicationLogs(filters);
   }
 
+  getActivityLogs(filters?: {
+    action?: ActivityLogAction | '';
+    entityType?: string;
+    status?: 'success' | 'failed' | '';
+    search?: string;
+    page?: number;
+    limit?: number;
+  }): Observable<ApiResponse<ActivityLogRecord[]>> {
+    let params = new HttpParams();
+    if (filters?.action) params = params.set('action', filters.action);
+    if (filters?.entityType) params = params.set('entityType', filters.entityType);
+    if (filters?.status) params = params.set('status', filters.status);
+    if (filters?.search) params = params.set('search', filters.search);
+    if (filters?.page) params = params.set('page', filters.page.toString());
+    if (filters?.limit) params = params.set('limit', filters.limit.toString());
+
+    return this.http.get<ApiResponse<ActivityLogRecord[]>>(
+      `${this.baseUrl}/admin/logs/activity`,
+      { params }
+    );
+  }
+
   // --- WhatsApp Studio (Bulk Campaigns, Inbox, Templates, AI Chatbot) ---
 
   getWhatsAppStatus(): Observable<ApiResponse<WhatsAppHubStatusResponse>> {
@@ -422,6 +469,7 @@ export class AdminApiService {
   previewWhatsAppAudience(payload: {
     audienceSource: 'students' | 'inquiries' | 'all_crm' | 'custom_numbers';
     audienceFilters?: Record<string, any>;
+    customRecipients?: CustomRecipientPayload[];
     customNumbersText?: string;
   }): Observable<ApiResponse<{ total: number; recipients: AudienceRecipientCandidate[] }>> {
     return this.http.post<ApiResponse<{ total: number; recipients: AudienceRecipientCandidate[] }>>(
@@ -443,6 +491,7 @@ export class AdminApiService {
     description?: string;
     audienceSource: 'students' | 'inquiries' | 'all_crm' | 'custom_numbers';
     audienceFilters?: Record<string, any>;
+    customRecipients?: CustomRecipientPayload[];
     customNumbersText?: string;
     messageMode: 'template' | 'text';
     templateName?: string;

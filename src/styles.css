@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import './styles-reference.css';
+@import './app/admin/admin-theme.css';
 
 /* ==========================================================================
    NEURIAL GROTESK FONT FAMILY (Indian Type Foundry)

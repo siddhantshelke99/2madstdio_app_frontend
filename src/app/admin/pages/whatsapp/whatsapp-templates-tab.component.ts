@@ -121,7 +121,7 @@ type TemplatePresetKey =
               <img
                 [src]="headerImageUrl"
                 alt="Template header banner preview"
-                style="width: 100%; max-height: 150px; object-fit: cover; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);" />
+                style="width: 100%; max-height: 150px; object-fit: cover; border-radius: 8px; border: 1px solid var(--adm-border-strong);" />
             }
             <input
               type="text"
@@ -134,7 +134,7 @@ type TemplatePresetKey =
                 href="https://business.facebook.com/wa/manage/message-templates/"
                 target="_blank"
                 rel="noopener"
-                style="color: #7dd3fc; font-weight: 700; text-decoration: underline;">
+                style="color: inherit; font-weight: 700; text-decoration: underline;">
                 Meta WhatsApp Manager ↗
               </a>
               — or switch Header Format to <strong>Text</strong> to submit directly here.
@@ -226,14 +226,14 @@ type TemplatePresetKey =
               <div class="wa-flex-between" style="flex-wrap: wrap;">
                 <div>
                   <div class="wa-flex-row" style="flex-wrap: wrap; gap: 6px;">
-                    <span style="font-size: 13.5px; font-weight: 700; color: #ffffff;">
+                    <span style="font-size: 13.5px; font-weight: 700; color: var(--adm-text-strong);">
                       {{ formatTemplateTitle(tpl.name) }}
                     </span>
                     @if (hasImageHeader(tpl)) {
                       <span class="wa-badge wa-badge-blue" style="font-size: 9.5px; padding: 1px 6px;">Image Header</span>
                     }
                   </div>
-                  <div style="font-size: 11px; color: rgba(255,255,255,0.48); margin-top: 2px;">
+                  <div style="font-size: 11px; color: var(--adm-text-muted); margin-top: 2px;">
                     <span class="wa-mono">{{ tpl.name }}</span> · {{ tpl.category | titlecase }} · {{ tpl.language }}
                   </div>
                 </div>
@@ -261,7 +261,7 @@ type TemplatePresetKey =
               </div>
 
               <!-- WHATSAPP BUBBLE PREVIEW -->
-              <div style="background: #0b141a; border: 1px solid rgba(255,255,255,0.07); border-radius: 10px; overflow: hidden;">
+              <div style="background: #0b141a; border: 1px solid var(--adm-border-strong); border-radius: 10px; overflow: hidden;">
                 @if (getHeaderImage(tpl); as imgUrl) {
                   <img
                     [src]="imgUrl"
@@ -296,13 +296,13 @@ type TemplatePresetKey =
               </div>
 
               @if (tpl.rejected_reason && tpl.rejected_reason !== 'NONE') {
-                <div style="font-size: 11.5px; color: #fca5a5;">
+                <div style="font-size: 11.5px; color: var(--adm-red-text);">
                   Feedback: {{ tpl.rejected_reason }}
                 </div>
               }
             </div>
           } @empty {
-            <div style="padding: 48px 16px; text-align: center; font-size: 12.5px; color: rgba(255,255,255,0.45);">
+            <div style="padding: 48px 16px; text-align: center; font-size: 12.5px; color: var(--adm-text-muted);">
               No templates match this filter yet.
             </div>
           }

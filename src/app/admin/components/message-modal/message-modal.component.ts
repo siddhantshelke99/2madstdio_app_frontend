@@ -339,7 +339,7 @@ interface MessageTemplate {
       align-items: center;
       justify-content: center;
       padding: 24px;
-      background-color: rgba(0, 0, 0, 0.82);
+      background-color: var(--adm-modal-backdrop);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
     }
@@ -353,10 +353,10 @@ interface MessageTemplate {
       display: flex;
       flex-direction: column;
       border-radius: 20px;
-      background-color: #0f1118;
-      border: 1px solid #25283c;
-      box-shadow: 0 35px 80px -15px rgba(0, 0, 0, 0.75), 0 0 45px rgba(0, 0, 0, 0.5);
-      color: #f1f2f6;
+      background-color: var(--adm-modal-bg);
+      border: 1px solid var(--adm-border-strong);
+      box-shadow: var(--adm-modal-shadow);
+      color: var(--adm-text);
       font-family: 'Neurial Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
       overflow: hidden;
     }
@@ -364,8 +364,8 @@ interface MessageTemplate {
     /* HEADER */
     .dispatch-header {
       padding: 16px 24px;
-      background-color: #141622;
-      border-bottom: 1px solid #222538;
+      background-color: var(--adm-card-alt-bg);
+      border-bottom: 1px solid var(--adm-border);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -414,7 +414,7 @@ interface MessageTemplate {
       font-family: 'Space Grotesk', sans-serif;
       font-size: 17px;
       font-weight: 700;
-      color: #ffffff;
+      color: var(--adm-text-strong);
       margin: 0;
       letter-spacing: -0.01em;
     }
@@ -426,28 +426,28 @@ interface MessageTemplate {
       text-transform: uppercase;
       padding: 2px 7px;
       border-radius: 100px;
-      background-color: #1e2132;
-      color: #a4a7bf;
-      border: 1px solid #2d3148;
+      background-color: var(--adm-surface);
+      color: var(--adm-text-secondary);
+      border: 1px solid var(--adm-border-strong);
     }
 
     .header-sub {
       margin: 0;
       font-size: 12.5px;
-      color: #8a8e9f;
+      color: var(--adm-text-muted);
       display: flex;
       align-items: center;
       gap: 6px;
     }
     .name-highlight {
-      color: #ffffff;
+      color: var(--adm-text-strong);
       font-weight: 600;
     }
     .dot-sep {
-      color: #4a4d60;
+      color: var(--adm-text-subtle);
     }
     .target-text {
-      color: #b0b4ca;
+      color: var(--adm-text-secondary);
       font-family: monospace;
       font-size: 11.5px;
     }
@@ -461,10 +461,10 @@ interface MessageTemplate {
 
     .channel-toggle-pill {
       display: flex;
-      background-color: #0b0c12;
+      background-color: var(--adm-surface);
       padding: 3px;
       border-radius: 12px;
-      border: 1px solid #222538;
+      border: 1px solid var(--adm-border-strong);
       gap: 2px;
     }
 
@@ -476,14 +476,14 @@ interface MessageTemplate {
       border-radius: 8px;
       border: none;
       background: transparent;
-      color: #84889d;
+      color: var(--adm-text-muted);
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.2s ease;
     }
     .toggle-btn:hover {
-      color: #ffffff;
+      color: var(--adm-text-strong);
     }
     .toggle-btn.active-email {
       background-color: #ff4d1c;
@@ -502,7 +502,7 @@ interface MessageTemplate {
       border-radius: 10px;
       border: none;
       background: transparent;
-      color: #7b7f94;
+      color: var(--adm-text-muted);
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -510,8 +510,8 @@ interface MessageTemplate {
       transition: all 0.2s;
     }
     .modal-close-btn:hover {
-      background-color: #1e2132;
-      color: #ffffff;
+      background-color: var(--adm-surface);
+      color: var(--adm-text-strong);
     }
 
     /* ERROR BANNER */
@@ -519,9 +519,9 @@ interface MessageTemplate {
       margin: 12px 24px 0;
       padding: 10px 14px;
       border-radius: 10px;
-      background-color: rgba(127, 29, 29, 0.4);
-      border: 1px solid rgba(239, 68, 68, 0.4);
-      color: #fca5a5;
+      background-color: var(--adm-red-bg);
+      border: 1px solid var(--adm-red-border);
+      color: var(--adm-red-text);
       font-size: 12px;
       display: flex;
       align-items: center;
@@ -563,11 +563,11 @@ interface MessageTemplate {
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: #a0a4b8;
+      color: var(--adm-text-muted);
     }
     .block-hint {
       font-size: 11px;
-      color: #6a6e82;
+      color: var(--adm-text-subtle);
     }
 
     .template-scroll-strip {
@@ -585,9 +585,9 @@ interface MessageTemplate {
       gap: 8px;
       padding: 7px 14px;
       border-radius: 10px;
-      border: 1px solid #23263b;
-      background-color: #141624;
-      color: #9aa0b6;
+      border: 1px solid var(--adm-border-strong);
+      background-color: var(--adm-surface);
+      color: var(--adm-text-secondary);
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
@@ -595,19 +595,19 @@ interface MessageTemplate {
       font-family: inherit;
     }
     .template-card-btn:hover {
-      border-color: #383c56;
-      background-color: #191b2c;
-      color: #ffffff;
+      border-color: #ff4d1c;
+      background-color: var(--adm-surface-hover);
+      color: var(--adm-text-strong);
     }
     .template-card-btn.active-tpl-email {
-      background-color: rgba(255, 77, 28, 0.12);
+      background-color: var(--adm-orange-bg);
       border-color: #ff4d1c;
-      color: #ffffff;
+      color: var(--adm-text-strong);
     }
     .template-card-btn.active-tpl-wa {
-      background-color: rgba(37, 211, 102, 0.12);
+      background-color: var(--adm-green-bg);
       border-color: #25D366;
-      color: #ffffff;
+      color: var(--adm-text-strong);
     }
 
     .tpl-bullet {
@@ -630,9 +630,9 @@ interface MessageTemplate {
       text-transform: uppercase;
       padding: 2px 5px;
       border-radius: 4px;
-      background-color: rgba(0, 0, 0, 0.4);
-      color: #7b8096;
-      border: 1px solid #24273c;
+      background-color: var(--adm-card-bg);
+      color: var(--adm-text-muted);
+      border: 1px solid var(--adm-border);
     }
 
     /* FORM CONTROLS */
@@ -660,19 +660,19 @@ interface MessageTemplate {
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: #a0a4b8;
+      color: var(--adm-text-muted);
     }
     .req-star {
       color: #ff4d1c;
     }
     .field-meta {
       font-size: 11px;
-      color: #6a6e82;
+      color: var(--adm-text-subtle);
     }
     .counts-tag {
       font-family: monospace;
       font-size: 11px;
-      color: #6a6e82;
+      color: var(--adm-text-subtle);
       display: flex;
       gap: 6px;
     }
@@ -682,9 +682,9 @@ interface MessageTemplate {
       box-sizing: border-box;
       padding: 10px 14px;
       border-radius: 10px;
-      background-color: #141624;
-      border: 1px solid #26293e;
-      color: #ffffff;
+      background-color: var(--adm-input-bg);
+      border: 1px solid var(--adm-border-strong);
+      color: var(--adm-text-strong);
       font-size: 13.5px;
       font-family: inherit;
       outline: none;
@@ -700,9 +700,9 @@ interface MessageTemplate {
       box-sizing: border-box;
       padding: 12px 14px;
       border-radius: 10px;
-      background-color: #141624;
-      border: 1px solid #26293e;
-      color: #ffffff;
+      background-color: var(--adm-input-bg);
+      border: 1px solid var(--adm-border-strong);
+      color: var(--adm-text-strong);
       font-size: 13px;
       line-height: 1.6;
       font-family: inherit;
@@ -731,23 +731,23 @@ interface MessageTemplate {
     }
     .tags-hint {
       font-size: 11px;
-      color: #6a6e82;
+      color: var(--adm-text-subtle);
       margin-right: 2px;
     }
     .tag-pill {
       padding: 3px 8px;
       border-radius: 6px;
-      background-color: #161826;
-      border: 1px solid #282c44;
-      color: #bdc1d4;
+      background-color: var(--adm-surface);
+      border: 1px solid var(--adm-border-strong);
+      color: var(--adm-text-secondary);
       font-size: 11px;
       cursor: pointer;
       transition: all 0.15s;
     }
     .tag-pill:hover {
-      background-color: #202438;
-      border-color: #3e4364;
-      color: #ffffff;
+      background-color: var(--adm-surface-hover);
+      border-color: #ff4d1c;
+      color: var(--adm-text-strong);
     }
 
     /* RIGHT COLUMN: PREVIEW PANE */
@@ -768,7 +768,7 @@ interface MessageTemplate {
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: #a0a4b8;
+      color: var(--adm-text-muted);
       display: flex;
       align-items: center;
       gap: 6px;
@@ -786,21 +786,21 @@ interface MessageTemplate {
       font-weight: 700;
       padding: 2px 7px;
       border-radius: 6px;
-      background-color: rgba(255, 77, 28, 0.12);
-      color: #ff6838;
-      border: 1px solid rgba(255, 77, 28, 0.25);
+      background-color: var(--adm-orange-bg);
+      color: var(--adm-orange-text);
+      border: 1px solid var(--adm-orange-border);
     }
     .preview-channel-pill.is-wa {
-      background-color: rgba(37, 211, 102, 0.12);
-      color: #25D366;
-      border: 1px solid rgba(37, 211, 102, 0.25);
+      background-color: var(--adm-green-bg);
+      color: var(--adm-green-text);
+      border: 1px solid var(--adm-green-border);
     }
 
     .preview-frame-container {
       flex: 1;
       border-radius: 14px;
-      border: 1px solid #23263b;
-      background-color: #0c0e15;
+      border: 1px solid var(--adm-border-strong);
+      background-color: var(--adm-card-alt-bg);
       overflow: hidden;
       display: flex;
       flex-direction: column;
@@ -933,12 +933,12 @@ interface MessageTemplate {
       display: flex;
       flex-direction: column;
       height: 100%;
-      background-color: #11131b;
+      background-color: var(--adm-card-bg);
     }
     .email-top-bar {
       padding: 8px 14px;
-      background-color: #161824;
-      border-bottom: 1px solid #202334;
+      background-color: var(--adm-surface);
+      border-bottom: 1px solid var(--adm-border);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -958,19 +958,19 @@ interface MessageTemplate {
     .m-dot.green { background-color: #27c93f; }
     .email-client-name {
       font-size: 11px;
-      color: #7b8098;
+      color: var(--adm-text-muted);
       font-weight: 500;
     }
     .email-protocol {
       font-family: monospace;
       font-size: 10px;
-      color: #5d6176;
+      color: var(--adm-text-subtle);
     }
 
     .email-headers-box {
       padding: 10px 14px;
-      border-bottom: 1px solid #1c1f2e;
-      background-color: #131520;
+      border-bottom: 1px solid var(--adm-border);
+      background-color: var(--adm-card-alt-bg);
       display: flex;
       flex-direction: column;
       gap: 3px;
@@ -984,18 +984,18 @@ interface MessageTemplate {
     .hdr-key {
       font-family: monospace;
       font-size: 11px;
-      color: #6c7086;
+      color: var(--adm-text-subtle);
       width: 48px;
       flex-shrink: 0;
     }
     .hdr-val {
-      color: #d2d5e4;
+      color: var(--adm-text-secondary);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .hdr-val.subject-val {
-      color: #ff7547;
+      color: var(--adm-orange-text);
       font-weight: 600;
     }
 
@@ -1005,7 +1005,7 @@ interface MessageTemplate {
       overflow-y: auto;
       font-size: 12.5px;
       line-height: 1.6;
-      color: #dce0f0;
+      color: var(--adm-text);
       white-space: pre-line;
       word-break: break-word;
     }
@@ -1014,22 +1014,22 @@ interface MessageTemplate {
     }
     .email-footer-sign {
       padding: 8px 14px;
-      background-color: #131520;
-      border-top: 1px solid #1c1f2e;
+      background-color: var(--adm-card-alt-bg);
+      border-top: 1px solid var(--adm-border);
       display: flex;
       align-items: center;
       justify-content: space-between;
       font-family: monospace;
       font-size: 10px;
-      color: #686c82;
+      color: var(--adm-text-subtle);
       flex-shrink: 0;
     }
 
     /* FOOTER */
     .dispatch-footer {
       padding: 14px 24px;
-      background-color: #131520;
-      border-top: 1px solid #212436;
+      background-color: var(--adm-card-alt-bg);
+      border-top: 1px solid var(--adm-border);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1041,33 +1041,33 @@ interface MessageTemplate {
       align-items: center;
       gap: 8px;
       font-size: 12px;
-      color: #7b8098;
+      color: var(--adm-text-muted);
     }
     .footer-label {
-      color: #6c7086;
+      color: var(--adm-text-subtle);
     }
     .footer-target-chip {
-      color: #ffffff;
+      color: var(--adm-text-strong);
       font-family: monospace;
       font-size: 11.5px;
-      background-color: #1a1d2c;
+      background-color: var(--adm-surface);
       padding: 2px 7px;
       border-radius: 6px;
-      border: 1px solid #272a3d;
+      border: 1px solid var(--adm-border-strong);
     }
     .footer-sep {
-      color: #3f4254;
+      color: var(--adm-border-strong);
     }
     .footer-hint {
       font-size: 11px;
-      color: #6c7086;
+      color: var(--adm-text-subtle);
     }
     .footer-hint kbd {
-      background-color: #0b0c12;
-      border: 1px solid #23263b;
+      background-color: var(--adm-card-bg);
+      border: 1px solid var(--adm-border-strong);
       border-radius: 4px;
       padding: 1px 5px;
-      color: #ffffff;
+      color: var(--adm-text-strong);
     }
 
     .footer-action-btns {
@@ -1079,18 +1079,18 @@ interface MessageTemplate {
     .btn-footer-cancel {
       padding: 9px 18px;
       border-radius: 10px;
-      border: 1px solid #282c42;
+      border: 1px solid var(--adm-border-strong);
       background-color: transparent;
-      color: #a2a6bd;
+      color: var(--adm-text-secondary);
       font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.2s;
     }
     .btn-footer-cancel:hover {
-      background-color: #1c1f30;
-      color: #ffffff;
-      border-color: #3c4262;
+      background-color: var(--adm-surface);
+      color: var(--adm-text-strong);
+      border-color: var(--adm-border-strong);
     }
 
     .btn-footer-submit {

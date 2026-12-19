@@ -71,18 +71,18 @@ import {
               <div class="wa-avatar is-contact">{{ getInitials(c.contactName) }}</div>
               <div style="flex: 1; min-width: 0;">
                 <div class="wa-flex-between" style="gap: 6px;">
-                  <span style="font-weight: 700; font-size: 13px; color: #ffffff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                  <span style="font-weight: 700; font-size: 13px; color: var(--adm-text-strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
                     {{ c.contactName }}
                   </span>
-                  <span style="font-size: 10.5px; color: rgba(255,255,255,0.45); flex-shrink: 0;">
+                  <span style="font-size: 10.5px; color: var(--adm-text-subtle); flex-shrink: 0;">
                     {{ c.lastTimestamp | date:'shortTime' }}
                   </span>
                 </div>
 
                 <div class="wa-flex-row" style="margin-top: 3px; flex-wrap: wrap; gap: 5px;">
-                  <span class="wa-mono" style="font-size: 11px; color: rgba(255,255,255,0.55);">+{{ c.phoneNumber }}</span>
+                  <span class="wa-mono" style="font-size: 11px; color: var(--adm-text-muted);">+{{ c.phoneNumber }}</span>
                   @if (c.crmType) {
-                    <span class="wa-badge" style="background: rgba(255,77,28,0.14); color: #ff6838; border-color: rgba(255,77,28,0.28); font-size: 9.5px; padding: 1px 6px;">
+                    <span class="wa-badge" style="background: var(--adm-orange-bg); color: var(--adm-orange-text); border-color: var(--adm-orange-border); font-size: 9.5px; padding: 1px 6px;">
                       {{ c.crmType === 'student' ? 'Student' : 'Inquiry' }}
                     </span>
                   }
@@ -91,16 +91,16 @@ import {
                   }
                 </div>
 
-                <div style="font-size: 11.5px; color: rgba(255,255,255,0.52); margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                <div style="font-size: 11.5px; color: var(--adm-text-muted); margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
                   @if (c.lastIsAi) {
-                    <span style="color: #38bdf8; font-weight: 700;">AI · </span>
+                    <span style="color: var(--adm-blue-text); font-weight: 700;">AI · </span>
                   }
                   {{ c.lastMessage }}
                 </div>
               </div>
             </button>
           } @empty {
-            <div style="padding: 36px 20px; text-align: center; font-size: 12.5px; color: rgba(255,255,255,0.45);">
+            <div style="padding: 36px 20px; text-align: center; font-size: 12.5px; color: var(--adm-text-muted);">
               No customer conversations yet. Enter a phone number above to start a new chat.
             </div>
           }
@@ -117,12 +117,12 @@ import {
                 <div class="wa-flex-row" style="flex-wrap: wrap;">
                   <h3 class="wa-panel-title" style="font-size: 14.5px;">{{ thread.contactName }}</h3>
                   @if (thread.crmType) {
-                    <span class="wa-badge" style="background: rgba(255,77,28,0.14); color: #ff6838; border-color: rgba(255,77,28,0.28);">
+                    <span class="wa-badge" style="background: var(--adm-orange-bg); color: var(--adm-orange-text); border-color: var(--adm-orange-border);">
                       {{ thread.crmDetail || (thread.crmType === 'student' ? 'Student' : 'Studio Inquiry') }}
                     </span>
                   }
                 </div>
-                <div class="wa-mono" style="font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 2px;">
+                <div class="wa-mono" style="font-size: 11px; color: var(--adm-text-muted); margin-top: 2px;">
                   +{{ thread.phoneNumber }}
                 </div>
               </div>
@@ -133,8 +133,8 @@ import {
                 type="button"
                 (click)="toggleAiPause(thread.phoneNumber, !thread.isAiPaused)"
                 class="wa-btn-secondary"
-                [style.border-color]="thread.isAiPaused ? 'rgba(245,158,11,0.45)' : 'rgba(37,211,102,0.45)'"
-                [style.color]="thread.isAiPaused ? '#fcd34d' : '#6ee7b7'">
+                [style.border-color]="thread.isAiPaused ? 'var(--adm-amber-border)' : 'var(--adm-green-border)'"
+                [style.color]="thread.isAiPaused ? 'var(--adm-amber-text)' : 'var(--adm-green-text)'">
                 {{ thread.isAiPaused ? 'Auto-Reply Paused · Resume' : 'Auto-Reply Active · Pause' }}
               </button>
             </div>
@@ -271,7 +271,7 @@ import {
                       <img
                         [src]="replyHeaderImageUrl"
                         alt="Header banner"
-                        style="width: 56px; height: 32px; object-fit: cover; border-radius: 5px; border: 1px solid rgba(255,255,255,0.12); flex-shrink: 0;" />
+                        style="width: 56px; height: 32px; object-fit: cover; border-radius: 5px; border: 1px solid var(--adm-border-strong); flex-shrink: 0;" />
                     }
                     <input
                       type="text"
@@ -297,8 +297,8 @@ import {
             }
           </div>
         } @else {
-          <div style="margin: auto; text-align: center; padding: 36px; color: rgba(255,255,255,0.45);">
-            <div style="font-size: 15px; font-weight: 700; color: rgba(255,255,255,0.8); margin-bottom: 6px;">
+          <div style="margin: auto; text-align: center; padding: 36px; color: var(--adm-text-muted);">
+            <div style="font-size: 15px; font-weight: 700; color: var(--adm-text-strong); margin-bottom: 6px;">
               Select a conversation
             </div>
             <p style="font-size: 12.5px; max-width: 340px; margin: 0 auto; line-height: 1.55;">

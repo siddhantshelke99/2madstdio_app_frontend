@@ -10,14 +10,19 @@ import {
 } from '../../services/admin-api.service';
 import { Course } from '../../../models/course.model';
 import {
+  ExcelAudienceParseResult,
+  ParsedExcelRecipient,
   TemplateVariableSpec,
   buildTemplatePreview,
+  downloadSampleExcelTemplate,
   formatTemplateTitle,
   formatWhatsAppErrorMessage,
   getContactInitials,
   getDefaultTemplateHeaderImage,
   getTemplateBodyVariableSpecs,
   hasTemplateImageHeader,
+  isFallbackGreetingName,
+  parseExcelAudienceFile,
 } from './whatsapp-format.utils';
 
 @Component({
@@ -122,23 +127,78 @@ import {
           }
 
           @if (audienceSource === 'custom_numbers') {
-            <div class="wa-field">
-              <label class="wa-label">
-                Phone List (e.g. "Aarav, +91 98765 43210" — one per line)
-              </label>
-              <textarea
-                rows="3"
-                [(ngModel)]="customNumbersText"
-                (blur)="previewAudience()"
-                placeholder="Rohan Patil, +91 98765 43210&#10;9123456789"
-                class="wa-textarea wa-mono"></textarea>
+            <div class="wa-subbox wa-stack-sm">
+              <div class="wa-flex-between" style="flex-wrap: wrap; gap: 8px;">
+                <label class="wa-label" style="margin: 0;">
+                  Excel Sheet (Columns: Name &amp; Number)
+                </label>
+                <button type="button" (click)="downloadSampleSheet()" class="wa-chip-btn">
+                  ↓ Download Sample Excel
+                </button>
+              </div>
+
+              <input
+                #excelFileInput
+                type="file"
+                accept=".xlsx,.xls,.csv"
+                (change)="onExcelFileSelected($event)"
+                hidden />
+
+              <div
+                class="wa-dropzone"
+                [class.is-dragging]="isDraggingExcel()"
+                (click)="excelFileInput.click()"
+                (dragover)="onExcelDragOver($event)"
+                (dragleave)="isDraggingExcel.set(false)"
+                (drop)="onExcelDrop($event)">
+                <div class="wa-dropzone-icon" aria-hidden="true">
+                  <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                  </svg>
+                </div>
+                <div style="font-size: 13px; font-weight: 700; color: var(--adm-text-strong);">
+                  {{ excelFileName() ? 'Click or drop another Excel file to replace' : 'Click to upload Excel (.xlsx, .xls, .csv) or drag & drop' }}
+                </div>
+                <div style="font-size: 11.5px; color: var(--adm-text-muted); margin-top: 4px;">
+                  Include <strong>Name</strong> and <strong>Number</strong> columns. Rows without a Name automatically print <strong>Dear</strong>.
+                </div>
+              </div>
+
+              @if (excelParseError()) {
+                <div class="wa-alert wa-alert-error" style="margin: 0;">
+                  {{ excelParseError() }}
+                </div>
+              }
+
+              @if (excelParseStats(); as stats) {
+                <div class="wa-file-summary">
+                  <div style="min-width: 0;">
+                    <div style="font-size: 12.5px; font-weight: 700; color: var(--adm-text-strong); word-break: break-all;">
+                      {{ excelFileName() }}
+                    </div>
+                    <div style="font-size: 11.5px; color: var(--adm-green-text); margin-top: 2px;">
+                      {{ stats.recipients.length }} valid contacts · {{ stats.namedCount }} named ·
+                      {{ stats.fallbackDearCount }} without name → <strong>Dear</strong>
+                      @if (stats.duplicateCount > 0 || stats.invalidCount > 0) {
+                        <span style="color: var(--adm-text-muted);">
+                          ({{ stats.duplicateCount }} duplicates, {{ stats.invalidCount }} invalid skipped)
+                        </span>
+                      }
+                    </div>
+                  </div>
+                  <div class="wa-flex-row">
+                    <button type="button" (click)="excelFileInput.click()" class="wa-btn-secondary">Replace</button>
+                    <button type="button" (click)="clearExcelFile(excelFileInput)" class="wa-btn-danger">Clear</button>
+                  </div>
+                </div>
+              }
             </div>
           }
 
           <div class="wa-subbox wa-flex-between" style="margin-bottom: 20px;">
-            <div style="font-size: 13px; color: rgba(255,255,255,0.85);">
+            <div style="font-size: 13px; color: var(--adm-text-secondary);">
               Audience Size:
-              <strong style="color: #25d366; margin-left: 6px;">{{ previewRecipients().length }} unique contacts</strong>
+              <strong style="color: var(--adm-wa-accent); margin-left: 6px;">{{ previewRecipients().length }} unique contacts</strong>
             </div>
             <button type="button" (click)="previewAudience()" class="wa-btn-secondary">
               {{ isPreviewing() ? 'Updating...' : 'Refresh List' }}
@@ -225,14 +285,14 @@ import {
                     <button
                       type="button"
                       (click)="addTemplateParam()"
-                      style="background:none;border:0;color:#25d366;font-size:11.5px;font-weight:700;cursor:pointer;">
+                      style="background:none;border:0;color:var(--adm-wa-accent);font-size:11.5px;font-weight:700;cursor:pointer;">
                       + Add Field
                     </button>
                   </div>
                   <div class="wa-stack-sm">
                     @for (param of templateParams; track $index) {
                       <div class="wa-flex-row">
-                        <span style="font-size: 11.5px; color: rgba(255,255,255,0.55); width: 92px; flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                        <span style="font-size: 11.5px; color: var(--adm-text-muted); width: 92px; flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
                           {{ templateParamSpecs[$index]?.label || ('Field ' + ($index + 1)) }}
                         </span>
                         <input
@@ -258,7 +318,7 @@ import {
                 [placeholder]="'Hello {{name}}, welcome to 2NOMADS Transportation Design Studio & Academy!'"
                 class="wa-textarea"></textarea>
               <div class="wa-chip-row">
-                <span style="font-size: 11.5px; color: rgba(255,255,255,0.5);">Personalize:</span>
+                <span style="font-size: 11.5px; color: var(--adm-text-muted);">Personalize:</span>
                 <button type="button" (click)="appendToken('{{name}}')" class="wa-chip-btn">+ Contact Name</button>
                 <button type="button" (click)="appendToken('{{course}}')" class="wa-chip-btn">+ Course Name</button>
                 <button type="button" (click)="appendToken('{{phone}}')" class="wa-chip-btn">+ Phone Number</button>
@@ -266,7 +326,7 @@ import {
             </div>
           }
 
-          <div class="wa-flex-end" style="padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.08);">
+          <div class="wa-flex-end" style="padding-top: 14px; border-top: 1px solid var(--adm-border);">
             <button type="button" [disabled]="isSubmitting()" (click)="submitCampaign(false)" class="wa-btn-secondary">
               Save Draft
             </button>
@@ -292,7 +352,7 @@ import {
               <div class="wa-phone-top">
                 <div class="wa-avatar">2N</div>
                 <div>
-                  <div style="font-size: 13px; font-weight: 700; color: #ffffff;">2Nomad Studio</div>
+                  <div style="font-size: 13px; font-weight: 700; color: var(--adm-text-strong);">2Nomad Studio</div>
                   <div style="font-size: 11px; color: #6ee7b7;">+91 73859 33321 · Business Account</div>
                 </div>
               </div>
@@ -334,28 +394,41 @@ import {
 
           <div class="wa-panel">
             <div class="wa-panel-header">
-              <h3 class="wa-panel-title" style="font-size: 14.5px;">Matched Contacts</h3>
+              <div>
+                <h3 class="wa-panel-title" style="font-size: 14.5px;">Matched Contacts</h3>
+                @if (previewRecipients().length > 0) {
+                  <p class="wa-panel-sub" style="font-size: 11px;">Click a contact to preview their message above.</p>
+                }
+              </div>
               <span class="wa-badge wa-badge-muted">{{ previewRecipients().length }} contacts</span>
             </div>
             <div class="wa-scroll-list">
               @for (r of previewRecipients().slice(0, 25); track r.phoneNumber) {
-                <div class="wa-recipient-row">
+                <div
+                  class="wa-recipient-row is-clickable"
+                  [class.is-selected]="selectedPreviewPhone() === r.phoneNumber"
+                  (click)="selectedPreviewPhone.set(r.phoneNumber)">
                   <div class="wa-flex-row">
                     <div class="wa-avatar is-contact" style="width: 30px; height: 30px; font-size: 10.5px;">
                       {{ getInitials(r.recipientName) }}
                     </div>
                     <div>
-                      <div style="font-weight: 700; color: #ffffff;">{{ r.recipientName }}</div>
-                      <div style="font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 1px;">
-                        {{ r.courseTitle || (r.sourceType === 'inquiry' ? 'Studio Inquiry' : 'Contact') }}
+                      <div class="wa-flex-row" style="gap: 6px;">
+                        <span style="font-weight: 700; color: var(--adm-text-strong);">{{ r.recipientName }}</span>
+                        @if (isDearFallback(r)) {
+                          <span class="wa-badge wa-badge-amber" style="font-size: 9.5px; padding: 1px 6px;">No name → Dear</span>
+                        }
+                      </div>
+                      <div style="font-size: 11px; color: var(--adm-text-muted); margin-top: 1px;">
+                        {{ r.courseTitle || (r.sourceType === 'inquiry' ? 'Studio Inquiry' : r.sourceType === 'custom' ? 'Excel Contact' : 'Contact') }}
                       </div>
                     </div>
                   </div>
-                  <span class="wa-mono" style="font-size: 11.5px; color: #6ee7b7;">+{{ r.phoneNumber }}</span>
+                  <span class="wa-mono" style="font-size: 11.5px; color: var(--adm-green-text);">+{{ r.phoneNumber }}</span>
                 </div>
               } @empty {
-                <div style="font-size: 12.5px; color: rgba(255,255,255,0.45); text-align: center; padding: 24px;">
-                  No contacts matched your current filters.
+                <div style="font-size: 12.5px; color: var(--adm-text-muted); text-align: center; padding: 24px;">
+                  {{ audienceSource === 'custom_numbers' ? 'Upload an Excel sheet (.xlsx, .xls, .csv) to preview contacts.' : 'No contacts matched your current filters.' }}
                 </div>
               }
             </div>
@@ -389,8 +462,8 @@ import {
               @for (c of campaigns(); track c.id) {
                 <tr>
                   <td>
-                    <div style="font-weight: 700; color: #ffffff;">{{ c.name }}</div>
-                    <div style="font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 2px;">
+                    <div style="font-weight: 700; color: var(--adm-text-strong);">{{ c.name }}</div>
+                    <div style="font-size: 11px; color: var(--adm-text-muted); margin-top: 2px;">
                       {{ formatAudienceLabel(c.audienceSource) }} · {{ c.totalRecipients }} contacts
                     </div>
                   </td>
@@ -411,16 +484,16 @@ import {
                     <div class="wa-progress-track">
                       <div class="wa-progress-fill" [style.width.%]="deliveryPercent(c)"></div>
                     </div>
-                    <div style="font-size: 11px; color: rgba(255,255,255,0.68);">
+                    <div style="font-size: 11px; color: var(--adm-text-secondary);">
                       {{ c.sentCount }}/{{ c.totalRecipients }} sent ·
-                      <span style="color: #7dd3fc;">{{ c.deliveredCount }} delivered</span> ·
-                      <span style="color: #6ee7b7;">{{ c.readCount }} read</span>
+                      <span style="color: var(--adm-blue-text);">{{ c.deliveredCount }} delivered</span> ·
+                      <span style="color: var(--adm-green-text);">{{ c.readCount }} read</span>
                       @if (c.failedCount > 0) {
-                        · <span style="color: #fca5a5;">{{ c.failedCount }} failed</span>
+                        · <span style="color: var(--adm-red-text);">{{ c.failedCount }} failed</span>
                       }
                     </div>
                   </td>
-                  <td style="font-size: 11.5px; color: rgba(255,255,255,0.55);">
+                  <td style="font-size: 11.5px; color: var(--adm-text-muted);">
                     {{ (c.launchedAt || c.createdAt) | date:'short' }}
                   </td>
                   <td style="text-align: right; white-space: nowrap;">
@@ -442,7 +515,7 @@ import {
                 </tr>
               } @empty {
                 <tr>
-                  <td colspan="6" style="padding: 36px; text-align: center; color: rgba(255,255,255,0.45);">
+                  <td colspan="6" style="padding: 36px; text-align: center; color: var(--adm-text-muted);">
                     No bulk WhatsApp campaigns yet. Build your first broadcast above.
                   </td>
                 </tr>
@@ -469,10 +542,10 @@ import {
               @for (r of detail.recipients; track r.id) {
                 <div class="wa-recipient-row">
                   <div>
-                    <div style="font-weight: 700; color: #ffffff;">{{ r.recipientName || 'Contact' }}</div>
-                    <div class="wa-mono" style="font-size: 11px; color: rgba(255,255,255,0.5);">+{{ r.phoneNumber }}</div>
+                    <div style="font-weight: 700; color: var(--adm-text-strong);">{{ r.recipientName || 'Contact' }}</div>
+                    <div class="wa-mono" style="font-size: 11px; color: var(--adm-text-muted);">+{{ r.phoneNumber }}</div>
                     @if (r.errorMessage) {
-                      <div style="font-size: 11px; color: #fca5a5; margin-top: 4px;">{{ formatFriendlyError(r.errorMessage) }}</div>
+                      <div style="font-size: 11px; color: var(--adm-red-text); margin-top: 4px;">{{ formatFriendlyError(r.errorMessage) }}</div>
                     }
                   </div>
                   <span
@@ -500,12 +573,18 @@ export class WhatsAppCampaignsTabComponent implements OnInit {
     { id: 'students', label: 'Students', hint: 'Course applicants' },
     { id: 'inquiries', label: 'Inquiries', hint: 'Studio & OEM leads' },
     { id: 'all_crm', label: 'All Contacts', hint: 'Entire CRM' },
-    { id: 'custom_numbers', label: 'Custom List', hint: 'Paste phones' },
+    { id: 'custom_numbers', label: 'Excel Upload', hint: '.xlsx / .xls / .csv' },
   ];
 
   courses = signal<Course[]>([]);
   campaigns = signal<WhatsAppCampaignRecord[]>([]);
   previewRecipients = signal<AudienceRecipientCandidate[]>([]);
+  selectedPreviewPhone = signal<string | null>(null);
+  uploadedRecipients = signal<ParsedExcelRecipient[]>([]);
+  excelFileName = signal('');
+  excelParseStats = signal<ExcelAudienceParseResult | null>(null);
+  excelParseError = signal('');
+  isDraggingExcel = signal(false);
   isPreviewing = signal(false);
   isSubmitting = signal(false);
   bannerMessage = signal('');
@@ -521,7 +600,6 @@ export class WhatsAppCampaignsTabComponent implements OnInit {
   courseId = '';
   inquiryType = '';
   inquiryStatus = '';
-  customNumbersText = '';
   messageMode: 'template' | 'text' = 'template';
   selectedTemplateName = '';
   languageCode = 'en';
@@ -539,16 +617,33 @@ export class WhatsAppCampaignsTabComponent implements OnInit {
     return hasTemplateImageHeader(tpl);
   }
 
+  isDearFallback(r: AudienceRecipientCandidate): boolean {
+    return r.hasCustomName === false || isFallbackGreetingName(r.recipientName);
+  }
+
   livePreview() {
-    const sampleName = this.previewRecipients()[0]?.recipientName || 'Aarav Sharma';
-    const sampleCourse = this.previewRecipients()[0]?.courseTitle || 'Transportation Design';
+    const list = this.previewRecipients();
+    const picked =
+      (this.selectedPreviewPhone() && list.find((r) => r.phoneNumber === this.selectedPreviewPhone())) ||
+      list[0];
+    const hasContact = Boolean(picked);
+    const sampleName = picked?.recipientName || 'Aarav Sharma';
+    const isDear = hasContact && this.isDearFallback(picked!);
+    const sampleCourse = picked?.courseTitle || 'Transportation Design';
+
     if (this.messageMode === 'text') {
+      let previewBody =
+        this.messageBody || 'Write your broadcast message on the left to preview it here...';
+      if (isDear) {
+        previewBody = previewBody.replace(/\bDear\s+\{\{\s*name\s*\}\}/gi, 'Dear');
+      }
       return {
         headerImage: '',
         headerText: '',
-        bodyText: (this.messageBody || 'Write your broadcast message on the left to preview it here...')
-          .replace(/\{\{\s*name\s*\}\}/gi, sampleName)
-          .replace(/\{\{\s*course\s*\}\}/gi, sampleCourse),
+        bodyText: previewBody
+          .replace(/\{\{\s*name\s*\}\}/gi, isDear ? 'Dear' : sampleName)
+          .replace(/\{\{\s*course\s*\}\}/gi, sampleCourse)
+          .replace(/\{\{\s*phone\s*\}\}/gi, picked ? `+${picked.phoneNumber}` : '+919876543210'),
         footerText: '',
         buttons: [] as Array<{ type: string; text: string; url?: string }>,
       };
@@ -566,7 +661,8 @@ export class WhatsAppCampaignsTabComponent implements OnInit {
       };
     }
     return buildTemplatePreview(tpl, this.templateParams, {
-      name: sampleName,
+      name: hasContact ? sampleName : undefined,
+      hasCustomName: hasContact ? !isDear : undefined,
       course: sampleCourse,
       headerImageOverride: this.headerImageUrl,
     });
@@ -591,7 +687,7 @@ export class WhatsAppCampaignsTabComponent implements OnInit {
       case 'all_crm':
         return 'All Contacts';
       case 'custom_numbers':
-        return 'Custom List';
+        return 'Excel Upload';
       default:
         return src;
     }
@@ -633,7 +729,86 @@ export class WhatsAppCampaignsTabComponent implements OnInit {
     });
   }
 
+  async downloadSampleSheet(): Promise<void> {
+    await downloadSampleExcelTemplate();
+  }
+
+  onExcelDragOver(event: DragEvent): void {
+    event.preventDefault();
+    this.isDraggingExcel.set(true);
+  }
+
+  async onExcelDrop(event: DragEvent): Promise<void> {
+    event.preventDefault();
+    this.isDraggingExcel.set(false);
+    const file = event.dataTransfer?.files?.[0];
+    if (file) {
+      await this.processExcelFile(file);
+    }
+  }
+
+  async onExcelFileSelected(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement | null;
+    const file = input?.files?.[0];
+    if (file) {
+      await this.processExcelFile(file);
+    }
+  }
+
+  clearExcelFile(input?: HTMLInputElement): void {
+    if (input) input.value = '';
+    this.excelFileName.set('');
+    this.excelParseStats.set(null);
+    this.excelParseError.set('');
+    this.uploadedRecipients.set([]);
+    this.selectedPreviewPhone.set(null);
+    if (this.audienceSource === 'custom_numbers') {
+      this.previewRecipients.set([]);
+    }
+  }
+
+  private async processExcelFile(file: File): Promise<void> {
+    this.excelParseError.set('');
+    if (!/\.(xlsx|xls|csv)$/i.test(file.name)) {
+      this.excelParseError.set('Please upload a valid Excel or CSV file (.xlsx, .xls, or .csv).');
+      return;
+    }
+    try {
+      const parsed = await parseExcelAudienceFile(file);
+      if (parsed.recipients.length === 0) {
+        this.excelFileName.set(file.name);
+        this.excelParseStats.set(null);
+        this.uploadedRecipients.set([]);
+        this.previewRecipients.set([]);
+        this.excelParseError.set(
+          'No valid 10+ digit phone numbers were found. Make sure your sheet has Name and Number columns.'
+        );
+        return;
+      }
+      this.excelFileName.set(file.name);
+      this.excelParseStats.set(parsed);
+      this.uploadedRecipients.set(parsed.recipients);
+      this.selectedPreviewPhone.set(null);
+      this.previewAudience();
+    } catch {
+      this.excelParseError.set('Could not read that Excel file. Please verify it is a valid .xlsx, .xls, or .csv.');
+    }
+  }
+
+  private buildCustomRecipientsPayload() {
+    return this.uploadedRecipients().map((r) => ({
+      name: r.hasCustomName ? r.name : '',
+      phone: r.phone,
+    }));
+  }
+
   previewAudience(): void {
+    if (this.audienceSource === 'custom_numbers' && this.uploadedRecipients().length === 0) {
+      this.previewRecipients.set([]);
+      this.selectedPreviewPhone.set(null);
+      return;
+    }
+
     this.isPreviewing.set(true);
     this.adminApi
       .previewWhatsAppAudience({
@@ -644,11 +819,16 @@ export class WhatsAppCampaignsTabComponent implements OnInit {
           inquiryType: this.inquiryType || undefined,
           inquiryStatus: this.inquiryStatus || undefined,
         },
-        customNumbersText: this.customNumbersText || undefined,
+        customRecipients:
+          this.audienceSource === 'custom_numbers' ? this.buildCustomRecipientsPayload() : undefined,
       })
       .subscribe({
         next: (res) => {
-          this.previewRecipients.set(res.data?.recipients || []);
+          const recipients = res.data?.recipients || [];
+          this.previewRecipients.set(recipients);
+          if (!recipients.some((r) => r.phoneNumber === this.selectedPreviewPhone())) {
+            this.selectedPreviewPhone.set(recipients[0]?.phoneNumber || null);
+          }
           this.isPreviewing.set(false);
         },
         error: () => {
@@ -698,6 +878,11 @@ export class WhatsAppCampaignsTabComponent implements OnInit {
       this.bannerMessage.set('Please enter a campaign title.');
       return;
     }
+    if (this.audienceSource === 'custom_numbers' && this.uploadedRecipients().length === 0) {
+      this.bannerError.set(true);
+      this.bannerMessage.set('Please upload an Excel (.xlsx, .xls, .csv) file with valid phone numbers.');
+      return;
+    }
     const tpl =
       this.messageMode === 'template'
         ? this.templates.find((t) => t.name === this.selectedTemplateName) || null
@@ -735,7 +920,8 @@ export class WhatsAppCampaignsTabComponent implements OnInit {
           inquiryType: this.inquiryType || undefined,
           inquiryStatus: this.inquiryStatus || undefined,
         },
-        customNumbersText: this.customNumbersText || undefined,
+        customRecipients:
+          this.audienceSource === 'custom_numbers' ? this.buildCustomRecipientsPayload() : undefined,
         messageMode: this.messageMode,
         templateName: this.messageMode === 'template' ? this.selectedTemplateName : undefined,
         languageCode: resolvedLanguage,
