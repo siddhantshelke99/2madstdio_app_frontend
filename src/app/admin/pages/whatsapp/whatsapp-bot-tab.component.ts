@@ -102,10 +102,10 @@ interface SimMessage {
           (click)="includeCourseCatalog = !includeCourseCatalog">
           <div>
             <div style="font-size: 13px; font-weight: 700; color: var(--adm-text-strong);">
-              Sync Live Courses &amp; Tuition Fees
+              Sync Live Academy Courses
             </div>
             <div style="font-size: 11.5px; color: var(--adm-text-muted); margin-top: 2px;">
-              Automatically shares your latest published courses, durations, and fees in replies.
+              Automatically shares your latest published courses, durations, and modes in replies (pricing directs to contact us).
             </div>
           </div>
           <button
@@ -273,7 +273,7 @@ export class WhatsAppBotTabComponent implements OnInit {
   simMessages = signal<SimMessage[]>([]);
   samplePrompts = [
     'Hi',
-    'Courses & fees?',
+    'Courses & admissions?',
     'Studio address',
     'Clay modeling for EV',
     'Talk to a mentor',
