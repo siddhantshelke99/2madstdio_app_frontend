@@ -12,12 +12,14 @@ import { WhatsAppBotTabComponent } from './whatsapp-bot-tab.component';
 import { WhatsAppTemplatesTabComponent } from './whatsapp-templates-tab.component';
 import {
   TemplateVariableSpec,
+  formatTemplateOptionLabel,
   formatTemplateStatusLabel,
   formatTemplateTitle,
   formatWhatsAppErrorMessage,
   getDefaultTemplateHeaderImage,
   getTemplateBodyVariableSpecs,
   hasTemplateImageHeader,
+  sortTemplatesForReply,
 } from './whatsapp-format.utils';
 
 type HubTab = 'overview' | 'inbox' | 'campaigns' | 'bot' | 'templates';
@@ -322,9 +324,9 @@ type HubTab = 'overview' | 'inbox' | 'campaigns' | 'bot' | 'templates';
                     (ngModelChange)="onTestTemplateChange()"
                     class="wa-select">
                     <option value="">-- Select a message template --</option>
-                    @for (tpl of templates(); track tpl.id) {
+                    @for (tpl of orderedTemplates(); track tpl.id) {
                       <option [value]="tpl.name">
-                        {{ formatTemplateTitle(tpl.name) }} ({{ formatStatusLabel(tpl.status) }})
+                        {{ formatOptionLabel(tpl) }}
                       </option>
                     }
                   </select>
@@ -334,6 +336,10 @@ type HubTab = 'overview' | 'inbox' | 'campaigns' | 'bot' | 'templates';
                   @if (tpl.status !== 'APPROVED') {
                     <div class="wa-alert wa-alert-warn">
                       <strong>{{ formatTemplateTitle(tpl.name) }}</strong> is currently <strong>{{ formatStatusLabel(tpl.status) }}</strong>. Please pick an Approved template to send immediately.
+                    </div>
+                  } @else if (tpl.category === 'MARKETING') {
+                    <div class="wa-alert wa-alert-warn">
+                      <strong>Marketing template:</strong> Meta enforces per-user frequency limits (#131049) on Marketing templates. Prefer a <strong>Utility</strong> template for 1-to-1 updates.
                     </div>
                   }
                   @if (hasTemplateImageHeader(tpl)) {
@@ -448,6 +454,8 @@ export class WhatsAppHubComponent implements OnInit {
     () => this.templates().find((t) => t.name === this.testTemplateName) || null
   );
 
+  orderedTemplates = computed(() => sortTemplatesForReply(this.templates()));
+
   testPhone = '';
   testMode: 'text' | 'template' = 'template';
   testMessage =
@@ -511,6 +519,7 @@ export class WhatsAppHubComponent implements OnInit {
 
   readonly formatTemplateTitle = formatTemplateTitle;
   readonly formatStatusLabel = formatTemplateStatusLabel;
+  readonly formatOptionLabel = formatTemplateOptionLabel;
   readonly hasTemplateImageHeader = hasTemplateImageHeader;
 
   loadAll(): void {
@@ -533,8 +542,8 @@ export class WhatsAppHubComponent implements OnInit {
         const list = res.data || [];
         this.templates.set(list);
         if (!this.testTemplateName && list.length > 0) {
-          const preferred = list.find((t) => t.status === 'APPROVED') || list[0];
-          this.testTemplateName = preferred.name;
+          const ordered = sortTemplatesForReply(list);
+          this.testTemplateName = ordered[0].name;
           this.onTestTemplateChange();
         }
       },

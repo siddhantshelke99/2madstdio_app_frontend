@@ -9,6 +9,7 @@ import {
 } from '../../services/admin-api.service';
 import {
   TemplateVariableSpec,
+  formatTemplateOptionLabel,
   formatTemplateStatusLabel,
   formatTemplateTitle,
   formatWhatsAppErrorMessage,
@@ -16,6 +17,7 @@ import {
   getDefaultTemplateHeaderImage,
   getTemplateBodyVariableSpecs,
   hasTemplateImageHeader,
+  sortTemplatesForReply,
 } from './whatsapp-format.utils';
 
 @Component({
@@ -243,9 +245,9 @@ import {
                     (ngModelChange)="onReplyTemplateChange()"
                     class="wa-select">
                     <option value="">-- Select a template --</option>
-                    @for (t of templates; track t.id) {
+                    @for (t of orderedTemplates; track t.id) {
                       <option [value]="t.name">
-                        {{ formatTemplateTitle(t.name) }} ({{ formatStatusLabel(t.status) }})
+                        {{ formatOptionLabel(t) }}
                       </option>
                     }
                   </select>
@@ -262,6 +264,10 @@ import {
                     <div class="wa-alert wa-alert-warn" style="margin: 0; padding: 8px 12px; font-size: 11.5px;">
                       <strong>{{ formatTemplateTitle(selectedTpl.name) }}</strong> is currently
                       <strong>{{ formatStatusLabel(selectedTpl.status) }}</strong>. Meta only delivers Approved templates.
+                    </div>
+                  } @else if (selectedTpl.category === 'MARKETING') {
+                    <div class="wa-alert wa-alert-warn" style="margin: 0; padding: 8px 12px; font-size: 11.5px;">
+                      <strong>Marketing template:</strong> Meta limits how many Marketing templates each user can receive (#131049: ecosystem engagement). Prefer an Approved <strong>Utility</strong> template for 1-to-1 replies.
                     </div>
                   }
                 }
@@ -372,6 +378,11 @@ export class WhatsAppInboxTabComponent implements OnInit, OnDestroy {
   readonly getInitials = getContactInitials;
   readonly formatTemplateTitle = formatTemplateTitle;
   readonly formatStatusLabel = formatTemplateStatusLabel;
+  readonly formatOptionLabel = formatTemplateOptionLabel;
+
+  get orderedTemplates(): WhatsAppTemplateRecord[] {
+    return sortTemplatesForReply(this.templates);
+  }
 
   selectedReplyTemplate(): WhatsAppTemplateRecord | null {
     return this.templates.find((t) => t.name === this.replyTemplateName) || null;

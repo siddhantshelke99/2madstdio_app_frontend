@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest';
 import {
   buildTemplatePreview,
   formatBodyAsStructuredTemplate,
+  formatTemplateOptionLabel,
   formatWhatsAppErrorMessage,
   getDefaultTemplateHeaderImage,
   getTemplateBodyVariableSpecs,
   hasTemplateImageHeader,
   parseExcelWorkbookRows,
+  sortTemplatesForReply,
 } from './whatsapp-format.utils';
 import { WhatsAppTemplateRecord } from '../../services/admin-api.service';
 
@@ -173,5 +175,52 @@ describe('whatsapp-format.utils', () => {
       hasCustomName: true,
     });
     expect(previewNamed.bodyText).toBe('Dear Rohan Patil, registrations are now open!');
+  });
+
+  it('translates Meta 131049 and 131026 delivery errors clearly', () => {
+    const ecosystemErr = formatWhatsAppErrorMessage(
+      'This message was not delivered to maintain healthy ecosystem engagement.'
+    );
+    expect(ecosystemErr).toContain('Meta #131049');
+    expect(ecosystemErr).toContain('Utility');
+
+    const undeliverableErr = formatWhatsAppErrorMessage('(#131026) Message undeliverable');
+    expect(undeliverableErr).toContain('#131026');
+  });
+
+  it('sorts Approved Utility templates before Marketing and formats option labels', () => {
+    const pendingUtil: WhatsAppTemplateRecord = {
+      id: '3',
+      name: 'nomads_seat_lock_reminder',
+      status: 'PENDING',
+      category: 'UTILITY',
+      language: 'en',
+      components: [],
+    };
+    const approvedMkt: WhatsAppTemplateRecord = {
+      id: '1',
+      name: 'nomads_studio_welcome',
+      status: 'APPROVED',
+      category: 'MARKETING',
+      language: 'en',
+      components: [],
+    };
+    const approvedUtil: WhatsAppTemplateRecord = {
+      id: '2',
+      name: 'nomads_oem_inquiry_reply',
+      status: 'APPROVED',
+      category: 'UTILITY',
+      language: 'en',
+      components: [],
+    };
+
+    const sorted = sortTemplatesForReply([pendingUtil, approvedMkt, approvedUtil]);
+    expect(sorted.map((t) => t.name)).toEqual([
+      'nomads_oem_inquiry_reply',
+      'nomads_studio_welcome',
+      'nomads_seat_lock_reminder',
+    ]);
+    expect(formatTemplateOptionLabel(approvedUtil)).toBe('Oem Inquiry Reply (Approved · Utility)');
+    expect(formatTemplateOptionLabel(approvedMkt)).toBe('Studio Welcome (Approved · Marketing)');
   });
 });

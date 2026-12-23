@@ -22,6 +22,26 @@ export function formatTemplateStatusLabel(status: string): string {
   return status;
 }
 
+export function sortTemplatesForReply(
+  templates: WhatsAppTemplateRecord[]
+): WhatsAppTemplateRecord[] {
+  const rank = (tpl: WhatsAppTemplateRecord): number => {
+    const statusRank = tpl.status === 'APPROVED' ? 0 : tpl.status === 'PENDING' ? 1 : 2;
+    const categoryRank = tpl.category === 'UTILITY' ? 0 : 1;
+    return statusRank * 10 + categoryRank;
+  };
+  return [...templates].sort((a, b) => rank(a) - rank(b));
+}
+
+export function formatTemplateOptionLabel(tpl: WhatsAppTemplateRecord): string {
+  const title = formatTemplateTitle(tpl.name);
+  const status = formatTemplateStatusLabel(tpl.status);
+  const cat = tpl.category
+    ? `${tpl.category.charAt(0).toUpperCase()}${tpl.category.slice(1).toLowerCase()}`
+    : '';
+  return cat ? `${title} (${status} · ${cat})` : `${title} (${status})`;
+}
+
 export const DEFAULT_FALLBACK_GREETING_NAME = 'Dear';
 
 const PLACEHOLDER_NAME_REGEX = /^(?:-|n\/?a|null|undefined|contact|designer|dear)$/i;
@@ -295,6 +315,12 @@ export function countTemplateVariables(
 export function formatWhatsAppErrorMessage(msg: string): string {
   if (/re-engagement|131047|24\s*hour/i.test(msg)) {
     return 'Outside 24-hour customer care window — send an Approved Template below to message this contact.';
+  }
+  if (/131049|healthy ecosystem engagement|per-user marketing/i.test(msg)) {
+    return 'Paused by WhatsApp (Meta #131049): Meta blocked this Marketing template because this contact reached their per-user Marketing limit right now. Select an Approved Utility template for genuine 1-to-1 updates, or message them once they reply / retry after 24–48 hrs.';
+  }
+  if (/131026|message undeliverable/i.test(msg)) {
+    return 'Undeliverable on WhatsApp (#131026): This number may not be on WhatsApp, or the recipient has not accepted WhatsApp’s latest Terms.';
   }
   if (/132012|parameter format does not match/i.test(msg)) {
     return 'Template parameters or header image do not match the template created in Meta WhatsApp Manager. Check header image URL and dynamic fields, then try again.';

@@ -424,7 +424,7 @@ export class WhatsAppTemplatesTabComponent {
       this.headerText = 'Seat Reservation Update';
       this.headerImageUrl = '';
       this.bodyText =
-        'Hello {{1}},\n\nYour seat reservation at *2NOMADS Academy* is currently on hold.\n\n🎓 *Reservation Details:*\n• Program: {{2}}\n• Status: Seat on Hold\n\nReply to this message if you would like the tuition breakdown or installment schedule.';
+        'Hello {{1}},\n\nYour seat reservation at *2NOMADS Academy* is currently on hold.\n\n🎓 *Reservation Details:*\n• Program: {{2}}\n• Status: Seat on Hold\n\nReply to this message if you would like batch schedule or studio orientation details.';
       this.bodyExamplesText = 'Aarav, Transportation Design';
       this.footerText = '2NOMADS Admissions Desk';
       this.buttonText = '';
@@ -457,7 +457,7 @@ export class WhatsAppTemplatesTabComponent {
       this.buttonUrl = 'https://2nomadstudio.com/register';
     } else {
       this.name = 'nomads_studio_welcome';
-      this.category = 'MARKETING';
+      this.category = 'UTILITY';
       this.language = 'en';
       this.headerType = 'NONE';
       this.headerText = '';
