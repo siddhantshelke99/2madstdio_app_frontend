@@ -30,9 +30,14 @@ export const routes: Routes = [
     title: '2NOMADS Academy — Automotive Design & Clay Modelling Courses in Pune',
   },
   {
+    path: 'master-class',
+    loadComponent: () => import('./pages/master-class/master-class.component').then((m) => m.MasterClassPageComponent),
+    title: 'Master Classes Season 01: Concept to Prototype | 2NOMADS Pune',
+  },
+  {
     path: 'register',
     loadComponent: () => import('./pages/register/register.component').then((m) => m.RegisterPageComponent),
-    title: 'Apply for Automotive Design & Clay Modelling Courses | 2NOMADS',
+    title: 'Apply for Master Classes Season 01 | 2NOMADS',
   },
   {
     path: 'gallery',

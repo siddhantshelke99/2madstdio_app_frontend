@@ -130,7 +130,7 @@ export const ROUTE_SEO_REGISTRY: Record<string, RouteSeoMeta> = {
     canonicalPath: '/studio',
     robots: DEFAULT_ROBOTS,
     ogType: 'website',
-    ogImage: `${SITE_ORIGIN}/media/clay-art.jpg`,
+    ogImage: `${SITE_ORIGIN}/images/gallery/full-scale-clay-coupe-studio.jpg`,
     ogImageAlt: 'Hand-sculpted full-scale automotive clay model inside 2NOMADS Studio Pune',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -163,20 +163,35 @@ export const ROUTE_SEO_REGISTRY: Record<string, RouteSeoMeta> = {
     canonicalPath: '/',
     robots: DEFAULT_ROBOTS,
     ogType: 'website',
-    ogImage: `${SITE_ORIGIN}/images/gallery/work-03.jpg`,
+    ogImage: `${SITE_ORIGIN}/images/gallery/work-14.jpg`,
     ogImageAlt: '2NOMADS Academy hands-on transportation design and clay modelling training bench',
     pageType: 'WebPage',
     includeCourseCatalog: true,
   },
-  '/register': {
-    title: 'Apply for Automotive Design & Clay Modelling Courses | 2NOMADS',
+  '/master-class': {
+    title: 'Master Classes Season 01: Concept to Prototype | 2NOMADS Pune',
     description:
-      'Apply for hands-on Transportation Design, Clay Modelling, Digital Sculpting, 3D Scanning & Prototype courses at 2NOMADS Academy in Pune.',
+      '16-week hands-on automotive design master class in Bhosari, Pune. Take the Maxi EV Scooter from concept sketch and clay to running prototype.',
+    canonicalPath: '/master-class',
+    robots: DEFAULT_ROBOTS,
+    ogType: 'website',
+    ogImage: `${SITE_ORIGIN}/images/home/maxi-ev-scooter.webp`,
+    ogImageAlt: 'Red Maxi EV scooter on its side stand, seen from the front left',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Master Classes Season 01', path: '/master-class' },
+    ],
+    pageType: 'WebPage',
+  },
+  '/register': {
+    title: 'Apply for Master Classes Season 01 | 2NOMADS',
+    description:
+      'Apply for 2NOMADS Master Classes Season 01 in Pune and take the Maxi EV Scooter from first sketch to running prototype.',
     canonicalPath: '/register',
     robots: DEFAULT_ROBOTS,
     ogType: 'website',
-    ogImage: `${SITE_ORIGIN}/images/gallery/work-03.jpg`,
-    ogImageAlt: 'Apply for 2NOMADS Academy automotive clay modelling and transportation design cohorts',
+    ogImage: `${SITE_ORIGIN}/images/home/maxi-ev-scooter.webp`,
+    ogImageAlt: 'Red Maxi EV scooter, the Season 01 student build',
     breadcrumbs: [
       { name: 'Home', path: '/' },
       { name: 'Apply & Register', path: '/register' },
@@ -206,7 +221,7 @@ export const ROUTE_SEO_REGISTRY: Record<string, RouteSeoMeta> = {
     canonicalPath: '/careers',
     robots: DEFAULT_ROBOTS,
     ogType: 'website',
-    ogImage: `${SITE_ORIGIN}/media/who-we-are.jpg`,
+    ogImage: `${SITE_ORIGIN}/images/gallery/studio-13.jpg`,
     ogImageAlt: '2NOMADS Transportation Design Studio career opportunities in Bhosari MIDC, Pune',
     breadcrumbs: [
       { name: 'Home', path: '/' },

@@ -1,25 +1,24 @@
 import {
-  Component,
-  OnInit,
   AfterViewInit,
+  Component,
+  ElementRef,
   OnDestroy,
+  PLATFORM_ID,
   inject,
   signal,
-  PLATFORM_ID,
+  viewChild,
 } from '@angular/core';
-import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
+import { FooterComponent } from '../../components/footer/footer.component';
 import { HeaderComponent } from '../../components/header/header.component';
 import { InquiryComponent } from '../../components/inquiry/inquiry.component';
+import { ScrollMotion, VideoScrubber, between, clamp01 } from '../../motion/scroll-motion';
 
 interface DisciplineSpec {
   id: string;
-  index: string;
   title: string;
-  code: string;
-  phaseLabel: string;
-  specBadge: string;
-  captionTag: string;
+  duration: string;
   image: string;
   video?: string;
   alt: string;
@@ -28,110 +27,96 @@ interface DisciplineSpec {
 }
 
 interface StoryBeat {
-  index: string;
   label: string;
+  side: 'left' | 'right';
   lead?: string;
-  paragraphs: string[];
-}
-
-interface TestimonialSection {
-  index: string;
-  title: string;
   paragraphs: string[];
 }
 
 interface TestimonialSpec {
   id: string;
-  index: string;
-  badge: string;
   name: string;
   role: string;
   organization: string;
   location: string;
-  programTag: string;
   pullQuote: string;
-  highlights: Array<{ label: string; value: string }>;
-  sections: TestimonialSection[];
-  collapsedSectionCount?: number;
+  sections: Array<{ title: string; paragraphs: string[] }>;
   website?: string;
 }
+
+interface WorkSpec {
+  title: string;
+  kind: string;
+  description: string;
+  image: string;
+  alt: string;
+  /** Card width divided by its height. */
+  ratio: number;
+  video?: string;
+}
+
+/** Below this width the pinned and sideways sections become normal stacked content. */
+const DESKTOP = '(min-width: 981px)';
+
+/** Vertical scroll spent per pixel of sideways travel in the work strip. */
+const WORK_SCROLL_RATIO = 0.6;
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [
-    CommonModule,
-    RouterModule,
-    HeaderComponent,
-    InquiryComponent,
-  ],
+  imports: [RouterModule, HeaderComponent, FooterComponent, InquiryComponent],
   templateUrl: './home.component.html',
+  styleUrl: './home.component.css',
 })
-export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
-  private route = inject(ActivatedRoute);
-  private platformId = inject(PLATFORM_ID);
-  private isBrowser = isPlatformBrowser(this.platformId);
+export class HomeComponent implements AfterViewInit, OnDestroy {
+  private readonly route = inject(ActivatedRoute);
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly lightbox = viewChild.required<ElementRef<HTMLDialogElement>>('lightbox');
 
-  /** Feature flag: show verified alumni testimonials alongside studio credentials. */
-  readonly SHOW_TESTIMONIALS = true;
+  readonly wordmark = [...'2NOMADS'];
+  readonly statementWords =
+    '2NOMADS is a transportation design studio based in Pune, founded by R Donshong Koren: automobile designer, clay modeller and educator, and former Head of the Transportation Design Department in Canada.'.split(
+      ' '
+    );
 
-  isVideoMuted = signal<boolean>(true);
-  activeDiscipline = signal<number>(0);
-  disciplineDirection = signal<'down' | 'up'>('down');
-  failedDisciplineVideos = signal<Record<string, boolean>>({});
-  expandedTestimonials = signal<Record<string, boolean>>({});
-
-  readonly storyPillars: Array<{ index: string; label: string; detail: string }> = [
-    {
-      index: '01 / TRAVELLER I',
-      label: 'The Client',
-      detail: 'Comes with a feeling more than a plan — searching for a place to settle.',
-    },
-    {
-      index: '02 / TRAVELLER II',
-      label: 'The Designer',
-      detail: 'Carries skills, tools, and experience — without pretending to know the destination first.',
-    },
-    {
-      index: '03 / BASECAMP',
-      label: 'The Studio',
-      detail: 'Where uncertainty turns into direction, and clay becomes form.',
-    },
-  ];
+  readonly activeDiscipline = signal(0);
+  readonly expandedTestimonials = signal<Record<string, boolean>>({});
+  readonly openedWork = signal<WorkSpec | null>(null);
 
   readonly storyBeats: StoryBeat[] = [
     {
-      index: '01',
-      label: 'THE FIRST TRAVELLER · THE CLIENT',
+      label: 'The client',
+      side: 'left',
       paragraphs: [
         "The first is the client. They come with a feeling more than a plan: something needs to change, something new needs to exist. They can't yet say where the journey begins or where it should end. They've wandered through ideas, references and half-formed sketches without finding a place to settle.",
       ],
     },
     {
-      index: '02',
-      label: 'THE SECOND TRAVELLER · THE DESIGNER',
+      label: 'The designer',
+      side: 'right',
       paragraphs: [
         "The second is the designer. They may look like a guide, but at the start they're also a wanderer. A designer doesn't know the answer before hearing the question. They carry skills, tools and experience, but not a destination.",
       ],
     },
     {
-      index: '03',
-      label: 'MOVING ALONE',
+      label: 'Moving alone',
+      side: 'left',
       paragraphs: [
         "Those are the two nomads. For a while each of them moves alone, from place to place and thought to thought, looking for something they can't yet name.",
       ],
     },
     {
-      index: '04',
-      label: 'MEETING IN THE STUDIO',
+      label: 'Meeting in the studio',
+      side: 'right',
       lead: 'Then they meet in the studio.',
       paragraphs: [
         "Here the client shares their problem statement, which is often messy, honest and incomplete. The designer listens, asks questions, sketches and models. Together they start mapping the land: what the problem really is, who it's for, and what a good ending looks like. Slowly the wandering turns into direction.",
       ],
     },
     {
-      index: '05',
-      label: 'SETTING UP CAMP',
+      label: 'Setting up camp',
+      side: 'left',
       paragraphs: [
         "The studio is where the nomads set up camp. It's where uncertainty becomes clarity, clay becomes form and a problem becomes a solution. They never pretend to know the way at the start. They find it together.",
       ],
@@ -141,34 +126,15 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly testimonials: TestimonialSpec[] = [
     {
       id: 'graham-mitchell',
-      index: '01',
-      badge: 'OEM STUDIO ALUMNI · UK TO CZECHIA',
       name: 'Graham Mitchell',
       role: 'Automotive Clay Modeller (Exteriors)',
       organization: 'Skoda Auto Design',
       location: 'Cesana, Mlada Boleslav, Czechia',
-      programTag: 'PUNE CLAY PROGRAMME',
       website: 'https://www.projekt01.co.uk',
       pullQuote:
         'If I were to summarise where the true value lies in Don Sir’s teachings, it is simply that he taught me how to think.',
-      highlights: [
-        {
-          label: 'STUDIO ROLE',
-          value: 'Exterior full-scale physical clay modeller in a ~10-modeller team at Skoda Auto Design',
-        },
-        {
-          label: 'JOURNEY',
-          value: 'Travelled from the UK to Pune to train under Don Koren’s custom-built curriculum',
-        },
-        {
-          label: 'CORE VALUE',
-          value: '3D problem-solving mindset, surface continuity discipline & designer collaboration',
-        },
-      ],
-      collapsedSectionCount: 2,
       sections: [
         {
-          index: '01',
           title: 'Journey to an OEM Car Studio',
           paragraphs: [
             'Hello, my name is Graham Mitchell and I am an Automotive Clay Modeller from the UK.',
@@ -177,7 +143,6 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
           ],
         },
         {
-          index: '02',
           title: 'Joining Don Koren’s Pune Programme',
           paragraphs: [
             'I am very thankful to have met Don Koren. He encouraged me on a number of occasions to keep going and persist in pursuing my goals, even at times when the biggest possible obstacles were telling me that it is probably time to quit.',
@@ -187,7 +152,6 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
           ],
         },
         {
-          index: '03',
           title: 'Curriculum & Learning How to Think',
           paragraphs: [
             "I had some limited practical knowledge and ability from previous courses and workplace experiences in the UK before I met Don Sir. This may have been seen as some advantage by my batch mates, but it really was small, if any at all. As soon as he revealed his curriculum, his methods, his own work and past projects, and the standard of his previous student's work, I knew immediately there was going to be so much to gain. I wanted to sign up right away!",
@@ -196,7 +160,6 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
           ],
         },
         {
-          index: '04',
           title: 'Surface Resolution & Industry Collaboration',
           paragraphs: [
             'From early concepts to developed ideas, the continuation involves the resolving of issues, inevitably found when connecting and fine tuning the surfaces. Once this understanding gets combined with the patience and endurance required to keep persisting towards the arrival of a credible outcome, you then have the beginnings of a good modeller. A good modeller will help the designer explore new design directions, whilst remaining faithful to the design intent and the design language. This is where you will find the value in Don Sir’s course.',
@@ -208,32 +171,14 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     },
     {
       id: 'omkar-sunil-salunke',
-      index: '02',
-      badge: 'MITID ALUMNI · AUTOMOTIVE DESIGN',
       name: 'Omkar Sunil Salunke',
       role: 'Automotive Designer',
       organization: 'MIT Institute of Design (MITID) Alumni',
       location: 'Pune, India',
-      programTag: 'CLAY MODELLING & PROPORTIONS',
       pullQuote:
         'His teaching helped us understand design proportions, surface development, character lines, and translating design sketches into physical 3D models.',
-      highlights: [
-        {
-          label: 'INSTITUTION',
-          value: 'MIT Institute of Design (MITID)',
-        },
-        {
-          label: 'DISCIPLINE',
-          value: 'Proportions, volume creation, form exploration & character line execution',
-        },
-        {
-          label: 'OUTCOME',
-          value: 'Strong professional foundation in automotive aesthetics & model-making craft',
-        },
-      ],
       sections: [
         {
-          index: '01',
           title: 'Design Foundation at MITID',
           paragraphs: [
             'I had the opportunity to learn automotive design clay modelling from Don Sir during my days at MIT Institute of Design. His guidance played an important role in developing my understanding of automotive design and professional model-making techniques.',
@@ -242,7 +187,6 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
           ],
         },
         {
-          index: '02',
           title: 'Continuing Industry Value',
           paragraphs: [
             'The knowledge and techniques I learned from him during my MITID days continue to be valuable in my professional journey in the automotive design industry.',
@@ -256,272 +200,169 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly disciplines: DisciplineSpec[] = [
     {
       id: 'transportation-design',
-      index: '01',
       title: 'Transportation Design',
-      code: 'CONCEPT',
-      phaseLabel: 'PHASE 01 · CONCEPT',
-      specBadge: '12 WK · STUDIO & SKETCH',
-      captionTag: 'PROPORTION · PACKAGE · RENDERING',
-      image: '/media/td-paper-sketch.jpg',
-      alt: 'Transportation Design automotive concept sketch by R. Donshong Koren',
+      duration: '12 weeks',
+      image: '/images/home/sketch.webp',
+      alt: 'Automotive concept sketch by R. Donshong Koren',
       brief:
-        'Learn how a vehicle is born — from research and package hardpoints to hand sketching, proportion refinement, and virtual KeyShot rendering on real studio briefs.',
+        'Learn how a vehicle is born, from research and package hardpoints to hand sketching, proportion and KeyShot rendering on real studio briefs.',
       syllabus: [
-        'Research & concept thinking',
-        'Sketching & proportion hardpoints',
+        'Research and concept thinking',
+        'Sketching and proportion hardpoints',
         'Digital KeyShot rendering',
         'OEM design presentation formats',
       ],
     },
     {
       id: 'clay-modelling',
-      index: '02',
       title: 'Clay Modelling',
-      code: '1:1 CLAY',
-      phaseLabel: 'PHASE 02 · PHYSICAL SURFACING',
-      specBadge: '08 WK · OFFLINE BENCH',
-      captionTag: 'ARMATURES · CHAVANT · HIGHLIGHTS',
-      image: '/images/gallery/work-03.jpg',
-      alt: 'Full-size clay scooter model on a coordinate grid bench with height gauge in the 2NOMADS studio',
+      duration: '8 weeks',
+      image: '/images/work/clay-scooter-on-grid-bench.webp',
+      alt: 'Clay scooter model on a grid bench in front of its full-size drawing, with a height gauge and modelling tools',
       brief:
-        'The craft at the heart of automotive styling. Master steel armatures, industrial Chavant clay build-up, traditional slickers/rakes, and reading highlights under studio light.',
+        'The craft at the heart of automotive styling: steel armatures, industrial Chavant clay, traditional slicks and rakes, and reading highlights under studio light.',
       syllabus: [
-        'Steel armature & foam build-up',
-        'Traditional clay rakes & slicker tools',
-        'Surface & highlight continuity reading',
+        'Steel armature and foam build-up',
+        'Traditional clay rakes and slicks',
+        'Surface and highlight reading',
         'Scale 1:4 to full-size 1:1 models',
       ],
     },
     {
       id: 'digital-sculpting',
-      index: '03',
       title: 'Digital Sculpting',
-      code: 'CLASS-A CAD',
-      phaseLabel: 'PHASE 03 · 3D CAS SURFACING',
-      specBadge: '10 WK · ALIAS & SUB-D',
-      captionTag: 'NURBS · G2/G3 · CNC TOOLPATH',
-      image: '/images/gallery/studio-16.jpg',
-      alt: 'Dual-screen digital sculpting Class-A NURBS workstation at 2NOMADS',
+      duration: '10 weeks',
+      image: '/images/work/studio-16.webp',
+      alt: 'Digital sculpting workstation in the 2NOMADS studio',
       brief:
-        'Sculpt volume on screen with the same surface intuition learned in clay. Develop G2/G3 continuous geometry ready for CNC milling, additive printing, or visualization.',
+        'Sculpt volume on screen with the same surface intuition you learn in clay, and develop G2/G3 continuous geometry ready for CNC milling, 3D printing or visualization.',
       syllabus: [
         'Class-A NURBS surface development',
-        'Alias & Sub-D form refinement',
+        'Alias and Sub-D form refinement',
         'Calibrated CGI visualization',
-        'CAM prep for milling & 3D printing',
+        'CAM prep for milling and 3D printing',
       ],
     },
     {
       id: 'scanning',
-      index: '04',
       title: 'Scanning',
-      code: 'METROLOGY',
-      phaseLabel: 'PHASE 04 · OPTICAL REVERSE LOOP',
-      specBadge: '04 WK · ±0.02 MM',
-      captionTag: 'BLUE-LIGHT LASER · POINT CLOUD',
+      duration: '4 weeks',
       image: '/media/scan-poster.jpg',
       video: '/media/scan-video.mp4',
-      alt: 'Optical blue-light 3D laser scanning of a clay scooter buck',
+      alt: 'Blue-light 3D scanning of a clay scooter model',
       brief:
-        'Bridge the physical buck and mathematical CAD loop. Capture full-size clay models in 3D, decimate point clouds, and reverse-engineer clean surfaces back into engineering.',
+        'Connect the physical model and the CAD data. Capture full-size clay in 3D, clean up point clouds, and reverse-engineer clean surfaces back into engineering.',
       syllabus: [
         'Optical blue-light scanning workflow',
-        'Dense point cloud & mesh cleanup',
-        'Closed-loop clay-to-digital transfer',
+        'Dense point cloud and mesh cleanup',
+        'Clay-to-digital transfer',
         'Reverse engineering surface basics',
       ],
     },
     {
       id: 'prototype',
-      index: '05',
-      title: 'Prototype — Show & Working',
-      code: 'FABRICATION',
-      phaseLabel: 'PHASE 05 · CAPSTONE BUILD',
-      specBadge: '12 WK · EV & ICE RIGS',
-      captionTag: 'SPACEFRAME · FRP · RUNNING EV',
-      image: '/media/prototype-art.jpg',
-      alt: 'Hand-built running roadster prototype assembled in the 2NOMADS workshop',
+      title: 'Show and Working Prototypes',
+      duration: '12 weeks',
+      image: '/images/work/shelby-cobra-from-above.webp',
+      alt: 'Blue Shelby Cobra 427 prototype seen from above',
       brief:
-        'Transform approved forms into tangible road-going hardware. Learn pattern tooling, FRP composite layups, exhibition show finishing, and running EV chassis fabrication.',
+        'Turn approved forms into road-going hardware: pattern tooling, FRP composite layups, exhibition finishing and running EV chassis fabrication.',
       syllabus: [
-        'Hard modelling, patterns & tooling',
-        'FRP composite layup & show finish',
+        'Hard modelling, patterns and tooling',
+        'FRP composite layup and show finish',
         'Motor show prototype assembly',
-        'Working EV & ICE running build',
+        'Working EV and ICE running build',
       ],
     },
   ];
 
-  private readonly disciplineIndexByFragment: Record<string, number> = {
-    'transportation-design': 0,
-    'clay-modelling': 1,
-    'digital-sculpting': 2,
-    scanning: 3,
-    prototype: 4,
-  };
+  readonly works: WorkSpec[] = [
+    {
+      title: 'BSA Bobber 350',
+      kind: 'Show prototype for Classic Legends',
+      description:
+        'Running prototype built for Classic Legends with inverted forks, hand-sculpted tank and custom tail finish.',
+      image: '/images/work/bsa-bobber-350-show.webp',
+      alt: 'BSA Bobber 350 show prototype built for Classic Legends',
+      ratio: 1.34,
+      video: '/images/gallery/bsa-bobber-showcase.mp4',
+    },
+    {
+      title: 'Kapil Dev visits the studio',
+      kind: 'Clay review',
+      description:
+        'Indian cricket icon Kapil Dev visits the studio to inspect passenger car proportions on the coordinate measuring bench.',
+      image: '/images/work/kapil-dev-clay-car-review.webp',
+      alt: 'Kapil Dev and automotive styling directors inspecting a clay car model',
+      ratio: 1.2,
+    },
+    {
+      title: 'Full-scale clay DB11',
+      kind: '1:1 clay model',
+      description:
+        'Automotive modellers refining compound shoulder highlights on a 1:1 DB11 under calibrated studio light.',
+      image: '/images/work/full-scale-clay-coupe-studio.webp',
+      alt: 'Modellers hand-sculpting a full-scale clay sports coupe',
+      ratio: 1.75,
+    },
+    {
+      title: 'Shelby Cobra 427',
+      kind: '1:1 prototype',
+      description:
+        'Full-scale physical build and coachbuilt panel assembly in the Pune studio alongside engineering students.',
+      image: '/images/work/shelby-cobra-assembly-team.webp',
+      alt: '1:1 Shelby Cobra 427 and the team assembling it at 2NOMADS',
+      ratio: 1.5,
+    },
+    {
+      title: 'Maxi EV Scooter',
+      kind: 'In-house electric vehicle',
+      description:
+        'In-house electric maxi-scooter with a sculpted front fairing and trellis subframe, and the platform for the Season 01 student build.',
+      image: '/images/work/oneaxi-electric-scooter-studio.webp',
+      alt: 'Maxi electric scooter, the in-house studio prototype',
+      ratio: 1.9,
+    },
+    {
+      title: 'New JAWA 42',
+      kind: 'Working custom for Classic Legends',
+      description:
+        'Hand-formed fuel tank contours, lowered suspension stance, custom exhaust and satin military green livery.',
+      image: '/images/work/jawa42-custom-profile.webp',
+      alt: 'JAWA 42 with a military green tank, side view',
+      ratio: 1.34,
+    },
+  ];
 
-  private cleanupFns: Array<() => void> = [];
-  private academyMainEl: HTMLElement | null = null;
-  private academyProgrammaticScroll: {
-    index: number;
-    targetTop: number;
-    expiresAt: number;
-  } | null = null;
-  private academyInView = true;
-
-  ngOnInit(): void {}
+  private motion: ScrollMotion | null = null;
+  private readonly cleanupFns: Array<() => void> = [];
+  /** While a click-driven scroll is running, the scroll position must not change the open course. */
+  private courseLockUntil = 0;
 
   ngAfterViewInit(): void {
     if (!this.isBrowser) return;
 
-    this.initPageInteractions();
+    const main = document.getElementById('main');
+    if (!main) return;
 
-    this.route.fragment.subscribe((frag) => {
-      if (!frag) return;
-      if (frag in this.disciplineIndexByFragment) {
-        const idx = this.disciplineIndexByFragment[frag];
-        setTimeout(() => this.scrollToDiscipline(idx), 120);
-        setTimeout(() => this.scrollToDiscipline(idx), 360);
-        return;
-      }
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.motion = new ScrollMotion(main);
 
-      const scrollToFragment = () => {
-        document.getElementById(frag)?.scrollIntoView({ behavior: 'smooth' });
-      };
-      setTimeout(scrollToFragment, 100);
-      setTimeout(scrollToFragment, 350);
-    });
+    this.initCourses(main, this.motion);
+    this.initFilms(main, this.motion, reduced);
+    this.initJourney(this.motion, reduced);
+    this.initWorkStrip(main, this.motion, reduced);
 
-    this.route.url.subscribe((segments) => {
-      const path = segments.map((s) => s.path).join('/');
-      const pathToSection: Record<string, string> = {
-        register: 'enroll',
-        enroll: 'enroll',
-        contact: 'contact',
-        academy: 'academy',
-        studio: 'studio',
-      };
-      if (pathToSection[path]) {
-        setTimeout(() => {
-          document.getElementById(pathToSection[path])?.scrollIntoView({ behavior: 'smooth' });
-        }, 200);
-      }
-    });
-
-    const onDisciplineEvent = (e: Event) => {
-      const id = (e as CustomEvent<string>).detail;
-      if (id in this.disciplineIndexByFragment) {
-        this.scrollToDiscipline(this.disciplineIndexByFragment[id]);
-      }
-    };
-    window.addEventListener('atelier:discipline', onDisciplineEvent);
-    this.cleanupFns.push(() => window.removeEventListener('atelier:discipline', onDisciplineEvent));
-  }
-
-  hasDisciplineVideo(d: DisciplineSpec): boolean {
-    return Boolean(d.video && !this.failedDisciplineVideos()[d.id]);
-  }
-
-  onDisciplineVideoError(id: string): void {
-    this.failedDisciplineVideos.update((prev) => ({ ...prev, [id]: true }));
-  }
-
-  setDiscipline(index: number): void {
-    this.scrollToDiscipline(index);
-  }
-
-  private prefersReducedMotion(): boolean {
-    return (
-      this.isBrowser &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    );
-  }
-
-  private activateDiscipline(index: number): void {
-    const clamped = Math.max(0, Math.min(this.disciplines.length - 1, index));
-    const current = this.activeDiscipline();
-    if (clamped !== current) {
-      this.disciplineDirection.set(clamped > current ? 'down' : 'up');
-      this.activeDiscipline.set(clamped);
-    }
-    if (this.isBrowser) {
-      requestAnimationFrame(() => this.syncDisciplineVideos(clamped));
-    }
-  }
-
-  private syncDisciplineVideos(activeIdx: number): void {
-    const academy = document.getElementById('academy');
-    if (!academy) return;
-
-    const isDesktop = window.innerWidth > 980;
-    const videos = [...academy.querySelectorAll('video.aca-panel-video')] as HTMLVideoElement[];
-
-    videos.forEach((video) => {
-      const inMobileSlot = Boolean(video.closest('.aca-mobile-detail'));
-      const slotVisible = isDesktop ? !inMobileSlot : inMobileSlot;
-      const slide = video.closest('[data-discipline-idx]');
-      const idx = slide ? Number(slide.getAttribute('data-discipline-idx')) : -1;
-
-      video.muted = true;
-      video.defaultMuted = true;
-      video.playsInline = true;
-      video.loop = true;
-
-      if (slotVisible && idx === activeIdx && (this.academyInView || !isDesktop)) {
-        if (video.paused) {
-          video.play().catch(() => {});
-        }
-      } else if (!video.paused) {
-        video.pause();
-      }
-    });
-  }
-
-  private scrollToDiscipline(index: number): void {
-    const clamped = Math.max(0, Math.min(this.disciplines.length - 1, index));
-    this.activateDiscipline(clamped);
-
-    const section = document.getElementById('academy');
-    if (!section) return;
-
-    if (window.innerWidth <= 980 || this.prefersReducedMotion()) {
-      const targetEl =
-        (section.querySelector(`.aca-nav-row[data-discipline-idx="${clamped}"]`) as HTMLElement | null) ||
-        section;
-      targetEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      return;
+    if (!reduced) {
+      // Content is only hidden for its entrance once we know the script is running.
+      this.host.nativeElement.classList.add('has-motion');
+      this.motion.reveal(this.all('.rise'));
+      this.initHero(this.motion);
+      this.initStatement(this.motion);
+      this.initParallax(this.motion);
     }
 
-    const main = this.academyMainEl || document.getElementById('main');
-    const useMain = Boolean(main && main.scrollHeight > main.clientHeight + 2);
-    const viewportHeight = useMain && main ? main.clientHeight : window.innerHeight;
-    const rect = section.getBoundingClientRect();
-    const totalDist = rect.height - viewportHeight;
-
-    if (totalDist <= 20) {
-      section.scrollIntoView({ behavior: 'smooth' });
-      return;
-    }
-
-    const total = this.disciplines.length;
-    const stepCenterProgress = clamped === 0 ? 0.04 : (clamped + 0.5) / total;
-    const currentScrollTop = useMain && main ? main.scrollTop : window.scrollY;
-    const targetTop = Math.max(0, currentScrollTop + rect.top + stepCenterProgress * totalDist);
-
-    section.style.setProperty('--aca-progress', stepCenterProgress.toFixed(4));
-    section.style.setProperty('--aca-step-progress', '0.5');
-
-    this.academyProgrammaticScroll = {
-      index: clamped,
-      targetTop,
-      expiresAt: performance.now() + 950,
-    };
-
-    if (useMain && main) {
-      main.scrollTo({ top: targetTop, behavior: 'smooth' });
-    } else {
-      window.scrollTo({ top: targetTop, behavior: 'smooth' });
-    }
+    this.initDeepLinks();
   }
 
   isTestimonialExpanded(id: string): boolean {
@@ -529,727 +370,322 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   toggleTestimonial(id: string): void {
-    this.expandedTestimonials.update((state) => ({
-      ...state,
-      [id]: !state[id],
-    }));
+    this.expandedTestimonials.update((state) => ({ ...state, [id]: !state[id] }));
   }
 
-  visibleSections(t: TestimonialSpec): TestimonialSection[] {
-    if (!t.collapsedSectionCount || this.isTestimonialExpanded(t.id)) {
-      return t.sections;
-    }
-    return t.sections.slice(0, t.collapsedSectionCount);
-  }
+  scrollToDiscipline(index: number): void {
+    this.setDiscipline(index);
 
-  private initPageInteractions(): void {
+    const track = this.one('#courseTrack');
     const main = document.getElementById('main');
-    if (!main) return;
+    if (!track || !main) return;
 
-    const sections = [...document.querySelectorAll('section')];
-
-    let ticking = false;
-    const updateParallax = () => {
-      const viewHeight = main.clientHeight;
-      const isDesktop = window.innerWidth > 960;
-
-      sections.forEach((s) => {
-        const rect = s.getBoundingClientRect();
-        if (rect.bottom >= -100 && rect.top <= viewHeight + 100) {
-          const centerOffset = rect.top + rect.height / 2 - viewHeight / 2;
-          const heroBg = s.querySelector('.bg-hero') as HTMLElement | null;
-          if (heroBg) {
-            heroBg.style.setProperty('--py', `${(rect.top * 0.14).toFixed(1)}px`);
-          }
-          if (isDesktop) {
-            const sidePhoto = s.querySelector('.side-photo') as HTMLElement | null;
-            if (sidePhoto) {
-              sidePhoto.style.setProperty('--py', `${(centerOffset * -0.055).toFixed(1)}px`);
-            }
-          }
-        }
-      });
-
-      revealSections();
-      ticking = false;
-    };
-
-    const revealSections = () => {
-      const vh = main.clientHeight || window.innerHeight;
-      sections.forEach((s) => {
-        if (s.classList.contains('in')) return;
-        const r = s.getBoundingClientRect();
-        if (r.top < vh * 1.05 && r.bottom > -80) s.classList.add('in');
-      });
-    };
-
-    const onScroll = () => {
-      if (!ticking) {
-        requestAnimationFrame(updateParallax);
-        ticking = true;
-      }
-    };
-    main.addEventListener('scroll', onScroll, { passive: true });
-    this.cleanupFns.push(() => main.removeEventListener('scroll', onScroll));
-
-    if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((e) => {
-            if (e.isIntersecting) e.target.classList.add('in');
-          });
-        },
-        { root: main, threshold: [0, 0.05], rootMargin: '120px 0px 80px 0px' }
-      );
-      sections.forEach((s) => io.observe(s));
-      this.cleanupFns.push(() => io.disconnect());
-    }
-    revealSections();
-
-    this.initAcademyScrollShowcase(main);
-    this.initGallerySystem(main);
-    this.initShowcaseVideoScrubber(main);
-    this.initClayScrollShowcase(main);
-  }
-
-  /**
-   * Scroll-driven Academy Curriculum stepper:
-   * - Pins the split-screen curriculum showcase on desktop viewports while
-   *   scrubbing cleanly forward and backward across 01..05 as #main scrolls.
-   * - Coordinates programmatic click/deep-link scrolls without intermediate flash
-   *   and keeps scanning video playback synced to the active slide.
-   */
-  private initAcademyScrollShowcase(main: HTMLElement): void {
-    const section = document.getElementById('academy');
-    if (!section) return;
-
-    this.academyMainEl = main;
-
-    if ('IntersectionObserver' in window) {
-      const obs = new IntersectionObserver(
-        (entries) => {
-          this.academyInView = entries.some((entry) => entry.isIntersecting);
-          this.syncDisciplineVideos(this.activeDiscipline());
-        },
-        { root: main, threshold: 0.02 }
-      );
-      obs.observe(section);
-      this.cleanupFns.push(() => obs.disconnect());
-    }
-
-    const cancelProgrammatic = () => {
-      this.academyProgrammaticScroll = null;
-    };
-    window.addEventListener('wheel', cancelProgrammatic, { passive: true });
-    window.addEventListener('touchstart', cancelProgrammatic, { passive: true });
-    this.cleanupFns.push(() => {
-      window.removeEventListener('wheel', cancelProgrammatic);
-      window.removeEventListener('touchstart', cancelProgrammatic);
-    });
-
-    let rafPending = false;
-    const updateFromScroll = () => {
-      rafPending = false;
-
-      if (window.innerWidth <= 980 || this.prefersReducedMotion()) {
-        section.style.removeProperty('--aca-progress');
-        section.style.setProperty('--aca-step-progress', '1');
-        this.syncDisciplineVideos(this.activeDiscipline());
-        return;
-      }
-
-      const useMain = main.scrollHeight > main.clientHeight + 2;
-      const viewportHeight = useMain ? main.clientHeight : window.innerHeight;
-      const currentTop = useMain ? main.scrollTop : window.scrollY;
-      const rect = section.getBoundingClientRect();
-      const totalDist = rect.height - viewportHeight;
-      if (totalDist <= 20) return;
-
-      const rawProgress = Math.max(0, Math.min(1, -rect.top / totalDist));
-      section.style.setProperty('--aca-progress', rawProgress.toFixed(4));
-
-      const prog = this.academyProgrammaticScroll;
-      if (prog) {
-        if (performance.now() < prog.expiresAt && Math.abs(currentTop - prog.targetTop) > 6) {
-          this.activateDiscipline(prog.index);
-          return;
-        }
-        this.academyProgrammaticScroll = null;
-      }
-
-      const total = this.disciplines.length;
-      const scaled = rawProgress * total;
-      const nextIdx = Math.min(total - 1, Math.max(0, Math.floor(scaled)));
-      const stepProgress = rawProgress >= 1 ? 1 : Math.max(0, Math.min(1, scaled - nextIdx));
-
-      section.style.setProperty('--aca-step-progress', stepProgress.toFixed(4));
-      this.activateDiscipline(nextIdx);
-    };
-
-    const scheduleUpdate = () => {
-      if (rafPending) return;
-      rafPending = true;
-      requestAnimationFrame(updateFromScroll);
-    };
-
-    main.addEventListener('scroll', scheduleUpdate, { passive: true });
-    window.addEventListener('scroll', scheduleUpdate, { passive: true });
-    window.addEventListener('resize', scheduleUpdate, { passive: true });
-    this.cleanupFns.push(() => {
-      main.removeEventListener('scroll', scheduleUpdate);
-      window.removeEventListener('scroll', scheduleUpdate);
-      window.removeEventListener('resize', scheduleUpdate);
-    });
-
-    updateFromScroll();
-  }
-
-  /**
-   * Dedicated OEM Scroll-Driven Video Scrubbing Showcase:
-   * - Syncs #clayScrollVideo playback cleanly with scroll progress via rAF + IntersectionObserver
-   * - Drives floating technical callouts [0..2] and telemetry fill bar
-   * - Falls back cleanly to high-res poster / static stack when placeholder MP4 is absent,
-   *   on mobile viewports, or when prefers-reduced-motion is active.
-   */
-  private initClayScrollShowcase(main: HTMLElement): void {
-    const showcase = document.getElementById('oem-scroll-showcase');
-    const videoEl = document.getElementById('clayScrollVideo') as HTMLVideoElement | null;
-    const callouts = [...document.querySelectorAll('.oem-callout-item')] as HTMLElement[];
-
-    if (!showcase) return;
-
-    const prefersReducedMotion = this.prefersReducedMotion();
-    const isMobile = () => window.innerWidth <= 768;
-
-    let targetProgress = 0;
-    let currentProgress = 0;
-    let targetEnter = 1;
-    let currentEnter = 1;
-    let videoReady = false;
-    let isSeeking = false;
-    let seekStartedAt = 0;
-
-    const applyVideoSeek = () => {
-      if (!videoEl || !videoReady || !videoEl.duration || isMobile() || prefersReducedMotion) {
-        return;
-      }
-      if ((isSeeking || videoEl.seeking) && performance.now() - seekStartedAt < 60) {
-        return;
-      }
-      const targetTime = Math.max(0, Math.min(videoEl.duration - 0.01, currentProgress * videoEl.duration));
-      if (Math.abs(videoEl.currentTime - targetTime) > 0.008) {
-        isSeeking = true;
-        seekStartedAt = performance.now();
-        videoEl.currentTime = targetTime;
-      }
-    };
-
-    if (videoEl) {
-      const markReady = () => {
-        if (videoEl.readyState >= 2 && isFinite(videoEl.duration) && videoEl.duration > 0) {
-          videoReady = true;
-          videoEl.classList.add('is-ready');
-          showcase.classList.remove('fallback-mode');
-          if (!isMobile() && !prefersReducedMotion) {
-            videoEl.pause();
-            applyVideoSeek();
-          }
-        }
-      };
-      const markFallback = () => {
-        videoReady = false;
-        videoEl.classList.remove('is-ready');
-        showcase.classList.add('fallback-mode');
-      };
-
-      if (videoEl.error) {
-        markFallback();
-      } else if (videoEl.readyState >= 2) {
-        markReady();
-      }
-
-      videoEl.addEventListener('loadedmetadata', markReady);
-      videoEl.addEventListener('loadeddata', markReady);
-      videoEl.addEventListener('canplay', markReady);
-      videoEl.addEventListener('error', markFallback);
-      this.cleanupFns.push(() => {
-        videoEl.removeEventListener('loadedmetadata', markReady);
-        videoEl.removeEventListener('loadeddata', markReady);
-        videoEl.removeEventListener('canplay', markReady);
-        videoEl.removeEventListener('error', markFallback);
-      });
-    }
-
-    const updateUI = (progress: number, enterProgress: number) => {
-      showcase.style.setProperty('--scrub-progress', progress.toFixed(4));
-      showcase.style.setProperty('--enter-progress', enterProgress.toFixed(4));
-      const activeIdx = progress < 0.34 ? 0 : progress < 0.68 ? 1 : 2;
-      callouts.forEach((el, idx) => el.classList.toggle('is-active', idx === activeIdx));
-    };
-
-    updateUI(0, 1);
-
-    if (prefersReducedMotion || isMobile()) {
-      if (prefersReducedMotion || !videoReady) {
-        showcase.classList.add('fallback-mode');
-      }
-      if (videoEl && !prefersReducedMotion) {
-        videoEl.muted = true;
-        videoEl.defaultMuted = true;
-        videoEl.loop = true;
-        if ('IntersectionObserver' in window) {
-          const mobileObs = new IntersectionObserver(
-            (entries) => {
-              if (entries.some((e) => e.isIntersecting)) {
-                videoEl.play().catch(() => {});
-              } else {
-                videoEl.pause();
-              }
-            },
-            { root: main, threshold: 0.05 }
-          );
-          mobileObs.observe(showcase);
-          this.cleanupFns.push(() => mobileObs.disconnect());
-        } else {
-          videoEl.play().catch(() => {});
-        }
-      }
+    if (!window.matchMedia(DESKTOP).matches) {
+      // Wait for the previous course to fold away before finding the new one.
+      setTimeout(() => this.one(`#${this.disciplines[index].id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 420);
       return;
     }
 
-    let rafPending = false;
-
-    const onSeeking = () => {
-      isSeeking = true;
-      seekStartedAt = performance.now();
-    };
-    const onSeeked = () => {
-      isSeeking = false;
-      applyVideoSeek();
-    };
-    if (videoEl) {
-      videoEl.addEventListener('seeking', onSeeking);
-      videoEl.addEventListener('seeked', onSeeked);
-      this.cleanupFns.push(() => {
-        videoEl.removeEventListener('seeking', onSeeking);
-        videoEl.removeEventListener('seeked', onSeeked);
-      });
-    }
-
-    const render = () => {
-      rafPending = false;
-      const diffScrub = targetProgress - currentProgress;
-      const diffEnter = targetEnter - currentEnter;
-      let needsNext = false;
-
-      if (Math.abs(diffScrub) > 0.0005) {
-        const step = Math.abs(diffScrub) > 0.35 ? 0.65 : 0.38;
-        currentProgress += diffScrub * step;
-        needsNext = true;
-      } else {
-        currentProgress = targetProgress;
-      }
-
-      if (Math.abs(diffEnter) > 0.0005) {
-        currentEnter += diffEnter * 0.38;
-        needsNext = true;
-      } else {
-        currentEnter = targetEnter;
-      }
-
-      updateUI(currentProgress, currentEnter);
-      applyVideoSeek();
-
-      if (needsNext) {
-        rafPending = true;
-        requestAnimationFrame(render);
-      }
-    };
-
-    const scheduleRender = () => {
-      if (rafPending) return;
-      rafPending = true;
-      requestAnimationFrame(render);
-    };
-
-    const onScroll = () => {
-      const useMain = main.scrollHeight > main.clientHeight + 2;
-      const viewportHeight = useMain ? main.clientHeight : window.innerHeight;
-      const rect = showcase.getBoundingClientRect();
-      const totalDist = rect.height - viewportHeight;
-      if (totalDist <= 0 || viewportHeight <= 0) return;
-
-      targetEnter = Math.max(0, Math.min(1, 1 - rect.top / viewportHeight));
-      targetProgress = Math.max(0, Math.min(1, -rect.top / totalDist));
-
-      if (rect.bottom >= -150 && rect.top <= viewportHeight + 150) {
-        if (videoEl && videoEl.networkState === HTMLMediaElement.NETWORK_EMPTY) {
-          videoEl.load();
-        }
-        scheduleRender();
-      } else {
-        currentProgress = targetProgress;
-        currentEnter = targetEnter;
-        updateUI(currentProgress, currentEnter);
-        applyVideoSeek();
-      }
-    };
-
-    main.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
-    this.cleanupFns.push(() => {
-      main.removeEventListener('scroll', onScroll);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
+    const travel = track.offsetHeight - main.clientHeight;
+    const step = (index + 0.5) / this.disciplines.length;
+    this.courseLockUntil = performance.now() + 1100;
+    main.scrollTo({
+      top: main.scrollTop + track.getBoundingClientRect().top + travel * step,
+      behavior: 'smooth',
     });
-    onScroll();
   }
 
-  private initGallerySystem(main: HTMLElement): void {
-    const filterBtns = document.querySelectorAll('.g-filter-btn');
-    const cards = [...document.querySelectorAll('.gallery-card')] as HTMLElement[];
-    const lightbox = document.getElementById('galleryLightbox');
-    if (!lightbox || !cards.length) return;
-
-    const glImage = document.getElementById('glImage') as HTMLImageElement | null;
-    const glVideo = document.getElementById('glVideo') as HTMLVideoElement | null;
-    const glTag = document.getElementById('glTag');
-    const glCounter = document.getElementById('glCounter');
-    const glTitle = document.getElementById('glTitle');
-    const glDesc = document.getElementById('glDesc');
-    const glClose = document.getElementById('glClose');
-    const glPrev = document.getElementById('glPrev');
-    const glNext = document.getElementById('glNext');
-    const glBackdrop = document.getElementById('glBackdrop');
-    const glFullscreenBtn = document.getElementById('glFullscreenBtn');
-    const glZoomBtn = document.getElementById('glZoomBtn');
-    const glStage = document.getElementById('glStage');
-    const glBody = document.getElementById('glBody');
-
-    let currentFilter = 'all';
-    let activeCards = [...cards];
-    let activeIndex = 0;
-    let isZoomed = false;
-
-    const matchesFilter = (card: HTMLElement, filter: string): boolean => {
-      if (filter === 'all') return true;
-      const cat = card.dataset['category'] || '';
-      const tags = (card.dataset['tags'] || '').toLowerCase();
-      const isVideo = card.dataset['mediaType'] === 'video' || !!card.dataset['videoSrc'];
-      if (filter === 'reels') return isVideo || tags.includes('reel') || tags.includes('reels');
-      return cat === filter || tags.includes(filter);
-    };
-
-    const setCount = (id: string, val: number) => {
-      const el = document.getElementById(id);
-      if (el) el.textContent = String(val).padStart(2, '0');
-    };
-    setCount('countAll', cards.length);
-    setCount('countWork', cards.filter((c) => matchesFilter(c, 'work')).length);
-    setCount('countClay', cards.filter((c) => matchesFilter(c, 'clay')).length);
-    setCount('countReels', cards.filter((c) => matchesFilter(c, 'reels')).length);
-
-    const applyFilter = () => {
-      activeCards = [];
-      cards.forEach((card) => {
-        if (matchesFilter(card, currentFilter)) {
-          card.classList.remove('g-hidden');
-          activeCards.push(card);
-        } else {
-          card.classList.add('g-hidden');
-        }
-      });
-    };
-
-    filterBtns.forEach((btn) => {
-      const el = btn as HTMLElement;
-      btn.addEventListener('click', () => {
-        const filter = el.dataset['filter'] || 'all';
-        if (filter === currentFilter) return;
-        currentFilter = filter;
-        filterBtns.forEach((b) => {
-          const isActive = b === btn;
-          b.classList.toggle('active', isActive);
-          b.setAttribute('aria-selected', isActive ? 'true' : 'false');
-        });
-        applyFilter();
-      });
-    });
-
-    applyFilter();
-
-    const resetZoom = () => {
-      isZoomed = false;
-      glStage?.classList.remove('gl-zoomed');
-      glZoomBtn?.classList.remove('is-active');
-    };
-
-    const cardIsVideo = () => {
-      const card = activeCards[activeIndex];
-      return card ? !!card.dataset['videoSrc'] : false;
-    };
-
-    const renderLightboxItem = () => {
-      const card = activeCards[activeIndex];
-      if (!card) return;
-      resetZoom();
-
-      const imgEl = card.querySelector('img') as HTMLImageElement | null;
-      const titleEl = card.querySelector('.gallery-card-title');
-      const descEl = card.querySelector('.gallery-card-desc');
-      const metaEl = card.querySelector('.gallery-meta-line');
-      const videoSrc = card.dataset['videoSrc'];
-
-      if (glTitle) glTitle.textContent = titleEl?.textContent || '';
-      if (glDesc) glDesc.textContent = descEl?.textContent || '';
-      if (glTag) glTag.textContent = metaEl?.textContent || 'STUDIO ARCHIVE';
-      if (glCounter) {
-        glCounter.textContent = `${String(activeIndex + 1).padStart(2, '0')} / ${String(activeCards.length).padStart(2, '0')}`;
-      }
-
-      if (videoSrc && glVideo) {
-        if (glImage) glImage.style.display = 'none';
-        glVideo.style.display = 'block';
-        glVideo.src = videoSrc;
-        glVideo.currentTime = 0;
-        glVideo.play().catch(() => {});
-        if (glZoomBtn) glZoomBtn.style.display = 'none';
-      } else {
-        if (glVideo) {
-          glVideo.pause();
-          glVideo.style.display = 'none';
-        }
-        if (glZoomBtn) glZoomBtn.style.display = 'flex';
-        if (glImage) {
-          glImage.style.display = 'block';
-          glImage.src = imgEl?.src || '';
-          glImage.alt = imgEl?.alt || '';
-        }
-      }
-    };
-
-    const openLightbox = (idx: number) => {
-      if (idx < 0 || idx >= activeCards.length) return;
-      activeIndex = idx;
-      renderLightboxItem();
-      lightbox.hidden = false;
-      lightbox.classList.add('active');
-      document.body.style.overflow = 'hidden';
-      main.style.overflow = 'hidden';
-      glClose?.focus();
-    };
-
-    const closeLightbox = () => {
-      resetZoom();
-      if (glVideo) glVideo.pause();
-      if (document.fullscreenElement) {
-        document.exitFullscreen?.().catch(() => {});
-      }
-      lightbox.classList.remove('active');
-      setTimeout(() => {
-        lightbox.hidden = true;
-        document.body.style.overflow = '';
-        main.style.overflow = '';
-      }, 220);
-    };
-
-    const showNext = () => {
-      if (!activeCards.length) return;
-      activeIndex = (activeIndex + 1) % activeCards.length;
-      renderLightboxItem();
-    };
-
-    const showPrev = () => {
-      if (!activeCards.length) return;
-      activeIndex = (activeIndex - 1 + activeCards.length) % activeCards.length;
-      renderLightboxItem();
-    };
-
-    const toggleZoom = () => {
-      if (cardIsVideo()) return;
-      isZoomed = !isZoomed;
-      glStage?.classList.toggle('gl-zoomed', isZoomed);
-      glZoomBtn?.classList.toggle('is-active', isZoomed);
-    };
-
-    glZoomBtn?.addEventListener('click', toggleZoom);
-    glImage?.addEventListener('dblclick', toggleZoom);
-
-    const toggleNativeFullscreen = () => {
-      const iconExpand = glFullscreenBtn?.querySelector('.icon-expand') as HTMLElement | null;
-      const iconCompress = glFullscreenBtn?.querySelector('.icon-compress') as HTMLElement | null;
-      if (!document.fullscreenElement) {
-        const req = lightbox.requestFullscreen || (lightbox as any).webkitRequestFullscreen;
-        if (req) {
-          req.call(lightbox).catch(() => {});
-          if (iconExpand) iconExpand.style.display = 'none';
-          if (iconCompress) iconCompress.style.display = 'block';
-        }
-      } else {
-        const exit = document.exitFullscreen || (document as any).webkitExitFullscreen;
-        if (exit) {
-          exit.call(document).catch(() => {});
-          if (iconExpand) iconExpand.style.display = 'block';
-          if (iconCompress) iconCompress.style.display = 'none';
-        }
-      }
-    };
-
-    glFullscreenBtn?.addEventListener('click', toggleNativeFullscreen);
-
-    let touchStartX = 0;
-    const onTouchStart = (e: TouchEvent) => { touchStartX = e.touches[0].clientX; };
-    const onTouchEnd = (e: TouchEvent) => {
-      const diff = touchStartX - e.changedTouches[0].clientX;
-      if (Math.abs(diff) > 45) {
-        if (diff > 0) showNext();
-        else showPrev();
-      }
-    };
-    glBody?.addEventListener('touchstart', onTouchStart, { passive: true });
-    glBody?.addEventListener('touchend', onTouchEnd, { passive: true });
-    this.cleanupFns.push(() => {
-      glBody?.removeEventListener('touchstart', onTouchStart);
-      glBody?.removeEventListener('touchend', onTouchEnd);
-    });
-
-    cards.forEach((card) => {
-      card.addEventListener('click', () => {
-        const idx = activeCards.indexOf(card);
-        if (idx !== -1) openLightbox(idx);
-      });
-      card.addEventListener('keydown', (e: KeyboardEvent) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          const idx = activeCards.indexOf(card);
-          if (idx !== -1) openLightbox(idx);
-        }
-      });
-    });
-
-    glClose?.addEventListener('click', closeLightbox);
-    glBackdrop?.addEventListener('click', closeLightbox);
-    glNext?.addEventListener('click', showNext);
-    glPrev?.addEventListener('click', showPrev);
-
-    const onKey = (e: KeyboardEvent) => {
-      if (!lightbox.classList.contains('active')) return;
-      if (e.key === 'Escape') closeLightbox();
-      else if (e.key === 'ArrowRight') showNext();
-      else if (e.key === 'ArrowLeft') showPrev();
-      else if (e.key === 'f' || e.key === 'F') toggleNativeFullscreen();
-      else if (e.key === 'z' || e.key === 'Z') toggleZoom();
-      else if (e.key === ' ' && cardIsVideo() && glVideo) {
-        e.preventDefault();
-        if (glVideo.paused) glVideo.play();
-        else glVideo.pause();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    this.cleanupFns.push(() => window.removeEventListener('keydown', onKey));
+  openWork(index: number): void {
+    this.openedWork.set(this.works[index]);
+    this.lightbox().nativeElement.showModal();
   }
 
-  private initShowcaseVideoScrubber(main: HTMLElement): void {
-    const sectionEl = document.getElementById('showcase');
-    const videoEl = document.getElementById('showcaseVideo') as HTMLVideoElement | null;
-    if (!sectionEl || !videoEl) return;
-
-    const isMobileDevice = () =>
-      window.innerWidth <= 768 || ('ontouchstart' in window && window.innerWidth <= 1024);
-
-    if (isMobileDevice()) {
-      videoEl.muted = true;
-      videoEl.loop = true;
-      videoEl.play().catch(() => {});
-      if ('IntersectionObserver' in window) {
-        const obs = new IntersectionObserver(
-          (entries) => {
-            entries.forEach((entry) => {
-              if (entry.isIntersecting) videoEl.play().catch(() => {});
-              else videoEl.pause();
-            });
-          },
-          { root: main, threshold: 0.05 }
-        );
-        obs.observe(sectionEl);
-        this.cleanupFns.push(() => obs.disconnect());
-      }
-      return;
-    }
-
-    videoEl.pause();
-    let targetProgress = 0;
-    let currentProgress = 0;
-    let isSeeking = false;
-    let isRendering = false;
-
-    const applySeek = () => {
-      if (!videoEl.duration || isSeeking) return;
-      const targetTime = currentProgress * videoEl.duration;
-      if (Math.abs(videoEl.currentTime - targetTime) > 0.015) {
-        const anyVideo = videoEl as any;
-        if (typeof anyVideo.fastSeek === 'function') anyVideo.fastSeek(targetTime);
-        else videoEl.currentTime = targetTime;
-      }
-    };
-
-    const onSeeking = () => { isSeeking = true; };
-    const onSeeked = () => {
-      isSeeking = false;
-      applySeek();
-    };
-    videoEl.addEventListener('seeking', onSeeking);
-    videoEl.addEventListener('seeked', onSeeked);
-    this.cleanupFns.push(() => {
-      videoEl.removeEventListener('seeking', onSeeking);
-      videoEl.removeEventListener('seeked', onSeeked);
-    });
-
-    const renderLoop = () => {
-      isRendering = false;
-      const diff = targetProgress - currentProgress;
-      if (Math.abs(diff) > 0.0005) {
-        currentProgress += diff * 0.35;
-        requestRender();
-      } else {
-        currentProgress = targetProgress;
-      }
-      applySeek();
-    };
-
-    const requestRender = () => {
-      if (isRendering) return;
-      isRendering = true;
-      requestAnimationFrame(renderLoop);
-    };
-
-    const onMainScroll = () => {
-      const rect = sectionEl.getBoundingClientRect();
-      const totalDist = rect.height - window.innerHeight;
-      if (totalDist <= 0) return;
-      targetProgress = Math.max(0, Math.min(1, -rect.top / totalDist));
-      requestRender();
-    };
-
-    main.addEventListener('scroll', onMainScroll, { passive: true });
-    this.cleanupFns.push(() => main.removeEventListener('scroll', onMainScroll));
-    onMainScroll();
+  stepWork(delta: number): void {
+    const current = this.openedWork();
+    if (!current) return;
+    const next = (this.works.indexOf(current) + delta + this.works.length) % this.works.length;
+    this.openedWork.set(this.works[next]);
   }
 
-  scrollToShowcase(): void {
-    document.getElementById('showcase')?.scrollIntoView({ behavior: 'smooth' });
+  onViewerKey(event: KeyboardEvent): void {
+    if (event.key === 'ArrowRight') this.stepWork(1);
+    else if (event.key === 'ArrowLeft') this.stepWork(-1);
   }
 
-  toggleVideoAudio(): void {
-    const video = document.getElementById('showcaseVideo') as HTMLVideoElement | null;
-    if (!video) return;
-    video.muted = !video.muted;
-    this.isVideoMuted.set(video.muted);
+  onViewerClick(event: MouseEvent): void {
+    // A click on the dialog itself, not its content, is a click on the backdrop.
+    if (event.target === this.lightbox().nativeElement) this.lightbox().nativeElement.close();
+  }
+
+  onViewerClosed(): void {
+    this.openedWork.set(null);
   }
 
   ngOnDestroy(): void {
+    this.motion?.destroy();
     this.cleanupFns.forEach((fn) => fn());
-    this.cleanupFns = [];
+  }
+
+  private one<T extends Element = HTMLElement>(selector: string): T | null {
+    return this.host.nativeElement.querySelector<T>(selector);
+  }
+
+  private all(selector: string): HTMLElement[] {
+    return [...this.host.nativeElement.querySelectorAll<HTMLElement>(selector)];
+  }
+
+  private listen<K extends keyof WindowEventMap>(type: K, handler: (event: WindowEventMap[K]) => void): void {
+    window.addEventListener(type, handler);
+    this.cleanupFns.push(() => window.removeEventListener(type, handler));
+  }
+
+  private setDiscipline(index: number): void {
+    if (index === this.activeDiscipline()) return;
+    this.activeDiscipline.set(index);
+    this.syncCourseVideo();
+  }
+
+  private syncCourseVideo(): void {
+    const video = this.one<HTMLVideoElement>('.course-slide-video');
+    if (!video) return;
+    const active = this.disciplines[this.activeDiscipline()];
+    if (active.video && window.matchMedia(DESKTOP).matches) video.play().catch(() => {});
+    else video.pause();
+  }
+
+  /** Light moves across the bodywork with the pointer, the way modellers read a surface. */
+  private initHero(motion: ScrollMotion): void {
+    const hero = this.one('.hero');
+    if (!hero) return;
+
+    if (window.matchMedia('(hover: hover)').matches) {
+      const onMove = (event: PointerEvent) => {
+        hero.style.setProperty('--light-x', `${((event.clientX / window.innerWidth) * 100).toFixed(1)}%`);
+      };
+      hero.addEventListener('pointermove', onMove);
+      this.cleanupFns.push(() => hero.removeEventListener('pointermove', onMove));
+    }
+
+    motion.track(this.one('.opening'), ({ top, viewport }) => {
+      hero.style.setProperty('--leave', clamp01(-top / viewport).toFixed(3));
+    });
+  }
+
+  private initFilms(main: HTMLElement, motion: ScrollMotion, reduced: boolean): void {
+    const film = this.one('.film');
+    const filmVideo = this.one<HTMLVideoElement>('#showcaseVideo');
+    const machine = this.one('.machine');
+    const machineVideo = this.one<HTMLVideoElement>('#clayScrollVideo');
+    if (!film || !filmVideo || !machine || !machineVideo) return;
+
+    const scrub = window.matchMedia(DESKTOP).matches && !reduced;
+    const filmScrubber = scrub ? new VideoScrubber(filmVideo) : null;
+    const machineScrubber = scrub ? new VideoScrubber(machineVideo) : null;
+    this.cleanupFns.push(() => {
+      filmScrubber?.destroy();
+      machineScrubber?.destroy();
+    });
+
+    if (!reduced) {
+      motion.track(film, ({ top, viewport, pinned }) => {
+        const arrive = between(-top, -viewport * 0.7, viewport * 0.35);
+        film.style.setProperty('--open', arrive.toFixed(3));
+        film.style.setProperty('--title', between(pinned, 0.2, 0.6).toFixed(3));
+        filmScrubber?.seek(pinned);
+      });
+      motion.track(machine, ({ top, viewport, pinned }) => {
+        machine.style.setProperty('--open', between(-top, -viewport * 0.8, 0).toFixed(3));
+        machineScrubber?.seek(pinned);
+      });
+    }
+
+    // Phones cannot scrub video smoothly, so there the films simply play while visible.
+    if (!scrub && !reduced) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            const video = entry.target as HTMLVideoElement;
+            if (entry.isIntersecting) video.play().catch(() => {});
+            else video.pause();
+          }
+        },
+        { root: main, threshold: 0.1 }
+      );
+      observer.observe(filmVideo);
+      observer.observe(machineVideo);
+      this.cleanupFns.push(() => observer.disconnect());
+    }
+  }
+
+  private initStatement(motion: ScrollMotion): void {
+    const statement = this.one('.who-statement');
+    const words = this.all('.who-statement .w');
+    motion.track(statement, ({ top, height, viewport }) => {
+      const read = between(viewport * 0.85 - top, 0, height + viewport * 0.35) * words.length;
+      words.forEach((word, i) => word.style.setProperty('opacity', (0.2 + 0.8 * clamp01(read - i)).toFixed(2)));
+    });
+  }
+
+  private initParallax(motion: ScrollMotion): void {
+    for (const figure of this.all('.who-photo, .service figure')) {
+      motion.track(figure, ({ through }) => figure.style.setProperty('--drift', (through - 0.5).toFixed(3)));
+    }
+  }
+
+  /**
+   * Draws the client's and the designer's paths in real pixels, so the lines stay crisp and
+   * the travelling dots sit exactly on them. The two paths join level with the "meet" beat.
+   */
+  private initJourney(motion: ScrollMotion, reduced: boolean): void {
+    const journey = this.one('#journey');
+    const svg = this.one<SVGSVGElement>('.journey-lines');
+    const meetBeat = this.one('.beat-meet h3');
+    if (!journey || !svg || !meetBeat) return;
+
+    const part = (name: string) => svg.querySelector<SVGElement>(`.journey-${name}`)!;
+    const client = part('client');
+    const designer = part('designer');
+    const together = part('together');
+    const camp = part('camp');
+    const clientDot = part('dot-client');
+    const designerDot = part('dot-designer');
+
+    let width = 0;
+    let height = 0;
+    let meet = 0;
+
+    /** Sideways distance from the centre line; fades to zero as the paths approach the studio. */
+    const offset = (y: number, phase: number) => {
+      const t = clamp01(y / meet);
+      const reach = width * (width > 100 ? 0.46 : 0.42) * Math.pow(1 - t, 0.55);
+      return reach * Math.sin(phase + t * Math.PI * 2.6);
+    };
+    const clientX = (y: number) => width / 2 + offset(y, -Math.PI / 2);
+    const designerX = (y: number) => width / 2 + offset(y, Math.PI / 2 + 0.55);
+
+    const draw = () => {
+      width = svg.clientWidth;
+      height = journey.clientHeight;
+      meet = meetBeat.getBoundingClientRect().top - journey.getBoundingClientRect().top + meetBeat.clientHeight / 2;
+      const trace = (x: (y: number) => number) => {
+        let d = `M${x(0).toFixed(1)} 0`;
+        for (let y = 8; y < meet; y += 8) d += `L${x(y).toFixed(1)} ${y}`;
+        return `${d}L${width / 2} ${meet}`;
+      };
+      client.setAttribute('d', trace(clientX));
+      designer.setAttribute('d', trace(designerX));
+      together.setAttribute('d', `M${width / 2} ${meet}V${height}`);
+      camp.setAttribute('cx', String(width / 2));
+      camp.setAttribute('cy', String(meet));
+    };
+
+    const travel = (y: number) => {
+      svg.style.setProperty('clip-path', `inset(-20px -20px ${Math.max(-20, height - y - 8).toFixed(1)}px -20px)`);
+      const place = (dot: SVGElement, x: number) => {
+        dot.setAttribute('cx', x.toFixed(1));
+        dot.setAttribute('cy', Math.min(y, height).toFixed(1));
+      };
+      const met = y >= meet;
+      place(clientDot, met ? width / 2 : clientX(y));
+      place(designerDot, met ? width / 2 : designerX(y));
+      svg.classList.toggle('has-met', met);
+    };
+
+    draw();
+    const resize = new ResizeObserver(() => {
+      draw();
+      if (reduced) travel(height + 20);
+      else motion.schedule();
+    });
+    resize.observe(journey);
+    this.cleanupFns.push(() => resize.disconnect());
+
+    if (reduced) travel(height + 20);
+    else motion.track(journey, ({ top, viewport }) => travel(Math.max(0, viewport * 0.62 - top)));
+  }
+
+  private initCourses(main: HTMLElement, motion: ScrollMotion): void {
+    const desktop = window.matchMedia(DESKTOP);
+    motion.track(this.one('#courseTrack'), ({ pinned, top, height, viewport }) => {
+      if (!desktop.matches || performance.now() < this.courseLockUntil) return;
+      if (top > viewport || top < -height) return;
+      const last = this.disciplines.length - 1;
+      this.setDiscipline(Math.min(last, Math.floor(pinned * this.disciplines.length)));
+    });
+
+    const onChange = () => this.syncCourseVideo();
+    desktop.addEventListener('change', onChange);
+    this.cleanupFns.push(() => desktop.removeEventListener('change', onChange));
+
+    // Taking over with the wheel or a finger ends the click-driven scroll at once.
+    const release = () => (this.courseLockUntil = 0);
+    main.addEventListener('wheel', release, { passive: true });
+    main.addEventListener('touchstart', release, { passive: true });
+    this.cleanupFns.push(() => {
+      main.removeEventListener('wheel', release);
+      main.removeEventListener('touchstart', release);
+    });
+  }
+
+  private initWorkStrip(main: HTMLElement, motion: ScrollMotion, reduced: boolean): void {
+    const section = this.one('.work');
+    const strip = this.one('#workStrip');
+    if (!section || !strip || reduced) return;
+
+    const desktop = window.matchMedia(DESKTOP);
+    let overflow = 0;
+
+    const size = () => {
+      const pinned = desktop.matches;
+      section.classList.toggle('is-pinned', pinned);
+      overflow = pinned ? Math.max(0, strip.scrollWidth - main.clientWidth) : 0;
+      // The strip moves faster than the wheel, so the section stays a comfortable length.
+      section.style.height = pinned ? `${main.clientHeight + overflow * WORK_SCROLL_RATIO}px` : '';
+      if (!pinned) strip.style.transform = '';
+      motion.schedule();
+    };
+    size();
+    const resize = new ResizeObserver(size);
+    resize.observe(main);
+    this.cleanupFns.push(() => resize.disconnect());
+
+    motion.track(section, ({ pinned }) => {
+      if (overflow) strip.style.transform = `translate3d(${(-pinned * overflow).toFixed(1)}px, 0, 0)`;
+    });
+
+    // Tabbing to a card that is off screen has to move the strip, not scroll inside it.
+    const onFocus = (event: FocusEvent) => {
+      const card = event.target as HTMLElement;
+      if (!overflow || !card.matches(':focus-visible')) return;
+      const wanted = clamp01((card.offsetLeft - main.clientWidth * 0.2) / overflow) * overflow * WORK_SCROLL_RATIO;
+      strip.parentElement!.scrollLeft = 0;
+      main.scrollTo({ top: main.scrollTop + section.getBoundingClientRect().top + wanted, behavior: 'smooth' });
+    };
+    strip.addEventListener('focusin', onFocus);
+    this.cleanupFns.push(() => strip.removeEventListener('focusin', onFocus));
+  }
+
+  private initDeepLinks(): void {
+    const goTo = (id: string) => {
+      const course = this.disciplines.findIndex((d) => d.id === id);
+      if (course >= 0) this.scrollToDiscipline(course);
+      else document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    };
+
+    const fragments = this.route.fragment.subscribe((id) => {
+      if (id) setTimeout(() => goTo(id), 150);
+    });
+    const url = this.route.url.subscribe((segments) => {
+      if (segments[0]?.path === 'academy') setTimeout(() => goTo('academy'), 200);
+    });
+    this.cleanupFns.push(() => {
+      fragments.unsubscribe();
+      url.unsubscribe();
+    });
+
+    // Sent by the header menu, which only knows the course id.
+    this.listen('atelier:discipline' as keyof WindowEventMap, (event) =>
+      goTo((event as CustomEvent<string>).detail)
+    );
   }
 }

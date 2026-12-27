@@ -9,75 +9,58 @@ import { AnalyticsService } from '../../services/analytics.service';
   standalone: true,
   imports: [CommonModule, RouterModule],
   template: `
-    <header id="hdr" [class.solid]="isScrolled() || isSubPage()">
-      <a class="logo" (click)="scrollTo('#home', $event)" [routerLink]="['/']" style="cursor: pointer;">2<b>NOMADS</b></a>
+    <header id="hdr" [class.solid]="isScrolled() || isSubPage()" [class.is-away]="isAway() && !isMenuOpen() && !openDropdown()">
+      <a class="logo" (click)="scrollTo('#home', $event)" [routerLink]="['/']">2<b>NOMADS</b></a>
 
       <nav class="top">
         <div class="item" data-nav="who-we-are">
-          <a href="/#who-we-are" (click)="scrollTo('#who-we-are', $event)" style="cursor: pointer;">Who We Are</a>
+          <a href="/#who-we-are" (click)="scrollTo('#who-we-are', $event)">Who we are</a>
         </div>
-        <i class="sep"></i>
 
         <div class="item" data-nav="academy" [class.open]="openDropdown() === 'academy'">
           <button type="button" (click)="toggleDropdown('academy', $event)">
             Academy <i class="caret"></i>
           </button>
           <div class="drop">
-            <a href="/#transportation-design" (click)="scrollTo('#transportation-design', $event)" style="cursor: pointer;">Transportation Design</a>
-            <a href="/#clay-modelling" (click)="scrollTo('#clay-modelling', $event)" style="cursor: pointer;">Clay Modelling</a>
-            <a href="/#digital-sculpting" (click)="scrollTo('#digital-sculpting', $event)" style="cursor: pointer;">Digital Sculpting</a>
-            <a href="/#scanning" (click)="scrollTo('#scanning', $event)" style="cursor: pointer;">Scanning</a>
-            <a href="/#prototype" (click)="scrollTo('#prototype', $event)" style="cursor: pointer;">Prototype — Show &amp; Working</a>
-            <a routerLink="/register" (click)="openDropdown.set(null)" class="drop-cta">Register Online — Season 01 →</a>
+            <a href="/#transportation-design" (click)="scrollTo('#transportation-design', $event)">Transportation Design</a>
+            <a href="/#clay-modelling" (click)="scrollTo('#clay-modelling', $event)">Clay Modelling</a>
+            <a href="/#digital-sculpting" (click)="scrollTo('#digital-sculpting', $event)">Digital Sculpting</a>
+            <a href="/#scanning" (click)="scrollTo('#scanning', $event)">Scanning</a>
+            <a href="/#prototype" (click)="scrollTo('#prototype', $event)">Prototype, show and working</a>
+            <a routerLink="/master-class" (click)="openDropdown.set(null)" class="drop-cta">Master Classes, Season 01</a>
           </div>
         </div>
-        <i class="sep"></i>
 
         <div class="item" data-nav="studio" [class.open]="openDropdown() === 'studio'">
           <button type="button" (click)="toggleDropdown('studio', $event)">
             Studio <i class="caret"></i>
           </button>
           <div class="drop">
-            <a routerLink="/studio" (click)="openDropdown.set(null)" style="cursor: pointer;">OEM Studio Services</a>
-            <a href="/#clay-service" (click)="scrollTo('#clay-service', $event)" style="cursor: pointer;">Clay Service (Home)</a>
-            <a href="/#prototype-service" (click)="scrollTo('#prototype-service', $event)" style="cursor: pointer;">Prototype Service (Home)</a>
-            <a routerLink="/build-your-studio" (click)="openDropdown.set(null)" class="drop-cta" style="margin-top: 4px; font-weight: 700;">
-              Build Your Studio →
+            <a routerLink="/studio" (click)="openDropdown.set(null)">Studio services</a>
+            <a href="/#clay-service" (click)="scrollTo('#clay-service', $event)">Clay service</a>
+            <a href="/#prototype-service" (click)="scrollTo('#prototype-service', $event)">Prototype service</a>
+            <a routerLink="/build-your-studio" (click)="openDropdown.set(null)" class="drop-cta">
+              Build your studio
             </a>
           </div>
         </div>
-        <i class="sep"></i>
 
         <div class="item" data-nav="gallery">
-          <a routerLink="/gallery" style="cursor: pointer;">Gallery</a>
+          <a routerLink="/gallery">Gallery</a>
         </div>
-        <i class="sep"></i>
 
         <div class="item" data-nav="careers">
-          <a routerLink="/careers" style="cursor: pointer;">Careers</a>
+          <a routerLink="/careers">Careers</a>
         </div>
-        <i class="sep"></i>
 
         <div class="item" data-nav="testimony">
-          <a href="/#testimony" (click)="scrollTo('#testimony', $event)" style="cursor: pointer;">Testimony</a>
+          <a href="/#testimony" (click)="scrollTo('#testimony', $event)">Testimony</a>
         </div>
 
         <!-- REGISTER BUTTON ROUTING DIRECTLY TO /register -->
         <div class="item" data-nav="register">
           <a routerLink="/register" class="nav-cta" title="Register for Academy Season 01">Register</a>
         </div>
-
-        <!-- PROVISION FOR ADMIN LOGIN -->
-        <!-- <div class="item admin-item">
-          <a routerLink="/admin/login" class="nav-admin-btn" title="Admin Portal Login">
-            <svg class="admin-icon" width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
-            </svg>
-            <span>Admin</span>
-          </a>
-        </div> -->
-
-        <div class="nav-indicator" id="navIndicator" aria-hidden="true"></div>
       </nav>
 
       <div class="header-right-actions">
@@ -98,8 +81,8 @@ import { AnalyticsService } from '../../services/analytics.service';
     <!-- FULLSCREEN MOBILE MENU DRAWER -->
     <div class="overlay" id="overlay" [class.on]="isMenuOpen()">
       <div class="big">
-        <a href="/#who-we-are" (click)="menuNavigate('#who-we-are', $event)">Who We Are</a>
-        <a href="/#story" (click)="menuNavigate('#story', $event)">Our Story</a>
+        <a href="/#who-we-are" (click)="menuNavigate('#who-we-are', $event)">Who we are</a>
+        <a href="/#story" (click)="menuNavigate('#story', $event)">Our story</a>
         
         <button type="button" (click)="toggleSubMenu('m-academy')">Academy {{ subMenuOpen() === 'm-academy' ? '−' : '+' }}</button>
         <div class="sub" [class.on]="subMenuOpen() === 'm-academy'">
@@ -107,32 +90,24 @@ import { AnalyticsService } from '../../services/analytics.service';
           <a href="/#clay-modelling" (click)="menuNavigate('#clay-modelling', $event)">Clay Modelling</a><br>
           <a href="/#digital-sculpting" (click)="menuNavigate('#digital-sculpting', $event)">Digital Sculpting</a><br>
           <a href="/#scanning" (click)="menuNavigate('#scanning', $event)">Scanning</a><br>
-          <a href="/#prototype" (click)="menuNavigate('#prototype', $event)">Prototype — Show &amp; Working</a>
+          <a href="/#prototype" (click)="menuNavigate('#prototype', $event)">Prototype, show and working</a><br>
+          <a routerLink="/master-class" (click)="closeMenu()" class="menu-accent">Master Classes, Season 01</a>
         </div>
 
         <button type="button" (click)="toggleSubMenu('m-studio')">Studio {{ subMenuOpen() === 'm-studio' ? '−' : '+' }}</button>
         <div class="sub" [class.on]="subMenuOpen() === 'm-studio'">
-          <a routerLink="/studio" (click)="closeMenu()">OEM Studio Services</a><br>
-          <a href="/#clay-service" (click)="menuNavigate('#clay-service', $event)">Clay Service (Home)</a><br>
-          <a href="/#prototype-service" (click)="menuNavigate('#prototype-service', $event)">Prototype Service (Home)</a><br>
-          <a routerLink="/build-your-studio" (click)="closeMenu()" style="color: var(--accent); font-weight: 700;">Build Your Studio →</a>
+          <a routerLink="/studio" (click)="closeMenu()">Studio services</a><br>
+          <a href="/#clay-service" (click)="menuNavigate('#clay-service', $event)">Clay service</a><br>
+          <a href="/#prototype-service" (click)="menuNavigate('#prototype-service', $event)">Prototype service</a><br>
+          <a routerLink="/build-your-studio" (click)="closeMenu()" class="menu-accent">Build your studio</a>
         </div>
 
         <a routerLink="/gallery" (click)="isMenuOpen.set(false)">Gallery</a>
         <a routerLink="/careers" (click)="isMenuOpen.set(false)">Careers</a>
-        <a routerLink="/register" (click)="isMenuOpen.set(false)" style="color: var(--accent); font-weight: 800;">Register Online →</a>
+        <a routerLink="/register" (click)="isMenuOpen.set(false)" class="menu-accent">Register</a>
         <a href="/#testimony" (click)="menuNavigate('#testimony', $event)">Testimony</a>
         <a routerLink="/contact" (click)="isMenuOpen.set(false)">Contact</a>
-
-        <!-- PROVISION FOR ADMIN LOGIN IN MOBILE MENU -->
-        <div class="mobile-admin-wrap">
-          <a routerLink="/admin/login" (click)="isMenuOpen.set(false)" class="overlay-admin-link">
-            <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
-            </svg>
-            <span>Staff &amp; Admin Portal →</span>
-          </a>
-        </div>
+        <a routerLink="/admin/login" (click)="isMenuOpen.set(false)" class="staff-link">Staff login</a>
       </div>
 
       <div class="side">
@@ -144,156 +119,158 @@ import { AnalyticsService } from '../../services/analytics.service';
         <p><a href="tel:+917385933321" (click)="trackContact('phone')">+91 73859 33321</a><br><a href="tel:+912027128267" (click)="trackContact('landline')">020-2712 8267</a></p>
         <div class="side-heading">Studio Hours</div>
         <p>Mon – Fri · from 11:00 AM<br>Classes: Mon – Fri 6:30–10 PM, Sun 11 AM–8 PM<br>Saturday closed</p>
-
-        <div class="side-admin-footer">
-          <a routerLink="/admin/login" (click)="isMenuOpen.set(false)" class="side-admin-btn">
-            Admin Login
-          </a>
-        </div>
       </div>
     </div>
   `,
   styles: [`
-    .logo {
-      cursor: pointer !important;
+    :host {
+      --glide: cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    header#hdr {
+      padding: 20px clamp(20px, 4.5vw, 96px);
+      transition: transform 0.5s var(--glide), background 0.3s;
+    }
+    header#hdr.solid {
+      padding: 14px clamp(20px, 4.5vw, 96px);
+      background: var(--atelier-ground);
+      border-bottom-color: transparent;
+      box-shadow: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+    header#hdr.is-away:not(:focus-within) {
+      transform: translateY(-101%);
+    }
+    header#hdr a.logo {
+      font-size: 24px;
+      letter-spacing: -0.04em !important;
+    }
+    nav.top {
+      gap: 4px;
+      margin-right: 0;
     }
     nav.top > .item > a,
     nav.top > .item > button {
-      cursor: pointer !important;
+      padding: 10px 14px;
+      border-radius: 0;
+      font-size: 16px;
+      letter-spacing: 0 !important;
+      text-transform: none;
+      opacity: 1;
     }
-    .drop a {
-      cursor: pointer !important;
+    nav.top > .item > a:hover,
+    nav.top > .item > button:hover {
+      background: none;
+      color: var(--atelier-accent);
     }
-    .nav-admin-btn {
-      display: inline-flex !important;
-      align-items: center !important;
-      gap: 6px !important;
-      padding: 8px 14px !important;
-      border-radius: 9999px !important;
-      font-size: 11px !important;
-      font-weight: 600 !important;
-      letter-spacing: 0.1em !important;
-      text-transform: uppercase !important;
-      color: rgba(255, 255, 255, 0.6) !important;
-      background: rgba(255, 255, 255, 0.05) !important;
-      border: 1px solid rgba(255, 255, 255, 0.12) !important;
-      text-decoration: none !important;
-      transition: all 0.25s ease !important;
-      cursor: pointer !important;
+    nav.top > .item > a.nav-cta {
+      margin-left: 14px;
+      padding: 13px 20px !important;
+      border-radius: 0;
+      box-shadow: none;
+      color: var(--atelier-ground) !important;
+      font-weight: 700 !important;
     }
-    .nav-admin-btn:hover {
-      color: #fff !important;
-      background: rgba(255, 255, 255, 0.12) !important;
-      border-color: rgba(255, 77, 28, 0.5) !important;
+    nav.top > .item > a.nav-cta:hover {
+      background: var(--atelier-ink) !important;
+      transform: none;
+      box-shadow: none;
     }
-    .admin-icon {
-      opacity: 0.7;
+    .drop {
+      top: calc(100% + 14px);
+      padding: 12px 0;
+      border: 0;
+      border-radius: 0;
+      background: var(--atelier-surface-elevated);
+      box-shadow: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      transform: none;
+      clip-path: inset(0 0 100% 0);
+      transition: clip-path 0.4s var(--glide), visibility 0.4s, opacity 0.1s;
     }
-    .mobile-admin-wrap {
-      margin-top: 32px;
-      padding-top: 24px;
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    .item.open .drop {
+      clip-path: inset(0);
     }
-    .overlay-admin-link {
-      display: inline-flex !important;
-      align-items: center !important;
-      gap: 10px !important;
-      font-size: 18px !important;
-      font-weight: 600 !important;
-      color: var(--accent) !important;
-      text-decoration: none !important;
-      transition: all 0.25s !important;
+    .drop a,
+    .drop a.drop-cta {
+      margin: 0;
+      padding: 11px 22px;
+      border: 0;
+      border-radius: 0;
+      font: 500 17px/1.25 var(--display);
+      color: var(--atelier-ink);
     }
-    .overlay-admin-link:hover {
-      transform: translateX(4px);
-      filter: brightness(1.2);
+    .drop a:hover,
+    .drop a.drop-cta:hover {
+      padding-left: 22px;
+      background: none;
+      color: var(--atelier-accent);
     }
-    .side-admin-footer {
-      margin-top: 28px;
-      padding-top: 20px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    .side-admin-btn {
-      display: inline-block;
-      font-size: 11px;
-      font-family: var(--body);
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--accent);
-      text-decoration: none;
-      padding: 6px 12px;
-      border: 1px solid rgba(255, 77, 28, 0.35);
-      border-radius: 4px;
-      background: rgba(255, 77, 28, 0.08);
-      transition: all 0.2s;
-    }
-    .side-admin-btn:hover {
-      background: var(--accent);
-      color: #fff;
+    .drop a.drop-cta {
+      color: var(--atelier-accent);
     }
     .header-right-actions {
-      display: flex !important;
-      align-items: center !important;
-      gap: 14px !important;
-      z-index: 60 !important;
-      margin-left: 12px !important;
+      display: none;
     }
-    .mobile-header-register {
-      display: none !important;
+    .overlay {
+      background: var(--atelier-ground);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      opacity: 1;
+      clip-path: inset(0 0 100% 0);
+      transition: clip-path 0.6s cubic-bezier(0.7, 0, 0.2, 1), visibility 0.6s;
     }
-    .burger {
-      display: flex !important;
-      flex-direction: column !important;
-      justify-content: center !important;
-      gap: 5px !important;
-      width: 40px !important;
-      height: 40px !important;
-      background: transparent !important;
-      border: none !important;
-      cursor: pointer !important;
-      padding: 0 !important;
+    .overlay.on {
+      clip-path: inset(0);
     }
-    .burger span {
-      display: block !important;
-      height: 2px !important;
-      width: 24px !important;
-      background: #ffffff !important;
-      border-radius: 2px !important;
-      transition: all 0.35s ease !important;
-      margin-left: auto !important;
+    .overlay .big a:hover,
+    .overlay .big button:hover {
+      transform: none;
     }
-    .burger:hover span {
-      background: var(--accent, #ff4d1c) !important;
+    .overlay .sub a {
+      font: 500 19px/1.5 var(--display);
     }
-    .burger.x span:nth-child(1) {
-      transform: translateY(7px) rotate(45deg) !important;
+    .overlay .big .menu-accent {
+      color: var(--atelier-accent);
     }
-    .burger.x span:nth-child(2) {
-      opacity: 0 !important;
+    .overlay .side .side-heading {
+      color: var(--atelier-ink);
+      font: 700 17px/1.3 var(--display);
+      letter-spacing: 0;
+      text-transform: none;
     }
-    .burger.x span:nth-child(3) {
-      transform: translateY(-7px) rotate(-45deg) !important;
+    .overlay .side p {
+      font: 400 17px/1.55 var(--display);
+    }
+    .overlay .big a.staff-link {
+      margin-top: 20px;
+      color: var(--atelier-muted);
+      font: 500 17px/1.3 var(--display);
+      letter-spacing: 0;
     }
     @media (max-width: 960px) {
-      .mobile-header-register {
-        display: inline-flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        padding: 7px 16px !important;
-        background: var(--accent, #ff4d1c) !important;
-        color: #ffffff !important;
-        font-size: 11px !important;
-        font-weight: 700 !important;
-        letter-spacing: 0.12em !important;
-        text-transform: uppercase !important;
-        text-decoration: none !important;
-        border-radius: 9999px !important;
-        box-shadow: 0 4px 16px rgba(255, 77, 28, 0.4) !important;
-        transition: all 0.2s ease !important;
+      .header-right-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
       }
-      .mobile-header-register:hover {
-        background: #ff6538 !important;
-        transform: translateY(-1px) !important;
+      .mobile-header-register {
+        display: inline-flex;
+        align-items: center;
+        min-height: 40px;
+        padding: 0 16px;
+        background: var(--atelier-accent);
+        color: var(--atelier-ground);
+        font: 700 15px/1 var(--display);
+        text-decoration: none;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      header#hdr,
+      .drop,
+      .overlay {
+        transition: none;
       }
     }
   `],
@@ -304,6 +281,8 @@ export class HeaderComponent implements AfterViewInit, OnDestroy {
   private router = inject(Router);
 
   isScrolled = signal(false);
+  /** True while reading downwards; the bar slides back in on the first scroll up. */
+  isAway = signal(false);
   isSubPage = signal(false);
   isMenuOpen = signal(false);
   openDropdown = signal<string | null>(null);
@@ -325,6 +304,7 @@ export class HeaderComponent implements AfterViewInit, OnDestroy {
     if (!this.isBrowser) return;
 
     const mainEl = document.getElementById('main');
+    let lastTop = 0;
     const onScroll = () => {
       const top = Math.max(
         mainEl ? mainEl.scrollTop : 0,
@@ -333,6 +313,10 @@ export class HeaderComponent implements AfterViewInit, OnDestroy {
         document.body?.scrollTop || 0
       );
       this.isScrolled.set(top > 30);
+      if (Math.abs(top - lastTop) > 6) {
+        this.isAway.set(top > lastTop && top > 160);
+        lastTop = top;
+      }
     };
 
     if (mainEl) {

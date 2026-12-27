@@ -1,0 +1,85 @@
+<app-header></app-header>
+
+<main class="page dark">
+  <section class="opening">
+    <h1>Design services<br>for OEMs.</h1>
+    <div class="opening-row">
+      <p class="intro">From 1:4 concept models to full-size running show vehicles, made in Pune for Classic Legends (BSA and JAWA), Pluto Mobility and Hindustan Motors. All work is done under strict NDA.</p>
+      <div class="actions">
+        <a class="cta" routerLink="/studio" fragment="inquiry">Send a project brief</a>
+        <a class="textlink" href="https://wa.me/917385933321" target="_blank" rel="noopener">WhatsApp the studio</a>
+      </div>
+    </div>
+  </section>
+
+  <figure class="st-photo" appReveal="wipe">
+    <img src="/images/work/db11-clay-rear-elevation.webp" width="1600" height="1067" alt="Rear of a full-size clay coupe in the studio">
+  </figure>
+
+  <dl class="facts">
+    <div><dt>Measuring bench</dt><dd>Full vehicle, 1:1</dd></div>
+    <div><dt>Scan accuracy</dt><dd>±0.02 mm</dd></div>
+    <div><dt>Prototypes</dt><dd>Show and running</dd></div>
+    <div><dt>Confidentiality</dt><dd>Separate OEM bays</dd></div>
+  </dl>
+
+  <section class="st-services" aria-label="Services">
+    @for (svc of services; track svc.id) {
+      <article class="svc" [id]="svc.id">
+        <figure appReveal="wipe"><img [src]="svc.image" [alt]="svc.title" loading="lazy" decoding="async"></figure>
+        <div class="svc-text">
+          <h2>{{ svc.title }}</h2>
+          <p class="intro">{{ svc.lead }}</p>
+          <ul>
+            @for (pt of svc.points; track pt) { <li>{{ pt }}</li> }
+          </ul>
+        </div>
+      </article>
+    }
+  </section>
+
+  <section id="equipment" class="band paper" aria-labelledby="st-kit">
+    <h2 id="st-kit">What is on<br>the floor.</h2>
+    <div class="kit">
+      <div class="kit-photo" aria-hidden="true">
+        @for (eq of allEquipment; track eq.id) {
+          <img [src]="eq.image" alt="" loading="lazy" decoding="async" [class.is-shown]="eq.id === (openEquipment() || 'eq-cmm')">
+        }
+      </div>
+      <ul class="kit-list">
+        @for (eq of allEquipment; track eq.id) {
+          <li [class.is-open]="openEquipment() === eq.id">
+            <h3>
+              <button type="button" (click)="toggleEquipment(eq.id)" [attr.aria-expanded]="openEquipment() === eq.id" [attr.aria-controls]="eq.id">{{ eq.name }}</button>
+            </h3>
+            <div class="fold" [class.is-open]="openEquipment() === eq.id" [id]="eq.id">
+              <div>
+                <div class="kit-body">
+                  <img class="kit-inline" [src]="eq.image" [alt]="eq.name" loading="lazy" decoding="async">
+                  <p>{{ eq.description }}</p>
+                  <p>{{ eq.utility }}</p>
+                  <p class="kit-specs">{{ eq.specs }}</p>
+                </div>
+              </div>
+            </div>
+          </li>
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section id="inquiry" class="band st-brief" aria-labelledby="st-brief">
+    <div>
+      <h2 id="st-brief">Tell us about<br>your project.</h2>
+      <p class="intro">You will talk directly to founder R Donshong Koren and the studio leads.</p>
+      <dl>
+        <div><dt>Your work stays private</dt><dd>Styling decks, CAD files and clay models are kept in restricted bays under a binding NDA.</dd></div>
+        <div><dt>We can move quickly</dt><dd>Armatures, bench setup and clay teams are planned around your gate reviews.</dd></div>
+        <div><dt>Come and see it</dt><dd>Visit the floor in Bhosari, Pune, or call <a href="tel:+917385933321">+91 73859 33321</a>.</dd></div>
+      </dl>
+    </div>
+    <app-inquiry></app-inquiry>
+  </section>
+</main>
+
+<app-footer></app-footer>

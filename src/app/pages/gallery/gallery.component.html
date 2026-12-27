@@ -1,0 +1,52 @@
+<app-header></app-header>
+
+<main class="page paper">
+  <section class="opening">
+    <h1>From the<br>studio floor.</h1>
+    <div class="opening-row">
+      <p class="intro">Clay models, running prototypes, show vehicles and the rooms they were made in.</p>
+    </div>
+  </section>
+
+  <nav class="wall-tabs tabs" aria-label="Filter the gallery">
+    @for (f of filters; track f.id) {
+      <button type="button" [class.is-on]="filter() === f.id" [attr.aria-pressed]="filter() === f.id" (click)="show(f.id)"><span>{{ f.label }}</span></button>
+    }
+  </nav>
+
+  <ul class="wall" [class.is-all]="filter() === 'all'" aria-label="Studio work">
+    @for (work of shown(); track work.id; let i = $index) {
+      <li
+        class="piece"
+        [style.--ratio]="work.width / work.height"
+        [style.view-transition-name]="work.id">
+        <button type="button" (click)="viewer.open(i)" [attr.aria-label]="'Open ' + work.title">
+          <span class="piece-photo" appReveal="wipe">
+            <img
+              [src]="'/images/work/' + work.file + '-sm.webp'"
+              [srcset]="'/images/work/' + work.file + '-sm.webp 900w, /images/work/' + work.file + '.webp 1600w'"
+              [sizes]="i === 0 && filter() === 'all' ? '100vw' : '(max-width: 700px) 100vw, 45vw'"
+              [width]="work.width"
+              [height]="work.height"
+              [alt]="work.title + ', ' + work.subtitle"
+              [attr.loading]="i < 3 ? 'eager' : 'lazy'"
+              decoding="async">
+          </span>
+          <span class="piece-title">{{ work.title }}</span>
+          <span class="piece-sub">{{ work.subtitle }}</span>
+        </button>
+      </li>
+    }
+  </ul>
+
+  <section class="band wall-end">
+    <h2>Have something<br>to build?</h2>
+    <div class="actions">
+      <a class="cta" routerLink="/contact">Talk to the studio</a>
+      <a class="textlink" routerLink="/studio">See our services</a>
+    </div>
+  </section>
+</main>
+
+<app-photo-viewer #viewer [photos]="photos()" />
+<app-footer></app-footer>

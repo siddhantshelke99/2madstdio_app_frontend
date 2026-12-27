@@ -1,0 +1,108 @@
+<app-header></app-header>
+
+<main class="page paper">
+  <section class="opening">
+    <h1>Master Classes<br>Season 01</h1>
+    <div class="opening-row">
+      <p class="intro">Take the Maxi EV Scooter from first concept sketch to running prototype, guided by designers from 2NOMADS and Classic Legends.</p>
+      <div class="actions">
+        <a class="cta" routerLink="/register">Apply for Season 01</a>
+        <a
+          class="textlink"
+          href="https://wa.me/917385933321?text=Hello%202NOMADS!%20I%20would%20like%20to%20enquire%20about%20Season%2001%20admissions."
+          target="_blank"
+          rel="noopener">Ask on WhatsApp</a>
+      </div>
+    </div>
+  </section>
+
+  <figure class="mc-photo" appReveal="wipe">
+    <img src="/images/home/maxi-ev-scooter.webp" width="2400" height="1350" fetchpriority="high"
+      alt="Red Maxi EV scooter on its side stand, seen from the front left">
+  </figure>
+
+  <dl class="facts">
+    <div><dt>Length</dt><dd>16 weeks</dd></div>
+    <div><dt>Intake</dt><dd>12 benches</dd></div>
+    <div><dt>Where</dt><dd>2NOMADS Studio, Bhosari, Pune</dd></div>
+    <div><dt>Fees</dt><dd>Ask the admissions desk</dd></div>
+  </dl>
+
+  <section class="band mc-programme" aria-labelledby="mc-programme-title">
+    <h2 id="mc-programme-title">One vehicle,<br>start to finish.</h2>
+    <div class="mc-steps">
+      <div class="mc-stage-media" aria-hidden="true">
+        @for (stage of stages; track stage.title; let i = $index) {
+          <div class="mc-slide" [class.is-shown]="i <= activeStage()">
+            @if (stage.video) {
+              <video [src]="stage.video" [poster]="stage.image" [muted]="true" autoplay loop playsinline preload="metadata"></video>
+            } @else {
+              <img [src]="stage.image" alt="" loading="lazy" decoding="async">
+            }
+          </div>
+        }
+      </div>
+      <ol>
+        @for (stage of stages; track stage.title; let i = $index) {
+          <li class="stage" [class.is-active]="i === activeStage()">
+            <img class="mc-inline" [src]="stage.image" [alt]="stage.alt" loading="lazy" decoding="async">
+            <h3>{{ stage.title }}</h3>
+            <p>{{ stage.text }}</p>
+          </li>
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="band dark mc-week" aria-labelledby="mc-week-title">
+    <div class="mc-week-head">
+      <h2 id="mc-week-title">Evenings, and all of Sunday.</h2>
+      <p>Weekday classes start at 6:30 pm, after college and office hours.</p>
+    </div>
+    <ul class="week">
+      @for (day of week; track day.name) {
+        <li [class.is-closed]="day.start === undefined">
+          <span class="week-day">{{ day.name }}</span>
+          <span class="week-track">
+            @if (day.start !== undefined) {
+              <span class="week-bar" appReveal="wipe" [style.margin-left.%]="day.start" [style.width.%]="day.length">{{ day.hours }}</span>
+            } @else {
+              <span class="week-off">{{ day.hours }}</span>
+            }
+          </span>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section class="band mc-people" aria-labelledby="mc-people-title">
+    <h2 id="mc-people-title">Taught by people<br>who build vehicles.</h2>
+    <div class="mc-people-grid">
+      <div>
+        <h3>R Donshong Koren</h3>
+        <p>Founder of 2NOMADS, automobile designer and clay modeller. Runs the programme and reviews work on the studio floor.</p>
+      </div>
+      <div>
+        <h3>Akhilesh and Aravind</h3>
+        <p>Visiting from Classic Legends. Driven by passion, not obligation, they come to share the lessons the industry taught them.</p>
+      </div>
+      <div>
+        <h3>The studio team</h3>
+        <p>2NOMADS designers and engineers work beside you, on the same equipment they use for client projects.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band mc-apply">
+    <div>
+      <h2>Twelve benches.<br>One could be yours.</h2>
+      <p class="intro">Open to designers, engineers, freshers, seniors and anyone serious about automotive design.</p>
+    </div>
+    <div class="actions">
+      <a class="cta" routerLink="/register">Apply for Season 01</a>
+      <a class="textlink" href="tel:+917385933321">Call +91 73859 33321</a>
+    </div>
+  </section>
+</main>
+
+<app-footer></app-footer>

@@ -1,5 +1,5 @@
-import { Component, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, PLATFORM_ID, inject, signal } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { Router, RouterOutlet, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs';
 import { WhatsappBtnComponent } from './components/whatsapp-btn/whatsapp-btn.component';
@@ -23,6 +23,7 @@ import { SeoService } from './services/seo.service';
 export class App {
   private router = inject(Router);
   private seo = inject(SeoService);
+  private isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   isAdminRoute = signal(false);
 
   constructor() {
@@ -31,6 +32,8 @@ export class App {
       .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
       .subscribe((event) => {
         this.isAdminRoute.set(event.urlAfterRedirects.startsWith('/admin'));
+        // On phones the page scrolls inside <body>, which the router's own scroll reset misses.
+        if (this.isBrowser && !event.urlAfterRedirects.includes('#')) document.body.scrollTo({ top: 0, behavior: 'instant' });
       });
     this.isAdminRoute.set(this.router.url.startsWith('/admin'));
   }

@@ -1,0 +1,149 @@
+<app-header></app-header>
+
+<main class="page paper">
+  <section class="opening">
+    <h1>Work on the<br>studio floor.</h1>
+    <div class="opening-row">
+      <p class="intro">Join us on-site in Bhosari, Pune. We hire for craft, curiosity and a high work ethic.</p>
+    </div>
+  </section>
+
+  <figure class="cr-photo" appReveal="wipe">
+    <img src="/images/work/shelby-cobra-assembly-team.webp" width="2000" height="1121" alt="Students and technicians gathered around a blue roadster in the 2NOMADS workshop">
+  </figure>
+
+  <section id="open-positions" class="band" aria-labelledby="cr-open">
+    <h2 id="cr-open">Open roles</h2>
+    <ul class="roles">
+      @for (pos of positions; track pos.id) {
+        <li class="role" [class.is-open]="openRole() === pos.id">
+          <h3>
+            <button type="button" class="role-head" (click)="toggleRole(pos.id)" [attr.aria-expanded]="openRole() === pos.id" [attr.aria-controls]="'role-' + pos.id">
+              <span class="role-title">{{ pos.title }}</span>
+              <span class="role-meta">{{ pos.type }}, {{ pos.experience }}</span>
+              <span class="role-mark" aria-hidden="true"></span>
+            </button>
+          </h3>
+          <div class="fold" [class.is-open]="openRole() === pos.id" [id]="'role-' + pos.id">
+            <div>
+              <div class="role-body">
+                <div class="role-intro">
+                  <p class="intro">{{ pos.description }}</p>
+                  <p>{{ pos.location }}. We usually reply within 48 to 72 hours.</p>
+                  <button type="button" class="cta" (click)="openApplyModal(pos)">Apply for this role</button>
+                </div>
+                <div>
+                  <h4>What you will do</h4>
+                  <ul class="lines">
+                    @for (r of pos.responsibilities; track r) { <li>{{ r }}</li> }
+                  </ul>
+                </div>
+                <div>
+                  <h4>What we look for</h4>
+                  <ul class="lines">
+                    @for (q of pos.qualifications; track q) { <li>{{ q }}</li> }
+                  </ul>
+                  <p class="role-tools">Tools: {{ pos.tools.join(', ') }}.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section class="dark cr-apprentice">
+    <figure appReveal="wipe"><img src="/images/work/full-scale-clay-coupe-studio.webp" alt="Three modellers working on a full-size clay coupe" loading="lazy" decoding="async"></figure>
+    <div>
+      <h2>Still studying, or just graduated?</h2>
+      <p class="intro">Our six-month apprenticeship is for sketch artists, digital sculptors and model makers who want to learn on the floor. You will work on live vehicles under R Donshong Koren's direct supervision.</p>
+      <button type="button" class="cta" (click)="openApplyModal(apprenticeshipRole)">Apply for the apprenticeship</button>
+    </div>
+  </section>
+
+  <section class="band cr-other">
+    <h2>Don't see<br>your role?</h2>
+    <div>
+      <p class="intro">We like to hear from automotive sculptors, surface developers, sheet metal artists and visualisers. Send your portfolio and we will keep it for future openings.</p>
+      <div class="actions">
+        <button type="button" class="cta" (click)="openApplyModal(null)">Send an open application</button>
+        <a class="textlink" href="mailto:dkoren@2nomadstudio.com" (click)="trackEmailClick()">dkoren&#64;2nomadstudio.com</a>
+      </div>
+    </div>
+  </section>
+
+  @if (isApplyModalOpen()) {
+    <div class="apply dark" role="dialog" aria-modal="true" aria-labelledby="apply-title" (keydown.escape)="closeApplyModal()">
+      <div class="apply-inner">
+        <header class="apply-head">
+          <h2 id="apply-title">{{ selectedJobForApply()?.title || 'Open application' }}</h2>
+          <button type="button" class="apply-close" (click)="closeApplyModal()">Close</button>
+        </header>
+
+        @if (isSubmitted()) {
+          <div class="apply-done" role="status">
+            <h3>Application received</h3>
+            <p>
+              Thank you, {{ candidateForm.name }}. R Donshong Koren and the team will review your work and contact you within 48 to 72 hours. Your reference is {{ applicationRef() }}.
+            </p>
+            <button type="button" class="cta" (click)="closeApplyModal()">Done</button>
+          </div>
+        } @else {
+          <form (ngSubmit)="submitApplication($event)">
+            <div class="fields">
+              <div class="field">
+                <label for="cName">Full name</label>
+                <input id="cName" type="text" name="name" [(ngModel)]="candidateForm.name" required autocomplete="name">
+              </div>
+              <div class="field">
+                <label for="cEmail">Email</label>
+                <input id="cEmail" type="email" name="email" [(ngModel)]="candidateForm.email" required autocomplete="email">
+              </div>
+              <div class="field">
+                <label for="cPhone">Phone or WhatsApp</label>
+                <input id="cPhone" type="tel" name="phone" [(ngModel)]="candidateForm.phone" required autocomplete="tel">
+              </div>
+              <div class="field">
+                <label for="cPortfolio">Portfolio link</label>
+                <input id="cPortfolio" type="url" name="portfolio" [(ngModel)]="candidateForm.portfolio" required placeholder="https://">
+              </div>
+              <div class="field">
+                <label for="cRole">Role</label>
+                <select id="cRole" name="role" [(ngModel)]="candidateForm.role">
+                  @for (p of positions; track p.id) { <option [value]="p.title">{{ p.title }}</option> }
+                  <option value="General Open Portfolio">Other / General Portfolio</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="cExp">Experience</label>
+                <select id="cExp" name="experience" [(ngModel)]="candidateForm.experience">
+                  <option value="Fresher / Design Student">Fresher / Design Student</option>
+                  <option value="1–2 Years">1–2 Years</option>
+                  <option value="3–5 Years">3–5 Years</option>
+                  <option value="5+ Years (Senior / Lead)">5+ Years (Senior / Lead)</option>
+                </select>
+              </div>
+              <div class="field field-wide">
+                <label for="cTools">Tools you know well</label>
+                <input id="cTools" type="text" name="tools" [(ngModel)]="candidateForm.tools" placeholder="Styling clay, Alias, Blender, TIG welding, FRP">
+              </div>
+              <div class="field field-wide">
+                <label for="cNote">Tell us about something you sculpted or built</label>
+                <textarea id="cNote" name="note" rows="3" [(ngModel)]="candidateForm.note" required></textarea>
+              </div>
+            </div>
+            <div class="actions apply-send">
+              <button type="submit" class="cta" [disabled]="isSubmitting() || !candidateForm.name || !candidateForm.email || !candidateForm.portfolio">
+                {{ isSubmitting() ? 'Sending' : 'Send application' }}
+              </button>
+              <p>Only studio leadership sees your portfolio.</p>
+            </div>
+          </form>
+        }
+      </div>
+    </div>
+  }
+</main>
+
+<app-footer></app-footer>

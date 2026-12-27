@@ -1,0 +1,8 @@
+.legal { max-width: 1000px; padding: clamp(40px, 5vw, 88px) var(--gutter) var(--band); }
+h1 { font-size: clamp(38px, 5.6vw, 92px); }
+.legal-meta { max-width: 40em; margin-top: 28px; font-size: 19px; }
+section { margin-top: clamp(40px, 4vw, 64px); }
+h2 { font-size: clamp(24px, 2.2vw, 34px); line-height: 1.15; letter-spacing: -0.025em; }
+section p, section li { max-width: 42em; margin-top: 12px; color: var(--fg); font-size: 18px; line-height: 1.6; }
+section li { padding-left: 20px; background: linear-gradient(var(--accent), var(--accent)) 0 0.78em / 9px 2px no-repeat; }
+a { color: var(--link); }

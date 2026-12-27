@@ -1,0 +1,211 @@
+<section class="reg paper" [class.is-done]="success()">
+  <div class="reg-side">
+    @if (success()) {
+      <h1 id="reg-heading" tabindex="-1">Application received.</h1>
+    } @else {
+      <h1>Apply for<br>Season 01.</h1>
+    }
+
+    <div class="reg-machine" [style.--painted]="painted() + '%'">
+      <img src="/images/home/maxi-ev-drawing.webp" width="1600" height="900" alt="">
+      <img class="reg-painted" src="/images/home/maxi-ev-scooter.webp" width="2400" height="1350" alt="The Maxi EV scooter, half drawing and half finished machine">
+    </div>
+
+    <div class="reg-about">
+      <p class="reg-course">{{ course().title }}</p>
+      <p>{{ course().description }}</p>
+      <p class="reg-meta">{{ course().duration }}, {{ modeLabel }}</p>
+    </div>
+  </div>
+
+  @if (success()) {
+    <div class="reg-main reg-done" role="status">
+      <p class="intro">
+        Thank you, {{ successName() }}. Our design faculty will review your background and contact you
+        within 24 hours. Course details are on their way to your email and WhatsApp.
+      </p>
+      <dl>
+        @if (confirmationRef()) {
+          <div><dt>Reference</dt><dd>{{ confirmationRef() }}</dd></div>
+        }
+        <div><dt>Course</dt><dd>{{ successCourse() }}</dd></div>
+        <div><dt>Batch</dt><dd>{{ successBatch() }}</dd></div>
+        <div><dt>Studio</dt><dd>2NOMADS, Bhosari MIDC, Pune</dd></div>
+      </dl>
+      <div class="actions">
+        <a class="cta" [href]="successWhatsappUrl" target="_blank" rel="noopener">Message admissions on WhatsApp</a>
+        <button type="button" class="textlink" (click)="resetForm()">Register another student</button>
+        <a class="textlink" routerLink="/">Return to the website</a>
+      </div>
+    </div>
+  } @else {
+    <form class="reg-main" [formGroup]="regForm" (ngSubmit)="next()" novalidate>
+      <ol class="tabs reg-steps" aria-label="Application steps">
+        @for (s of steps; track s.id) {
+          <li>
+            <button
+              type="button"
+              [class.is-on]="step() === s.id"
+              [disabled]="!canOpen(s.id)"
+              [attr.aria-current]="step() === s.id ? 'step' : null"
+              (click)="goTo(s.id)"><span>{{ s.label }}</span></button>
+          </li>
+        }
+      </ol>
+
+      @if (step() === 1) {
+      <div class="reg-step">
+        <h2 id="reg-heading" class="sr-only" tabindex="-1">About you</h2>
+        <div class="fields">
+          <div class="field">
+            <label for="regFullName">Full name</label>
+            <input id="regFullName" formControlName="fullName" type="text" maxlength="100" autocomplete="name" [class.input-error]="invalid('fullName')" [attr.aria-invalid]="invalid('fullName')" aria-describedby="errFullName">
+            <span id="errFullName" class="field-error">{{ errorText('fullName') }}</span>
+          </div>
+          <div class="field">
+            <label for="regEmail">Email</label>
+            <input id="regEmail" formControlName="email" type="email" maxlength="150" autocomplete="email" placeholder="name&#64;example.com" [class.input-error]="invalid('email')" [attr.aria-invalid]="invalid('email')" aria-describedby="errEmail">
+            <span id="errEmail" class="field-error">{{ errorText('email') }}</span>
+          </div>
+          <div class="field">
+            <label for="regPhone">Mobile number</label>
+            <input id="regPhone" formControlName="phone" type="tel" maxlength="20" autocomplete="tel" placeholder="98765 43210" [class.input-error]="invalid('phone')" [attr.aria-invalid]="invalid('phone')" aria-describedby="errPhone">
+            <span id="errPhone" class="field-error">{{ errorText('phone') }}</span>
+          </div>
+          <div class="field">
+            <div class="label-row"><label for="regWhatsapp">WhatsApp <span class="opt">optional</span></label><button type="button" class="reg-copy" (click)="copyPhoneToWhatsApp()">Same as mobile</button></div>
+            <input id="regWhatsapp" formControlName="whatsappNumber" type="tel" maxlength="20" placeholder="98765 43210" [class.input-error]="invalid('whatsappNumber')" [attr.aria-invalid]="invalid('whatsappNumber')" aria-describedby="errWhatsapp">
+            <span id="errWhatsapp" class="field-error">{{ errorText('whatsappNumber') }}</span>
+          </div>
+          <div class="field">
+            <label for="regCity">City <span class="opt">optional</span></label>
+            <input id="regCity" formControlName="city" type="text" maxlength="200" autocomplete="address-level2">
+          </div>
+          <div class="field">
+            <label for="regPortfolio">Portfolio link <span class="opt">optional</span></label>
+            <input id="regPortfolio" formControlName="portfolioLink" type="url" maxlength="500" placeholder="Behance, LinkedIn or website" [class.input-error]="invalid('portfolioLink')" [attr.aria-invalid]="invalid('portfolioLink')" aria-describedby="errPortfolio">
+            <span id="errPortfolio" class="field-error">{{ errorText('portfolioLink') }}</span>
+          </div>
+        </div>
+
+        <fieldset>
+          <legend>What do you do now?</legend>
+          <div class="reg-choices">
+            @for (o of occupations; track o.value) {
+              <label>
+                <input type="radio" class="sr-only" formControlName="occupation" [value]="o.value">
+                <span>{{ o.label }}</span>
+              </label>
+            }
+          </div>
+        </fieldset>
+
+        @switch (f['occupation'].value) {
+          @case ('student') {
+        <div class="fields fields-3">
+          <div class="field">
+            <label for="regCollege">College or university</label>
+            <input id="regCollege" formControlName="collegeName" type="text" maxlength="200" autocomplete="organization" [class.input-error]="invalid('collegeName')" [attr.aria-invalid]="invalid('collegeName')" aria-describedby="errCollege">
+            <span id="errCollege" class="field-error">{{ errorText('collegeName') }}</span>
+          </div>
+          <div class="field">
+            <label for="regDegree">Degree and branch</label>
+            <input id="regDegree" formControlName="degreeBranch" type="text" maxlength="200" placeholder="B.Des Industrial Design" [class.input-error]="invalid('degreeBranch')" [attr.aria-invalid]="invalid('degreeBranch')" aria-describedby="errDegree">
+            <span id="errDegree" class="field-error">{{ errorText('degreeBranch') }}</span>
+          </div>
+          <div class="field">
+            <label for="regYear">Year of study</label>
+            <select id="regYear" formControlName="yearOfStudy">
+              <option value="1st Year">1st year</option>
+              <option value="2nd Year">2nd year</option>
+              <option value="3rd Year">3rd year</option>
+              <option value="Final Year">Final year</option>
+              <option value="Recent Graduate">Recent graduate</option>
+            </select>
+          </div>
+        </div>
+          }
+          @case ('working') {
+        <div class="fields fields-3">
+          <div class="field">
+            <label for="regCompany">Company or studio</label>
+            <input id="regCompany" formControlName="companyName" type="text" maxlength="200" autocomplete="organization" [class.input-error]="invalid('companyName')" [attr.aria-invalid]="invalid('companyName')" aria-describedby="errCompany">
+            <span id="errCompany" class="field-error">{{ errorText('companyName') }}</span>
+          </div>
+          <div class="field">
+            <label for="regJobTitle">Role</label>
+            <input id="regJobTitle" formControlName="jobTitle" type="text" maxlength="200" autocomplete="organization-title" placeholder="CAD modeller" [class.input-error]="invalid('jobTitle')" [attr.aria-invalid]="invalid('jobTitle')" aria-describedby="errJobTitle">
+            <span id="errJobTitle" class="field-error">{{ errorText('jobTitle') }}</span>
+          </div>
+          <div class="field">
+            <label for="regExp">Experience</label>
+            <select id="regExp" formControlName="yearsExperience">
+              <option value="0-1 years">0 to 1 years</option>
+              <option value="1-3 years">1 to 3 years</option>
+              <option value="3-5 years">3 to 5 years</option>
+              <option value="5+ years">5+ years</option>
+            </select>
+          </div>
+        </div>
+          }
+          @default {
+        <div class="fields">
+          <div class="field field-wide">
+            <label for="regTools">Design tools you know <span class="opt">optional</span></label>
+            <input id="regTools" formControlName="designTools" type="text" maxlength="200" placeholder="Alias, Blender, Rhino, Photoshop">
+          </div>
+        </div>
+          }
+        }
+      </div>
+      } @else {
+      <div class="reg-step">
+        <h2 id="reg-heading" class="sr-only" tabindex="-1">Batch and motivation</h2>
+        <fieldset>
+          <legend>Preferred batch</legend>
+          <div class="reg-batches">
+            @for (b of batches; track b.value) {
+              <label>
+                <input type="radio" class="sr-only" formControlName="preferredBatch" [value]="b.value">
+                <span class="reg-batch-name">{{ b.name }}</span>
+                <span class="reg-batch-time">{{ b.time }}</span>
+              </label>
+            }
+          </div>
+        </fieldset>
+        <div class="fields">
+          <div class="field field-wide">
+            <label for="regWhyJoin">Why do you want to join 2NOMADS Academy?</label>
+            <textarea id="regWhyJoin" formControlName="whyJoin" rows="3" maxlength="2000" placeholder="What do you want to design, sculpt or build?" [class.input-error]="invalid('whyJoin')" [attr.aria-invalid]="invalid('whyJoin')" aria-describedby="errWhyJoin"></textarea>
+            <span id="errWhyJoin" class="field-error">{{ errorText('whyJoin') }}</span>
+          </div>
+          <div class="field field-wide">
+            <label for="regNotes">Anything we should know? <span class="opt">optional</span></label>
+            <input id="regNotes" formControlName="additionalNotes" type="text" maxlength="200" placeholder="Accommodation, earlier experience">
+          </div>
+        </div>
+        <p class="reg-note">Reviewed by 2NOMADS studio faculty. Your details are not shared with third parties.</p>
+      </div>
+      }
+
+      @if (error()) {
+        <p class="reg-alert" role="alert">{{ error() }}</p>
+      }
+
+      <div class="reg-foot">
+        <p class="reg-help">
+          Questions? <a href="tel:+917385933321">+91 73859 33321</a>
+          <a href="https://wa.me/917385933321?text=Hello%202NOMADS!%20I%20have%20a%20question%20about%20Academy%20admissions." target="_blank" rel="noopener">WhatsApp</a>
+        </p>
+        <div class="reg-actions">
+          @if (step() > 1) {
+            <button type="button" class="textlink" [disabled]="loading()" (click)="goTo(1)">Back</button>
+          }
+          <button type="submit" class="cta" [disabled]="loading()">
+            {{ step() < 2 ? 'Continue' : loading() ? 'Submitting…' : 'Submit application' }}
+          </button>
+        </div>
+      </div>
+    </form>
+  }
+</section>

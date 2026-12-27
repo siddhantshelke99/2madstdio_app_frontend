@@ -1,0 +1,49 @@
+.cr-photo { height: clamp(240px, 42vw, 780px); overflow: hidden; }
+
+.roles { margin-top: clamp(28px, 3.4vw, 60px); border-bottom: 1px solid var(--line); }
+.role { border-top: 1px solid var(--line); }
+.role h3 { font-size: inherit; letter-spacing: inherit; }
+.role-head { display: grid; grid-template-columns: minmax(0, 1fr) auto 28px; align-items: center; gap: 24px clamp(24px, 4vw, 72px); width: 100%; padding: clamp(20px, 2vw, 34px) 0; }
+.role-title { font-size: clamp(22px, 2.7vw, 48px); font-weight: 700; line-height: 1.08; letter-spacing: -0.03em; transition: transform 0.5s var(--glide), color 0.25s; }
+.role-head:hover .role-title { transform: translateX(14px); color: var(--link); }
+.role-meta { color: var(--soft); font-size: 17px; font-weight: 500; }
+.role-mark { position: relative; width: 24px; height: 24px; }
+.role-mark::before, .role-mark::after { content: ""; position: absolute; top: 11px; left: 0; width: 24px; height: 2px; background: currentColor; transition: transform 0.45s var(--glide); }
+.role-mark::after { transform: rotate(90deg); }
+.role.is-open .role-mark::after { transform: rotate(0); }
+.role-body { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 4fr); gap: 36px clamp(28px, 4vw, 72px); padding: 8px 0 clamp(36px, 4vw, 64px); }
+.role-intro .cta { margin-top: 28px; }
+.role-intro p + p, .role-tools { margin-top: 16px; }
+.role-body h4 { font-size: 19px; }
+.lines { margin-top: 12px; }
+.lines li { padding: 10px 0; border-top: 1px solid var(--line); color: var(--soft); font-size: 17px; line-height: 1.45; }
+
+.cr-apprentice { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.cr-apprentice figure { min-height: 520px; overflow: hidden; }
+.cr-apprentice > div { align-self: center; padding: var(--band) var(--gutter); }
+.cr-apprentice h2 { font-size: clamp(32px, 3.8vw, 68px); }
+.cr-apprentice .intro { margin: 22px 0 32px; }
+
+.cr-other { display: grid !important; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; gap: 28px clamp(32px, 6vw, 120px); }
+.cr-other .actions { margin-top: 28px; }
+
+.apply { position: fixed; inset: 0; z-index: 1000; overflow-y: auto; animation: apply-in 0.55s var(--glide); }
+@keyframes apply-in { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+.apply-inner { max-width: 980px; margin: 0 auto; padding: clamp(28px, 4vw, 64px) 24px 64px; }
+.apply-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 32px; margin-bottom: clamp(32px, 4vw, 56px); }
+.apply-head h2 { font-size: clamp(28px, 3.4vw, 52px); }
+.apply-close { flex: none; min-height: 44px; font-size: 17px; font-weight: 500; }
+.apply-close:hover { color: var(--accent); }
+.apply-send { margin-top: 36px; }
+.apply-done p { max-width: 36em; margin: 14px 0 28px; font-size: 19px; }
+
+@media (max-width: 960px) {
+  .role-head { grid-template-columns: minmax(0, 1fr) 28px; gap: 6px 20px; }
+  .role-meta { grid-row: 2; }
+  .role-body, .cr-apprentice, .cr-other { grid-template-columns: minmax(0, 1fr); }
+  .cr-apprentice figure { min-height: 0; aspect-ratio: 3 / 2; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .apply { animation: none; }
+  .role-title, .role-mark::after { transition: none; }
+}
