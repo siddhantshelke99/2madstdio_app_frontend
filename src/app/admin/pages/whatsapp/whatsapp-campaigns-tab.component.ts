@@ -326,6 +326,15 @@ import {
             </div>
           }
 
+          <div class="wa-field" style="padding-top: 10px; border-top: 1px solid var(--adm-border);">
+            <label class="wa-label">Schedule Broadcast (optional — leave empty to send immediately)</label>
+            <input
+              type="datetime-local"
+              [(ngModel)]="scheduledAt"
+              class="wa-input wa-mono"
+              style="max-width: 260px;" />
+          </div>
+
           <div class="wa-flex-end" style="padding-top: 14px; border-top: 1px solid var(--adm-border);">
             <button type="button" [disabled]="isSubmitting()" (click)="submitCampaign(false)" class="wa-btn-secondary">
               Save Draft
@@ -335,7 +344,7 @@ import {
               [disabled]="isSubmitting() || previewRecipients().length === 0"
               (click)="submitCampaign(true)"
               class="wa-btn-primary">
-              {{ isSubmitting() ? 'Sending...' : 'Send Campaign (' + previewRecipients().length + ' Contacts)' }}
+              {{ isSubmitting() ? 'Sending...' : (scheduledAt ? 'Schedule Campaign (' : 'Send Campaign (') + previewRecipients().length + ' Contacts)' }}
             </button>
           </div>
         </div>
@@ -595,6 +604,7 @@ export class WhatsAppCampaignsTabComponent implements OnInit {
   } | null>(null);
 
   campaignName = '';
+  scheduledAt = '';
   audienceSource: 'students' | 'inquiries' | 'all_crm' | 'custom_numbers' = 'students';
   studentStatus = '';
   courseId = '';
@@ -932,6 +942,7 @@ export class WhatsAppCampaignsTabComponent implements OnInit {
             : undefined,
         messageBody: this.messageBody,
         launchNow,
+        scheduledAt: this.scheduledAt ? new Date(this.scheduledAt).toISOString() : null,
       })
       .subscribe({
         next: (res) => {
@@ -939,6 +950,7 @@ export class WhatsAppCampaignsTabComponent implements OnInit {
           this.bannerError.set(false);
           this.bannerMessage.set(res.message || 'Campaign saved.');
           this.campaignName = '';
+          this.scheduledAt = '';
           this.loadCampaigns();
         },
         error: (err) => {

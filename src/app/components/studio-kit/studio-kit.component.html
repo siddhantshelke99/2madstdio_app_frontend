@@ -221,9 +221,9 @@
         <div class="ts-form-grid">
           <label class="ts-field-group">
             <span class="ts-label">Name *</span>
-            <input formControlName="name" autocomplete="name" placeholder="Your full name" class="ts-input" [class.is-invalid]="invalid('name')" />
+            <input formControlName="name" maxlength="100" [attr.aria-invalid]="invalid('name')" [attr.aria-describedby]="invalid('name') ? 'ts-name-error' : null" autocomplete="name" placeholder="Your full name" class="ts-input" [class.is-invalid]="invalid('name')" />
             @if (invalid('name')) {
-              <span class="ts-err">Please enter your name.</span>
+              <span class="ts-err" id="ts-name-error">{{ errorText('name') }}</span>
             }
           </label>
 
@@ -234,17 +234,17 @@
 
           <label class="ts-field-group">
             <span class="ts-label">Email *</span>
-            <input formControlName="email" type="email" autocomplete="email" placeholder="you@organisation.com" class="ts-input" [class.is-invalid]="invalid('email')" />
+            <input formControlName="email" maxlength="150" [attr.aria-invalid]="invalid('email')" [attr.aria-describedby]="invalid('email') ? 'ts-email-error' : null" type="email" autocomplete="email" placeholder="you@organisation.com" class="ts-input" [class.is-invalid]="invalid('email')" />
             @if (invalid('email')) {
-              <span class="ts-err">Please enter a valid email.</span>
+              <span class="ts-err" id="ts-email-error">{{ errorText('email') }}</span>
             }
           </label>
 
           <label class="ts-field-group">
             <span class="ts-label">Phone / WhatsApp *</span>
-            <input formControlName="phone" type="tel" autocomplete="tel" placeholder="+91 98XXXXXXXX" class="ts-input" [class.is-invalid]="invalid('phone')" />
+            <input formControlName="phone" maxlength="20" [attr.aria-invalid]="invalid('phone')" [attr.aria-describedby]="invalid('phone') ? 'ts-phone-error' : null" type="tel" autocomplete="tel" placeholder="+91 98XXXXXXXX" class="ts-input" [class.is-invalid]="invalid('phone')" />
             @if (invalid('phone')) {
-              <span class="ts-err">Enter 10 to 15 digits.</span>
+              <span class="ts-err" id="ts-phone-error">{{ errorText('phone') }}</span>
             }
           </label>
 
@@ -259,9 +259,9 @@
 
           <label class="ts-field-group">
             <span class="ts-label">Space Size / Target Capacity *</span>
-            <input formControlName="floorScale" placeholder="e.g. 16 benches or 3,000 sq ft" class="ts-input" [class.is-invalid]="invalid('floorScale')" />
+            <input formControlName="floorScale" maxlength="200" [attr.aria-invalid]="invalid('floorScale')" [attr.aria-describedby]="invalid('floorScale') ? 'ts-floorScale-error' : null" placeholder="e.g. 16 benches or 3,000 sq ft" class="ts-input" [class.is-invalid]="invalid('floorScale')" />
             @if (invalid('floorScale')) {
-              <span class="ts-err">Please specify approximate space or capacity.</span>
+              <span class="ts-err" id="ts-floorScale-error">{{ errorText('floorScale') }}</span>
             }
           </label>
 

@@ -13,6 +13,13 @@ import {
 } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AnalyticsService } from '../../services/analytics.service';
+import {
+  emailAddress,
+  fieldError,
+  personName,
+  phoneNumber,
+  requiredText,
+} from '../../validators/form-validators';
 
 export type StudioCategory =
   | 'All'
@@ -230,12 +237,12 @@ export class StudioKitComponent implements OnDestroy {
 
   constructor(fb: FormBuilder) {
     this.form = fb.nonNullable.group({
-      name: ['', [Validators.required, Validators.minLength(2)]],
+      name: ['', personName()],
       organisation: [''],
-      email: ['', [Validators.required, Validators.email]],
-      phone: ['', [Validators.required, Validators.pattern(/^\+?[0-9\s-]{10,15}$/)]],
+      email: ['', emailAddress()],
+      phone: ['', phoneNumber({ landline: true })],
       studioType: ['College / University Studio', Validators.required],
-      floorScale: ['12–20 Benches / ~2,000 sq ft', Validators.required],
+      floorScale: ['12–20 Benches / ~2,000 sq ft', requiredText('Enter the approximate space or capacity')],
       message: [''],
     });
 
@@ -311,10 +318,15 @@ export class StudioKitComponent implements OnDestroy {
     return c.invalid && (c.touched || this.submitted());
   }
 
+  errorText(name: keyof typeof this.form.controls): string {
+    return fieldError(this.form.controls[name], this.invalid(name));
+  }
+
   send(via: 'whatsapp' | 'email'): void {
     this.submitted.set(true);
     if (this.form.invalid) {
-      this.status.set('Please complete all highlighted fields.');
+      this.status.set('Please correct the highlighted fields.');
+      setTimeout(() => this.enquiryEl()?.nativeElement.querySelector<HTMLElement>('.is-invalid')?.focus());
       return;
     }
 

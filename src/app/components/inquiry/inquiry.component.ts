@@ -1,8 +1,9 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, ElementRef, inject, signal } from '@angular/core';
 import { AnalyticsService } from '../../services/analytics.service';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ApiService } from '../../services/api.service';
+import { emailAddress, fieldError, phoneNumber, requiredText } from '../../validators/form-validators';
 
 @Component({
   selector: 'app-inquiry',
@@ -79,17 +80,17 @@ import { ApiService } from '../../services/api.service';
           <div class="grid-2">
             <label class="field-group">
               <span class="field-label">Your Name / Organization</span>
-              <input formControlName="name" placeholder="e.g. Rakesh Sharma / Atelier Mobility" autocomplete="name">
-              @if (f['name'].touched && f['name'].invalid) {
-                <span class="field-error">Required — enter your name or company</span>
+              <input formControlName="name" maxlength="150" [class.is-invalid]="errorText('name')" [attr.aria-invalid]="!!errorText('name')" [attr.aria-describedby]="errorText('name') ? 'inq-name-error' : null" placeholder="e.g. Rakesh Sharma / Atelier Mobility" autocomplete="name">
+              @if (errorText('name'); as message) {
+                <span class="field-error" id="inq-name-error">{{ message }}</span>
               }
             </label>
 
             <label class="field-group">
               <span class="field-label">Email Address</span>
-              <input formControlName="email" type="email" placeholder="contact&#64;company.com" autocomplete="email">
-              @if (f['email'].touched && f['email'].invalid) {
-                <span class="field-error">Required — enter a valid email address</span>
+              <input formControlName="email" maxlength="150" [class.is-invalid]="errorText('email')" [attr.aria-invalid]="!!errorText('email')" [attr.aria-describedby]="errorText('email') ? 'inq-email-error' : null" type="email" placeholder="contact&#64;company.com" autocomplete="email">
+              @if (errorText('email'); as message) {
+                <span class="field-error" id="inq-email-error">{{ message }}</span>
               }
             </label>
           </div>
@@ -97,9 +98,9 @@ import { ApiService } from '../../services/api.service';
           <div class="grid-2">
             <label class="field-group">
               <span class="field-label">Phone / WhatsApp Number</span>
-              <input formControlName="phone" type="tel" placeholder="+91 98765 43210" autocomplete="tel">
-              @if (f['phone'].touched && f['phone'].invalid) {
-                <span class="field-error">Required — enter a valid contact number</span>
+              <input formControlName="phone" maxlength="20" [class.is-invalid]="errorText('phone')" [attr.aria-invalid]="!!errorText('phone')" [attr.aria-describedby]="errorText('phone') ? 'inq-phone-error' : null" type="tel" placeholder="+91 98765 43210" autocomplete="tel">
+              @if (errorText('phone'); as message) {
+                <span class="field-error" id="inq-phone-error">{{ message }}</span>
               }
             </label>
 
@@ -116,11 +117,11 @@ import { ApiService } from '../../services/api.service';
           <label class="field-group">
             <span class="field-label">Project Scope or Inquiry Details</span>
             <textarea
-              formControlName="message"
+              formControlName="message" maxlength="3000" [class.is-invalid]="errorText('message')" [attr.aria-invalid]="!!errorText('message')" [attr.aria-describedby]="errorText('message') ? 'inq-message-error' : null"
               rows="4"
               placeholder="Outline your vehicle programme, scale (1:4, 1:1), target timeline, or academy questions..."></textarea>
-            @if (f['message'].touched && f['message'].invalid) {
-              <span class="field-error">Required — provide at least 5 characters</span>
+            @if (errorText('message'); as message) {
+              <span class="field-error" id="inq-message-error">{{ message }}</span>
             }
           </label>
 
@@ -285,6 +286,9 @@ import { ApiService } from '../../services/api.service';
       border-color: #ff4d1c;
       background: #16191F;
     }
+    input.is-invalid, textarea.is-invalid {
+      border-color: #f87171;
+    }
     .readonly-track {
       color: #8E929B;
       background: rgba(18, 20, 24, 0.6);
@@ -293,8 +297,8 @@ import { ApiService } from '../../services/api.service';
     .field-error {
       color: #f87171;
       font-family: 'JetBrains Mono', ui-monospace, monospace;
-      font-size: 10.5px;
-      letter-spacing: 0.04em;
+      font-size: 12px;
+      line-height: 1.4;
     }
     .btn-submit {
       width: 100%;
@@ -375,21 +379,26 @@ export class InquiryComponent {
   private fb = inject(FormBuilder);
   private api = inject(ApiService);
   private analytics = inject(AnalyticsService);
+  private host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   loading = signal(false);
   success = signal(false);
   error = signal<string | null>(null);
 
   inquiryForm: FormGroup = this.fb.group({
-    name: ['', [Validators.required, Validators.minLength(2)]],
-    email: ['', [Validators.required, Validators.email]],
-    phone: ['', [Validators.required, Validators.minLength(7)]],
+    name: ['', requiredText('Enter your name or company', 2)],
+    email: ['', emailAddress()],
+    phone: ['', phoneNumber({ landline: true })],
     type: ['studio_project', Validators.required],
-    message: ['', [Validators.required, Validators.minLength(5)]],
+    message: ['', requiredText('Tell us about your project or question', 10, 'Write at least 10 characters')],
   });
 
   get f() {
     return this.inquiryForm.controls;
+  }
+
+  errorText(name: string): string {
+    return fieldError(this.f[name]);
   }
 
   setInquiryType(type: 'studio_project' | 'academy_general'): void {
@@ -399,6 +408,7 @@ export class InquiryComponent {
   onSubmit(): void {
     if (this.inquiryForm.invalid) {
       this.inquiryForm.markAllAsTouched();
+      setTimeout(() => this.host.nativeElement.querySelector<HTMLElement>('.is-invalid')?.focus());
       return;
     }
 

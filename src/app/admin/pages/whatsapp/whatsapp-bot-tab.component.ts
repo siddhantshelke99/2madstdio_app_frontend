@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import {
   AdminApiService,
   WaQuickReplyRule,
+  WhatsAppAutomationRuleRecord,
   WhatsAppBotConfigRecord,
 } from '../../services/admin-api.service';
 
@@ -36,6 +37,49 @@ interface SimMessage {
             {{ saveMessage() }}
           </div>
         }
+
+        <!-- EVENT-DRIVEN AUTOMATIONS (MESSAGES THAT SEND THEMSELVES) -->
+        <div style="margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--adm-border);">
+          <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--adm-text-muted); margin-bottom: 6px;">
+            Messages That Send Themselves
+          </div>
+          <div class="wa-stack-sm">
+            @for (rule of automationRules(); track rule.eventKey) {
+              <div
+                class="wa-switch-card"
+                [class.is-on]="rule.isEnabled"
+                (click)="toggleAutomationRule(rule)">
+                <div>
+                  <div style="font-size: 13px; font-weight: 700; color: var(--adm-text-strong);">
+                    {{ rule.title }}
+                    @if (rule.triggerCount > 0) {
+                      <span class="wa-badge" style="margin-left: 6px; font-size: 10px; padding: 1px 6px;">
+                        {{ rule.triggerCount }} sent
+                      </span>
+                    }
+                  </div>
+                  <div style="font-size: 11.5px; color: var(--adm-text-muted); margin-top: 2px;">
+                    {{ rule.description }}
+                  </div>
+                </div>
+                <div class="wa-flex-row" style="gap: 10px;">
+                  <span style="font-size: 11.5px; font-weight: 600;" [style.color]="rule.isEnabled ? 'var(--adm-green-text)' : 'var(--adm-text-muted)'">
+                    {{ rule.isEnabled ? 'Active' : 'Off' }}
+                  </span>
+                  <button
+                    type="button"
+                    role="switch"
+                    [attr.aria-checked]="rule.isEnabled"
+                    class="wa-switch"
+                    [class.is-on]="rule.isEnabled"
+                    (click)="$event.stopPropagation(); toggleAutomationRule(rule)">
+                    <span class="wa-switch-thumb"></span>
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
 
         <!-- MASTER TOGGLE -->
         <div
@@ -279,8 +323,34 @@ export class WhatsAppBotTabComponent implements OnInit {
     'Talk to a mentor',
   ];
 
+  automationRules = signal<WhatsAppAutomationRuleRecord[]>([]);
+
   ngOnInit(): void {
     this.loadConfig();
+    this.loadAutomations();
+  }
+
+  loadAutomations(): void {
+    this.adminApi.listWhatsAppAutomations().subscribe({
+      next: (res) => {
+        if (res.success && res.data) {
+          this.automationRules.set(res.data);
+        }
+      },
+    });
+  }
+
+  toggleAutomationRule(rule: WhatsAppAutomationRuleRecord): void {
+    const nextEnabled = !rule.isEnabled;
+    this.adminApi.updateWhatsAppAutomation(rule.eventKey, { isEnabled: nextEnabled }).subscribe({
+      next: (res) => {
+        if (res.success && res.data) {
+          this.automationRules.update((list) =>
+            list.map((r) => (r.eventKey === rule.eventKey ? res.data! : r))
+          );
+        }
+      },
+    });
   }
 
   loadConfig(): void {

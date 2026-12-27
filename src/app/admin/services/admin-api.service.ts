@@ -227,7 +227,80 @@ export interface WhatsAppMessageRecord {
   isAiGenerated: boolean;
   status: 'received' | 'queued' | 'sent' | 'delivered' | 'read' | 'failed';
   errorMessage?: string | null;
+  metadata?: Record<string, any>;
   timestamp: string;
+}
+
+export interface UnifiedWhatsAppContact {
+  phoneNumber: string;
+  name: string;
+  sources: Array<'student' | 'inquiry' | 'chat' | 'manual'>;
+  crmDetail: string | null;
+  tags: string[];
+  notes: string | null;
+  optedOut: boolean;
+  totalMessages: number;
+  lastMessageAt: string | null;
+}
+
+export interface WhatsAppAutomationRuleRecord {
+  id: string;
+  eventKey: string;
+  title: string;
+  description: string;
+  isEnabled: boolean;
+  templateName?: string | null;
+  messageBody: string;
+  lastTriggeredAt?: string | null;
+  triggerCount: number;
+}
+
+export interface WhatsAppFormFieldRecord {
+  name: string;
+  label: string;
+  type: 'text' | 'email' | 'phone' | 'select' | 'textarea';
+  required?: boolean;
+  options?: string[];
+}
+
+export interface WhatsAppFormRecord {
+  id: string;
+  name: string;
+  title: string;
+  description: string;
+  metaFlowId?: string | null;
+  ctaText: string;
+  targetType: 'inquiry' | 'registration' | 'custom';
+  fields: WhatsAppFormFieldRecord[];
+  isPublished: boolean;
+  submissionCount: number;
+}
+
+export interface WhatsAppFormSubmissionRecord {
+  id: string;
+  formId?: string | null;
+  phoneNumber: string;
+  contactName?: string | null;
+  payload: Record<string, any>;
+  submittedAt: string;
+}
+
+export interface WhatsAppReportResponse {
+  summary: {
+    totalMessages: number;
+    inboundCount: number;
+    outboundCount: number;
+    deliveredCount: number;
+    readCount: number;
+    failedCount: number;
+    aiReplyCount: number;
+    deliveryRate: number;
+    readRate: number;
+  };
+  byType: Record<string, number>;
+  dailyVolume: Array<{ date: string; inbound: number; outbound: number; failed: number }>;
+  topErrors: Array<{ error: string; count: number }>;
+  recentCampaigns: WhatsAppCampaignRecord[];
 }
 
 export interface WaQuickReplyRule {
@@ -500,6 +573,7 @@ export class AdminApiService {
     headerImageUrl?: string;
     messageBody?: string;
     launchNow?: boolean;
+    scheduledAt?: string | null;
   }): Observable<ApiResponse<WhatsAppCampaignRecord>> {
     return this.http.post<ApiResponse<WhatsAppCampaignRecord>>(
       `${this.baseUrl}/admin/whatsapp/campaigns`,
@@ -564,16 +638,135 @@ export class AdminApiService {
     >(`${this.baseUrl}/admin/whatsapp/conversations/${encodeURIComponent(phone)}/messages`);
   }
 
+  listWhatsAppContacts(params: { search?: string; filter?: string } = {}): Observable<ApiResponse<UnifiedWhatsAppContact[]>> {
+    const query = new URLSearchParams();
+    if (params.search?.trim()) query.set('search', params.search.trim());
+    if (params.filter && params.filter !== 'all') query.set('filter', params.filter);
+    const qs = query.toString();
+    return this.http.get<ApiResponse<UnifiedWhatsAppContact[]>>(
+      `${this.baseUrl}/admin/whatsapp/contacts${qs ? `?${qs}` : ''}`
+    );
+  }
+
+  upsertWhatsAppContact(
+    phone: string,
+    payload: { name?: string | null; tags?: string[]; notes?: string | null; optedOut?: boolean }
+  ): Observable<ApiResponse<any>> {
+    return this.http.put<ApiResponse<any>>(
+      `${this.baseUrl}/admin/whatsapp/contacts/${encodeURIComponent(phone)}`,
+      payload
+    );
+  }
+
+  listWhatsAppAutomations(): Observable<ApiResponse<WhatsAppAutomationRuleRecord[]>> {
+    return this.http.get<ApiResponse<WhatsAppAutomationRuleRecord[]>>(
+      `${this.baseUrl}/admin/whatsapp/automations`
+    );
+  }
+
+  updateWhatsAppAutomation(
+    eventKey: string,
+    payload: { isEnabled?: boolean; templateName?: string | null; messageBody?: string }
+  ): Observable<ApiResponse<WhatsAppAutomationRuleRecord>> {
+    return this.http.put<ApiResponse<WhatsAppAutomationRuleRecord>>(
+      `${this.baseUrl}/admin/whatsapp/automations/${encodeURIComponent(eventKey)}`,
+      payload
+    );
+  }
+
+  listWhatsAppForms(): Observable<ApiResponse<WhatsAppFormRecord[]>> {
+    return this.http.get<ApiResponse<WhatsAppFormRecord[]>>(`${this.baseUrl}/admin/whatsapp/forms`);
+  }
+
+  createWhatsAppForm(payload: {
+    name: string;
+    title: string;
+    description: string;
+    metaFlowId?: string | null;
+    ctaText?: string;
+    targetType?: 'inquiry' | 'registration' | 'custom';
+    fields?: WhatsAppFormFieldRecord[];
+  }): Observable<ApiResponse<WhatsAppFormRecord>> {
+    return this.http.post<ApiResponse<WhatsAppFormRecord>>(`${this.baseUrl}/admin/whatsapp/forms`, payload);
+  }
+
+  updateWhatsAppForm(
+    id: string,
+    payload: Partial<WhatsAppFormRecord>
+  ): Observable<ApiResponse<WhatsAppFormRecord>> {
+    return this.http.put<ApiResponse<WhatsAppFormRecord>>(
+      `${this.baseUrl}/admin/whatsapp/forms/${encodeURIComponent(id)}`,
+      payload
+    );
+  }
+
+  listWhatsAppFormSubmissions(id: string): Observable<ApiResponse<WhatsAppFormSubmissionRecord[]>> {
+    return this.http.get<ApiResponse<WhatsAppFormSubmissionRecord[]>>(
+      `${this.baseUrl}/admin/whatsapp/forms/${encodeURIComponent(id)}/submissions`
+    );
+  }
+
+  getWhatsAppReports(): Observable<ApiResponse<WhatsAppReportResponse>> {
+    return this.http.get<ApiResponse<WhatsAppReportResponse>>(`${this.baseUrl}/admin/whatsapp/reports`);
+  }
+
+  uploadWhatsAppMedia(payload: {
+    fileName: string;
+    mimeType: string;
+    dataBase64: string;
+  }): Observable<
+    ApiResponse<{
+      mediaId: string;
+      mediaUrl: string;
+      mediaType: 'image' | 'video' | 'audio' | 'document';
+      fileName: string;
+      mimeType: string;
+      sizeBytes: number;
+    }>
+  > {
+    return this.http.post<
+      ApiResponse<{
+        mediaId: string;
+        mediaUrl: string;
+        mediaType: 'image' | 'video' | 'audio' | 'document';
+        fileName: string;
+        mimeType: string;
+        sizeBytes: number;
+      }>
+    >(`${this.baseUrl}/admin/whatsapp/media/upload`, payload);
+  }
+
   sendWhatsAppReply(
     phone: string,
     payload: {
-      mode: 'text' | 'template';
+      mode: 'text' | 'template' | 'media' | 'buttons' | 'list' | 'link_button' | 'location' | 'contact_card' | 'form';
       message?: string;
       templateName?: string;
       languageCode?: string;
       templateParams?: string[];
       headerImageUrl?: string;
       contactName?: string;
+      mediaType?: 'image' | 'video' | 'audio' | 'document';
+      mediaId?: string;
+      mediaUrl?: string;
+      fileName?: string;
+      headerText?: string;
+      footerText?: string;
+      buttons?: Array<{ id?: string; title: string }>;
+      listButtonText?: string;
+      listSectionTitle?: string;
+      listRows?: Array<{ id?: string; title: string; description?: string }>;
+      linkButtonText?: string;
+      linkUrl?: string;
+      latitude?: number;
+      longitude?: number;
+      locationName?: string;
+      locationAddress?: string;
+      contactCardName?: string;
+      contactCardPhone?: string;
+      contactCardEmail?: string;
+      contactCardOrg?: string;
+      formId?: string;
     }
   ): Observable<ApiResponse<WhatsAppMessageRecord>> {
     return this.http.post<ApiResponse<WhatsAppMessageRecord>>(

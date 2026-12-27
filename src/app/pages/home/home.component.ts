@@ -733,7 +733,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       if (!videoEl || !videoReady || !videoEl.duration || isMobile() || prefersReducedMotion) {
         return;
       }
-      if (isSeeking && performance.now() - seekStartedAt < 200) {
+      if ((isSeeking || videoEl.seeking) && performance.now() - seekStartedAt < 60) {
         return;
       }
       const targetTime = Math.max(0, Math.min(videoEl.duration - 0.01, currentProgress * videoEl.duration));
@@ -843,14 +843,15 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       let needsNext = false;
 
       if (Math.abs(diffScrub) > 0.0005) {
-        currentProgress += diffScrub * 0.25;
+        const step = Math.abs(diffScrub) > 0.35 ? 0.65 : 0.38;
+        currentProgress += diffScrub * step;
         needsNext = true;
       } else {
         currentProgress = targetProgress;
       }
 
       if (Math.abs(diffEnter) > 0.0005) {
-        currentEnter += diffEnter * 0.25;
+        currentEnter += diffEnter * 0.38;
         needsNext = true;
       } else {
         currentEnter = targetEnter;
@@ -890,6 +891,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
         currentProgress = targetProgress;
         currentEnter = targetEnter;
         updateUI(currentProgress, currentEnter);
+        applyVideoSeek();
       }
     };
 

@@ -10,6 +10,9 @@ import { WhatsAppCampaignsTabComponent } from './whatsapp-campaigns-tab.componen
 import { WhatsAppInboxTabComponent } from './whatsapp-inbox-tab.component';
 import { WhatsAppBotTabComponent } from './whatsapp-bot-tab.component';
 import { WhatsAppTemplatesTabComponent } from './whatsapp-templates-tab.component';
+import { WhatsAppContactsTabComponent } from './whatsapp-contacts-tab.component';
+import { WhatsAppFormsTabComponent } from './whatsapp-forms-tab.component';
+import { WhatsAppReportsTabComponent } from './whatsapp-reports-tab.component';
 import {
   TemplateVariableSpec,
   formatTemplateOptionLabel,
@@ -22,7 +25,7 @@ import {
   sortTemplatesForReply,
 } from './whatsapp-format.utils';
 
-type HubTab = 'overview' | 'inbox' | 'campaigns' | 'bot' | 'templates';
+type HubTab = 'overview' | 'inbox' | 'contacts' | 'campaigns' | 'bot' | 'templates' | 'forms' | 'reports';
 
 @Component({
   selector: 'app-whatsapp-hub',
@@ -34,6 +37,9 @@ type HubTab = 'overview' | 'inbox' | 'campaigns' | 'bot' | 'templates';
     WhatsAppInboxTabComponent,
     WhatsAppBotTabComponent,
     WhatsAppTemplatesTabComponent,
+    WhatsAppContactsTabComponent,
+    WhatsAppFormsTabComponent,
+    WhatsAppReportsTabComponent,
   ],
   styleUrls: ['./whatsapp-studio.css'],
   template: `
@@ -405,7 +411,10 @@ type HubTab = 'overview' | 'inbox' | 'campaigns' | 'bot' | 'templates';
         }
 
         @case ('inbox') {
-          <app-whatsapp-inbox-tab [templates]="templates()"></app-whatsapp-inbox-tab>
+          <app-whatsapp-inbox-tab [templates]="templates()" [initialPhone]="selectedInboxPhone()"></app-whatsapp-inbox-tab>
+        }
+        @case ('contacts') {
+          <app-whatsapp-contacts-tab (openInInbox)="openContactInInbox($event)"></app-whatsapp-contacts-tab>
         }
 
         @case ('campaigns') {
@@ -422,6 +431,14 @@ type HubTab = 'overview' | 'inbox' | 'campaigns' | 'bot' | 'templates';
             (syncRequested)="loadTemplates()">
           </app-whatsapp-templates-tab>
         }
+
+        @case ('forms') {
+          <app-whatsapp-forms-tab></app-whatsapp-forms-tab>
+        }
+
+        @case ('reports') {
+          <app-whatsapp-reports-tab></app-whatsapp-reports-tab>
+        }
       }
     </div>
   `,
@@ -432,12 +449,21 @@ export class WhatsAppHubComponent implements OnInit {
   tabs: Array<{ id: HubTab; label: string }> = [
     { id: 'overview', label: 'Overview' },
     { id: 'inbox', label: 'Inbox' },
-    { id: 'campaigns', label: 'Campaigns' },
-    { id: 'bot', label: 'Automation' },
+    { id: 'contacts', label: 'Contacts' },
+    { id: 'campaigns', label: 'Broadcasts' },
+    { id: 'bot', label: 'Automations' },
     { id: 'templates', label: 'Templates' },
+    { id: 'forms', label: 'Forms' },
+    { id: 'reports', label: 'Reports' },
   ];
 
   activeTab = signal<HubTab>('overview');
+  selectedInboxPhone = signal<string | null>(null);
+
+  openContactInInbox(phone: string): void {
+    this.selectedInboxPhone.set(phone);
+    this.activeTab.set('inbox');
+  }
   isLoading = signal(false);
   status = signal<WhatsAppHubStatusResponse | null>(null);
   templates = signal<WhatsAppTemplateRecord[]>([]);
